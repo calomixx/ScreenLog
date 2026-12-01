@@ -34,13 +34,20 @@ function readTokenUid(token: string): string | null {
  */
 export async function ensureFirebaseCustomSession(): Promise<CustomSessionResult> {
   try {
-    const response = await apiRequest<{ success: boolean; data: { token: string } }>(
+    const response = await apiRequest<{
+      success: boolean;
+      data: { token: string | null; available?: boolean; code?: string; message?: string };
+    }>(
       '/api/auth/firebase-token',
       { method: 'POST' },
     );
     const token = response.data?.token;
     if (!token) {
-      return { ok: false, message: 'El servidor no devolvió un token de Firebase.' };
+      return {
+        ok: false,
+        code: response.data?.code,
+        message: response.data?.message || 'El servidor no devolvió un token de Firebase.',
+      };
     }
 
     const expectedUid = readTokenUid(token);

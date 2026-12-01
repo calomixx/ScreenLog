@@ -263,9 +263,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           } else {
             const custom = await ensureFirebaseCustomSession();
             if (!cancelled && !custom.ok) {
-              const message = custom.message || 'No se pudo crear la sesión de Firebase.';
+              const isExpectedUnconfigured =
+                custom.code === 'FIREBASE_ADMIN_NOT_CONFIGURED' ||
+                custom.code === 'FIREBASE_ADMIN_UNAVAILABLE';
+              const message = isExpectedUnconfigured
+                ? 'Sesión de nube pendiente: vuelve a iniciar sesión o vincula tu cuenta con Google o contraseña para sincronizar con Firestore.'
+                : custom.message || 'No se pudo crear la sesión de Firebase.';
               setFirebaseLinkError(message);
-              console.warn('Firestore sin sesión de Firebase:', message);
+              if (!isExpectedUnconfigured) {
+                console.warn('Firestore sin sesión de Firebase:', message);
+              }
             }
           }
         }

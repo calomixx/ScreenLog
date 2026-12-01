@@ -57,6 +57,8 @@ import {
   createFirebaseCustomToken,
   getFirebaseAdminStatus,
   getFirebaseFirestore,
+  isFirebaseIamError,
+  markFirebaseAdminUnavailable,
 } from './firebase-admin';
 import { listFirestoreUsers, syncUserToFirestore } from './firestore-users';
 
@@ -545,9 +547,16 @@ export function createApiRouter(): Router {
           serverUsers: serverUsers.data().count,
         };
       } else {
-        firestore = { status: 'Firebase Admin no configurado' };
+        firestore = {
+          serverAccess: 'browser-only',
+          status:
+            'Firebase Admin no configurado en el servidor; Firestore funciona directamente desde el navegador.',
+        };
       }
     } catch (error) {
+      if (isFirebaseIamError(error)) {
+        markFirebaseAdminUnavailable();
+      }
       firestore = {
         serverAccess: 'denied',
         message:
@@ -1790,30 +1799,42 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
   }));
 
   // Sesión de Firebase sin proveedor Email/Password: el servidor firma un
-  // custom token para el usuario ya autenticado en la app.
+  // custom token para el usuario ya autenticado en la app cuando Admin SDK
+  // está disponible; de lo contrario, el cliente usa el proveedor estándar.
   router.post('/auth/firebase-token', requireAuth, asyncRoute(async (req, res) => {
     const user = req.authUser;
     if (!user) return;
 
     const status = getFirebaseAdminStatus();
     if (!status.ready) {
-      safeError(res, 503, status.message, 'FIREBASE_ADMIN_NOT_CONFIGURED');
+      res.json({
+        success: true,
+        data: {
+          token: null,
+          available: false,
+          code: 'FIREBASE_ADMIN_NOT_CONFIGURED',
+          message: status.message,
+        },
+      });
       return;
     }
 
     try {
       const token = await createFirebaseCustomToken(user.firebaseUid || user.id, user.email, user.name);
-      res.json({ success: true, data: { token } });
+      res.json({ success: true, data: { token, available: true } });
     } catch (error) {
-      // Sin credenciales del entorno, Email/Password sigue siendo el respaldo.
-      safeError(
-        res,
-        503,
-        `No se pudo firmar la sesión de Firebase: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        'FIREBASE_ADMIN_UNAVAILABLE',
-      );
+      // Sin credenciales válidas del entorno, Email/Password sigue siendo el respaldo.
+      res.json({
+        success: true,
+        data: {
+          token: null,
+          available: false,
+          code: 'FIREBASE_ADMIN_UNAVAILABLE',
+          message: `No se pudo firmar la sesión de Firebase: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        },
+      });
     }
   }));
 

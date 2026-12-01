@@ -31,8 +31,10 @@ let cached: AdminStatus | null = null;
 
 function candidateFiles(): string[] {
   const fromEnv = (process.env.FIREBASE_SERVICE_ACCOUNT_FILE || '').trim();
+  const googleCreds = (process.env.GOOGLE_APPLICATION_CREDENTIALS || '').trim();
   const files = [
     fromEnv,
+    googleCreds,
     path.resolve(process.cwd(), 'serviceAccountKey.json'),
     path.resolve(process.cwd(), 'server', 'serviceAccountKey.json'),
     path.resolve(process.cwd(), 'firebase-service-account.json'),
@@ -60,11 +62,45 @@ function loadServiceAccount(): Record<string, unknown> | null {
   return null;
 }
 
+export function isFirebaseIamError(error: unknown): boolean {
+  const err = error as { code?: number | string; status?: number; message?: string } | null;
+  const code = err?.code;
+  const message = error instanceof Error ? error.message : String(error || '');
+  return (
+    code === 7 ||
+    code === 'permission-denied' ||
+    code === 'auth/internal-error' ||
+    code === 'auth/insufficient-permission' ||
+    err?.status === 403 ||
+    /PERMISSION_DENIED|insufficient permissions|identitytoolkit\.googleapis\.com|status 403/i.test(
+      message,
+    )
+  );
+}
+
+export function markFirebaseAdminUnavailable(reason?: string): void {
+  cached = {
+    ready: false,
+    message:
+      reason ||
+      'Firebase Admin no tiene permisos en este entorno (las sesiones y Firestore operan desde el navegador).',
+  };
+}
+
 function ensureInitialized(): AdminStatus {
-  // Si ya está lista, no volvemos a leer archivos.
-  if (cached?.ready) return cached;
+  if (cached) return cached;
 
   const serviceAccount = loadServiceAccount();
+  const allowAdc = process.env.FIREBASE_USE_ADC === 'true';
+
+  if (!serviceAccount && !allowAdc) {
+    cached = {
+      ready: false,
+      message:
+        'Firebase Admin no está configurado en este servidor (sin credencial de servicio). Las sesiones y Firestore operan desde el navegador.',
+    };
+    return cached;
+  }
 
   try {
     if (getApps().length === 0) {
@@ -78,9 +114,6 @@ function ensureInitialized(): AdminStatus {
             'screeamlog',
         });
       } else {
-        // En Cloud Run / App Hosting la credencial viene del service account
-        // del propio servicio. Así el panel puede leer Firestore sin subir
-        // manualmente una clave privada.
         initializeApp({
           credential: applicationDefault(),
           projectId: (process.env.FIREBASE_PROJECT_ID || '').trim() || firebaseConfig.projectId,
@@ -144,11 +177,19 @@ async function ensureAuthUser(
     }
     if (Object.keys(patch).length > 0) {
       await auth.updateUser(uid, patch).catch((error) => {
+        if (isFirebaseIamError(error)) {
+          markFirebaseAdminUnavailable();
+          return;
+        }
         console.warn(`No se pudo actualizar el usuario ${uid} en Firebase Auth:`, error);
       });
     }
     return;
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+      throw error;
+    }
     if (!isUserNotFound(error)) {
       console.warn(`No se pudo leer el usuario ${uid} en Firebase Auth:`, error);
     }
@@ -162,6 +203,10 @@ async function ensureAuthUser(
       displayName: displayName?.slice(0, 80) || undefined,
     });
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+      throw error;
+    }
     if (!isEmailTaken(error)) {
       console.warn(`No se pudo crear el usuario ${uid} en Firebase Auth:`, error);
       return;
@@ -170,7 +215,13 @@ async function ensureAuthUser(
     // email para no bloquear el guardado.
     await auth
       .createUser({ uid, displayName: displayName?.slice(0, 80) || undefined })
-      .catch((err) => console.warn(`No se pudo crear el usuario ${uid} sin email:`, err));
+      .catch((err) => {
+        if (isFirebaseIamError(err)) {
+          markFirebaseAdminUnavailable();
+          return;
+        }
+        console.warn(`No se pudo crear el usuario ${uid} sin email:`, err);
+      });
   }
 }
 
@@ -198,6 +249,10 @@ export async function createFirebaseCustomToken(
       const existing = await auth.getUserByEmail(cleanEmail);
       resolvedUid = existing.uid;
     } catch (error) {
+      if (isFirebaseIamError(error)) {
+        markFirebaseAdminUnavailable();
+        throw error;
+      }
       if (!isUserNotFound(error)) {
         console.warn(`No se pudo buscar ${cleanEmail} en Firebase Auth:`, error);
       }
@@ -205,7 +260,14 @@ export async function createFirebaseCustomToken(
   }
 
   await ensureAuthUser(auth, resolvedUid, email, displayName);
-  return auth.createCustomToken(resolvedUid);
+  try {
+    return await auth.createCustomToken(resolvedUid);
+  } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+    }
+    throw error;
+  }
 }
 
 /** Base que usa la app desplegada (la misma de firebase-applet-config.json). */

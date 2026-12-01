@@ -1,6 +1,10 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirebaseFirestore } from './firebase-admin';
+import {
+  getFirebaseFirestore,
+  isFirebaseIamError,
+  markFirebaseAdminUnavailable,
+} from './firebase-admin';
 import type { StoredUser } from './store';
 
 /**
@@ -20,6 +24,8 @@ export interface FirestoreUserRecord {
   createdAt: string | null;
 }
 
+let firestoreUsersDisabled = false;
+
 function toIso(value: unknown): string | null {
   if (!value) return null;
   if (typeof value === 'string') return value;
@@ -30,6 +36,7 @@ function toIso(value: unknown): string | null {
 }
 
 export async function listFirestoreUsers(): Promise<FirestoreUserRecord[]> {
+  if (firestoreUsersDisabled) return [];
   const db = getFirebaseFirestore();
   if (!db) return [];
   try {
@@ -50,6 +57,11 @@ export async function listFirestoreUsers(): Promise<FirestoreUserRecord[]> {
       };
     });
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      firestoreUsersDisabled = true;
+      markFirebaseAdminUnavailable();
+      return [];
+    }
     console.warn('No se pudieron leer los usuarios de Firestore:', error);
     return [];
   }
@@ -63,6 +75,7 @@ export async function listFirestoreUsers(): Promise<FirestoreUserRecord[]> {
 export async function syncUserToFirestore(
   user: Pick<StoredUser, 'email' | 'name' | 'avatar' | 'favoriteGenres'>,
 ): Promise<boolean> {
+  if (firestoreUsersDisabled) return false;
   const db = getFirebaseFirestore();
   if (!db || !user.email) return false;
   try {
@@ -90,6 +103,13 @@ export async function syncUserToFirestore(
     );
     return true;
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      firestoreUsersDisabled = true;
+      markFirebaseAdminUnavailable();
+      return false;
+    }
+    const code = (error as { code?: string } | null)?.code;
+    if (code === 'auth/user-not-found') return false;
     console.warn(`No se pudo sincronizar ${user.email} con Firestore:`, error);
     return false;
   }

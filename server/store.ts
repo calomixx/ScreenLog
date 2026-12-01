@@ -14,7 +14,11 @@ import {
   mergeRatingBoxes,
 } from '../src/types';
 import { INITIAL_MEDIA_LIST } from '../src/data/initialMedia';
-import { getFirebaseFirestore } from './firebase-admin';
+import {
+  getFirebaseFirestore,
+  isFirebaseIamError,
+  markFirebaseAdminUnavailable,
+} from './firebase-admin';
 
 export type Role = 'owner' | 'admin' | 'user';
 
@@ -235,16 +239,13 @@ let writeChain: Promise<void> = Promise.resolve();
  */
 let cloudSyncDisabled = false;
 
-function disableCloudSyncIfPermission(error: unknown): void {
-  const code = (error as { code?: number | string })?.code;
-  const message = error instanceof Error ? error.message : String(error);
-  if (
-    code === 7 ||
-    code === 'permission-denied' ||
-    /PERMISSION_DENIED|insufficient permissions/i.test(message)
-  ) {
+function disableCloudSyncIfPermission(error: unknown): boolean {
+  if (isFirebaseIamError(error)) {
     cloudSyncDisabled = true;
+    markFirebaseAdminUnavailable();
+    return true;
   }
+  return false;
 }
 
 function getDefaultUsers(): StoredUser[] {
@@ -357,7 +358,7 @@ async function loadUsersFromFirestore(): Promise<StoredUser[]> {
       .map((doc) => normalizeStoredUser(doc.data() as Record<string, unknown>, doc.id))
       .filter((user): user is StoredUser => Boolean(user));
   } catch (error) {
-    disableCloudSyncIfPermission(error);
+    if (disableCloudSyncIfPermission(error)) return [];
     console.warn('No se pudieron leer las cuentas de Firestore:', error);
     return [];
   }
@@ -379,7 +380,7 @@ async function persistUsersToFirestore(users: StoredUser[]): Promise<void> {
     }
     await batch.commit();
   } catch (error) {
-    disableCloudSyncIfPermission(error);
+    if (disableCloudSyncIfPermission(error)) return;
     console.warn('No se pudieron guardar las cuentas en Firestore:', error);
   }
 }
