@@ -15,6 +15,7 @@ const DATABASE_IDS = [
 
 const ADMINS = [
   { uid: 'bZGMhRTm7aOUoRDlYbabZN2Aotk2', email: 'daemon@screenlog.app', role: 'owner' },
+  { uid: '92uKphPIrmd2PQR6yyJTcVVn6QV2', email: 'calomixperceo@screenlog.app', role: 'admin' },
 ];
 
 async function main() {

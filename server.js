@@ -1037,8 +1037,10 @@ var firebase_applet_config_default = {
 var cached = null;
 function candidateFiles() {
   const fromEnv = (process.env.FIREBASE_SERVICE_ACCOUNT_FILE || "").trim();
+  const googleCreds = (process.env.GOOGLE_APPLICATION_CREDENTIALS || "").trim();
   const files = [
     fromEnv,
+    googleCreds,
     path.resolve(process.cwd(), "serviceAccountKey.json"),
     path.resolve(process.cwd(), "server", "serviceAccountKey.json"),
     path.resolve(process.cwd(), "firebase-service-account.json")
@@ -1064,9 +1066,31 @@ function loadServiceAccount() {
   }
   return null;
 }
+function isFirebaseIamError(error) {
+  const err = error;
+  const code = err?.code;
+  const message = error instanceof Error ? error.message : String(error || "");
+  return code === 7 || code === "permission-denied" || code === "auth/internal-error" || code === "auth/insufficient-permission" || err?.status === 403 || /PERMISSION_DENIED|insufficient permissions|identitytoolkit\.googleapis\.com|status 403/i.test(
+    message
+  );
+}
+function markFirebaseAdminUnavailable(reason) {
+  cached = {
+    ready: false,
+    message: reason || "Firebase Admin no tiene permisos en este entorno (las sesiones y Firestore operan desde el navegador)."
+  };
+}
 function ensureInitialized() {
-  if (cached?.ready) return cached;
+  if (cached) return cached;
   const serviceAccount = loadServiceAccount();
+  const allowAdc = process.env.FIREBASE_USE_ADC === "true";
+  if (!serviceAccount && !allowAdc) {
+    cached = {
+      ready: false,
+      message: "Firebase Admin no est\xE1 configurado en este servidor (sin credencial de servicio). Las sesiones y Firestore operan desde el navegador."
+    };
+    return cached;
+  }
   try {
     if (getApps().length === 0) {
       if (serviceAccount) {
@@ -1120,11 +1144,19 @@ async function ensureAuthUser(auth, uid, email, displayName) {
     }
     if (Object.keys(patch).length > 0) {
       await auth.updateUser(uid, patch).catch((error) => {
+        if (isFirebaseIamError(error)) {
+          markFirebaseAdminUnavailable();
+          return;
+        }
         console.warn(`No se pudo actualizar el usuario ${uid} en Firebase Auth:`, error);
       });
     }
     return;
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+      throw error;
+    }
     if (!isUserNotFound(error)) {
       console.warn(`No se pudo leer el usuario ${uid} en Firebase Auth:`, error);
     }
@@ -1137,11 +1169,21 @@ async function ensureAuthUser(auth, uid, email, displayName) {
       displayName: displayName?.slice(0, 80) || void 0
     });
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+      throw error;
+    }
     if (!isEmailTaken(error)) {
       console.warn(`No se pudo crear el usuario ${uid} en Firebase Auth:`, error);
       return;
     }
-    await auth.createUser({ uid, displayName: displayName?.slice(0, 80) || void 0 }).catch((err) => console.warn(`No se pudo crear el usuario ${uid} sin email:`, err));
+    await auth.createUser({ uid, displayName: displayName?.slice(0, 80) || void 0 }).catch((err) => {
+      if (isFirebaseIamError(err)) {
+        markFirebaseAdminUnavailable();
+        return;
+      }
+      console.warn(`No se pudo crear el usuario ${uid} sin email:`, err);
+    });
   }
 }
 async function createFirebaseCustomToken(uid, email, displayName) {
@@ -1155,13 +1197,24 @@ async function createFirebaseCustomToken(uid, email, displayName) {
       const existing = await auth.getUserByEmail(cleanEmail);
       resolvedUid = existing.uid;
     } catch (error) {
+      if (isFirebaseIamError(error)) {
+        markFirebaseAdminUnavailable();
+        throw error;
+      }
       if (!isUserNotFound(error)) {
         console.warn(`No se pudo buscar ${cleanEmail} en Firebase Auth:`, error);
       }
     }
   }
   await ensureAuthUser(auth, resolvedUid, email, displayName);
-  return auth.createCustomToken(resolvedUid);
+  try {
+    return await auth.createCustomToken(resolvedUid);
+  } catch (error) {
+    if (isFirebaseIamError(error)) {
+      markFirebaseAdminUnavailable();
+    }
+    throw error;
+  }
 }
 function getFirestoreDatabaseId() {
   return (process.env.FIRESTORE_DATABASE_ID || "").trim() || firebase_applet_config_default.firestoreDatabaseId || "(default)";
@@ -1218,11 +1271,12 @@ var cache = null;
 var writeChain = Promise.resolve();
 var cloudSyncDisabled = false;
 function disableCloudSyncIfPermission(error) {
-  const code = error?.code;
-  const message = error instanceof Error ? error.message : String(error);
-  if (code === 7 || code === "permission-denied" || /PERMISSION_DENIED|insufficient permissions/i.test(message)) {
+  if (isFirebaseIamError(error)) {
     cloudSyncDisabled = true;
+    markFirebaseAdminUnavailable();
+    return true;
   }
+  return false;
 }
 function getDefaultUsers() {
   return [
@@ -1315,7 +1369,7 @@ async function loadUsersFromFirestore() {
     const snapshot = await db.collection("server_users").get();
     return snapshot.docs.map((doc) => normalizeStoredUser(doc.data(), doc.id)).filter((user) => Boolean(user));
   } catch (error) {
-    disableCloudSyncIfPermission(error);
+    if (disableCloudSyncIfPermission(error)) return [];
     console.warn("No se pudieron leer las cuentas de Firestore:", error);
     return [];
   }
@@ -1336,7 +1390,7 @@ async function persistUsersToFirestore(users) {
     }
     await batch.commit();
   } catch (error) {
-    disableCloudSyncIfPermission(error);
+    if (disableCloudSyncIfPermission(error)) return;
     console.warn("No se pudieron guardar las cuentas en Firestore:", error);
   }
 }
@@ -2783,6 +2837,7 @@ async function verifyFirebasePassword(email, password) {
 // server/firestore-users.ts
 import { FieldValue } from "firebase-admin/firestore";
 import { getAuth as getAuth2 } from "firebase-admin/auth";
+var firestoreUsersDisabled = false;
 function toIso(value) {
   if (!value) return null;
   if (typeof value === "string") return value;
@@ -2792,6 +2847,7 @@ function toIso(value) {
   return null;
 }
 async function listFirestoreUsers() {
+  if (firestoreUsersDisabled) return [];
   const db = getFirebaseFirestore();
   if (!db) return [];
   try {
@@ -2810,11 +2866,17 @@ async function listFirestoreUsers() {
       };
     });
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      firestoreUsersDisabled = true;
+      markFirebaseAdminUnavailable();
+      return [];
+    }
     console.warn("No se pudieron leer los usuarios de Firestore:", error);
     return [];
   }
 }
 async function syncUserToFirestore(user) {
+  if (firestoreUsersDisabled) return false;
   const db = getFirebaseFirestore();
   if (!db || !user.email) return false;
   try {
@@ -2841,6 +2903,13 @@ async function syncUserToFirestore(user) {
     );
     return true;
   } catch (error) {
+    if (isFirebaseIamError(error)) {
+      firestoreUsersDisabled = true;
+      markFirebaseAdminUnavailable();
+      return false;
+    }
+    const code = error?.code;
+    if (code === "auth/user-not-found") return false;
     console.warn(`No se pudo sincronizar ${user.email} con Firestore:`, error);
     return false;
   }
@@ -3197,9 +3266,15 @@ function createApiRouter() {
           serverUsers: serverUsers.data().count
         };
       } else {
-        firestore = { status: "Firebase Admin no configurado" };
+        firestore = {
+          serverAccess: "browser-only",
+          status: "Firebase Admin no configurado en el servidor; Firestore funciona directamente desde el navegador."
+        };
       }
     } catch (error) {
+      if (isFirebaseIamError(error)) {
+        markFirebaseAdminUnavailable();
+      }
       firestore = {
         serverAccess: "denied",
         message: "El hosting no tiene credenciales de Firestore, as\xED que el respaldo del servidor queda desactivado. La app no se ve afectada: los usuarios, el cat\xE1logo y las rese\xF1as se leen desde Firestore en el navegador.",
@@ -4330,19 +4405,30 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     if (!user) return;
     const status = getFirebaseAdminStatus();
     if (!status.ready) {
-      safeError(res, 503, status.message, "FIREBASE_ADMIN_NOT_CONFIGURED");
+      res.json({
+        success: true,
+        data: {
+          token: null,
+          available: false,
+          code: "FIREBASE_ADMIN_NOT_CONFIGURED",
+          message: status.message
+        }
+      });
       return;
     }
     try {
       const token = await createFirebaseCustomToken(user.firebaseUid || user.id, user.email, user.name);
-      res.json({ success: true, data: { token } });
+      res.json({ success: true, data: { token, available: true } });
     } catch (error) {
-      safeError(
-        res,
-        503,
-        `No se pudo firmar la sesi\xF3n de Firebase: ${error instanceof Error ? error.message : String(error)}`,
-        "FIREBASE_ADMIN_UNAVAILABLE"
-      );
+      res.json({
+        success: true,
+        data: {
+          token: null,
+          available: false,
+          code: "FIREBASE_ADMIN_UNAVAILABLE",
+          message: `No se pudo firmar la sesi\xF3n de Firebase: ${error instanceof Error ? error.message : String(error)}`
+        }
+      });
     }
   }));
   router.post("/auth/link-firebase", requireAuth, asyncRoute(async (req, res) => {

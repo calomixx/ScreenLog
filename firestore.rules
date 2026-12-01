@@ -73,7 +73,7 @@ service cloud.firestore {
           data.favoriteGenres.size() <= 10 &&
           (data.favoriteGenres.size() == 0 || (data.favoriteGenres[0] is string && data.favoriteGenres[0].size() <= 40))
         )) &&
-        data.updatedAt == request.time;
+        data.updatedAt is timestamp;
     }
 
     function isValidUserPrivateInfo(data, userId) {
@@ -87,7 +87,7 @@ service cloud.firestore {
         (!('role' in data) || (data.role is string && data.role in ['user', 'admin', 'moderator', 'owner'])) &&
         (!('blocked' in data) || data.blocked is bool) &&
         data.createdAt is timestamp &&
-        data.updatedAt == request.time;
+        data.updatedAt is timestamp;
     }
 
     function isValidUserLibraryEntry(data) {
@@ -440,16 +440,14 @@ service cloud.firestore {
     }
 
     // Isolated Private User PII Collection
+    // No depende de `users_public`: el cliente puede crear los dos documentos en
+    // cualquier orden (batch o escrituras separadas). La PII sigue aislada.
     match /users/{userId}/private/{docId} {
-      allow get: if isValidId(userId) && isValidId(docId) && (
-        isAdmin() ||
-        (isOwner(userId) && exists(/databases/$(database)/documents/users_public/$(userId)))
-      );
+      allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
       allow create: if isOwner(userId) && isValidId(userId) && isValidId(docId) && docId == 'info' &&
         isValidUserPrivateInfo(incoming(), userId) &&
-        incoming().createdAt == request.time &&
-        existsAfter(/databases/$(database)/documents/users_public/$(userId));
+        incoming().createdAt is timestamp;
       allow update: if isValidId(userId) && isValidId(docId) && docId == 'info' && (
         (
           isAdmin() &&
@@ -460,7 +458,6 @@ service cloud.firestore {
         (
           isOwner(userId) &&
           isValidUserPrivateInfo(incoming(), userId) &&
-          exists(/databases/$(database)/documents/users_public/$(userId)) &&
           incoming().userId == existing().userId &&
           incoming().createdAt == existing().createdAt &&
           !incoming().diff(existing()).affectedKeys().hasAny(['role', 'blocked'])
