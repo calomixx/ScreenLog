@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { 
   Star, 
   Plus, 
@@ -40,6 +40,10 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, layout = 'grid', pa
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  // En pantallas táctiles el navegador deja el "hover" pegado al tocar, así que
+  // el overlay de sinopsis se quedaba abierto tapando el póster. Solo se muestra
+  // en dispositivos con ratón; en táctil se abre la ficha con un toque.
+  const [canHover, setCanHover] = useState(false);
   const [showCardDeleteConfirm, setShowCardDeleteConfirm] = useState(false);
   const [tiltStyle, setTiltStyle] = useState({
     transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
@@ -52,6 +56,27 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, layout = 'grid', pa
 
   const userReview = userReviews[media.id];
   const isMonitor = isSystemMonitorUser(currentUser);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const apply = () => setCanHover(query.matches);
+    apply();
+    query.addEventListener?.('change', apply);
+    return () => query.removeEventListener?.('change', apply);
+  }, []);
+
+  const closeOverlay = () => {
+    setIsHovered(false);
+    setIsFocused(false);
+    setIsMenuOpen(false);
+  };
+
+  // Si el menú de estado desaparece (por ejemplo al añadir a la lista) el foco
+  // podía quedarse "atrapado" y la sinopsis se quedaba visible para siempre.
+  useEffect(() => {
+    if (!isMenuOpen) setIsFocused(false);
+  }, [isMenuOpen]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!parallax || !cardRef.current) return;
@@ -94,18 +119,20 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, layout = 'grid', pa
     }
   };
 
-  const showOverlay = isHovered || isFocused;
+  const showOverlay = canHover && (isHovered || isFocused);
 
   const handleStatusChange = (e: React.MouseEvent, status: WatchStatus) => {
     e.stopPropagation();
     updateMediaStatus(media.id, status);
     setIsMenuOpen(false);
+    closeOverlay();
   };
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
     removeFromMyList(media.id);
     setIsMenuOpen(false);
+    closeOverlay();
   };
 
   const getStatusBadge = () => {
@@ -380,6 +407,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, layout = 'grid', pa
               <button
                 onClick={(e) => {
                   e.stopPropagation();
+                  closeOverlay();
                   openTrailer(media.trailerYoutubeId);
                 }}
                 className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition-all active:scale-95"
@@ -393,6 +421,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({ media, layout = 'grid', pa
             <button
               onClick={(e) => {
                 e.stopPropagation();
+                closeOverlay();
                 setSelectedMediaId(media.id);
               }}
               className="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/15 transition-all active:scale-95"
