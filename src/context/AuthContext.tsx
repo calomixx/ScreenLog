@@ -401,22 +401,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               email: cleanEmail || fbUser.email || undefined,
             }),
           ]);
-          setFirebaseLinkError(null);
-          void fbUser
-            .getIdToken()
-            .then((idToken) =>
-              apiRequest('/api/auth/link-firebase', {
-                method: 'POST',
-                body: JSON.stringify({ idToken }),
-              }),
-            )
-            .catch(() => undefined);
         } catch (err) {
-          const errMsg = err instanceof Error ? err.message : 'No se pudo registrar el perfil en Firestore.';
-          console.warn('No se pudo crear la cuenta en Firestore:', err);
-          setFirebaseLinkError(errMsg);
-          return { ok: false, uid: fbUser.uid, message: errMsg };
+          // Un fallo de Firestore no debe romper el registro: el usuario ya
+          // existe y la sincronización se reintenta al cargar la sesión.
+          console.warn('No se pudo sincronizar el perfil en Firestore, se reintentará:', err);
         }
+        setFirebaseLinkError(null);
+        void fbUser
+          .getIdToken()
+          .then((idToken) =>
+            apiRequest('/api/auth/link-firebase', {
+              method: 'POST',
+              body: JSON.stringify({ idToken }),
+            }),
+          )
+          .catch(() => undefined);
         return { ok: true, uid: fbUser.uid };
       }
 

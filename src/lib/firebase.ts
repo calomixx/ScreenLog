@@ -140,6 +140,8 @@ export function doesFirebaseUserMatchAccount(
 /**
  * Atomically syncs the authenticated Firebase user's public profile and isolated private PII.
  */
+const profileSyncChains = new Map<string, Promise<void>>();
+
 export async function syncFirebaseUserProfile(
   fbUser: FirebaseUser,
   overrides?: Partial<UserProfile>,
@@ -147,6 +149,26 @@ export async function syncFirebaseUserProfile(
   if (!fbUser?.uid) return;
   const uid = sanitizeFirestoreId(fbUser.uid);
   if (!BLUEPRINT_LIMITS.ID_REGEX.test(uid)) return;
+
+  // Al registrarse, la app lanza dos sincronizaciones a la vez (la del registro
+  // y la que dispara Firebase al abrir la sesión). Las dos creaban
+  // `private/info` con `createdAt` distinto: la segunda llegaba como update y
+  // las reglas la rechazaban ("Missing or insufficient permissions").
+  // Se encadenan por usuario para que nunca se pisen.
+  const previous = profileSyncChains.get(uid) ?? Promise.resolve();
+  const current = previous.catch(() => undefined).then(() => syncFirebaseUserProfileNow(fbUser, overrides));
+  profileSyncChains.set(
+    uid,
+    current.catch(() => undefined),
+  );
+  return current;
+}
+
+async function syncFirebaseUserProfileNow(
+  fbUser: FirebaseUser,
+  overrides?: Partial<UserProfile>,
+): Promise<void> {
+  const uid = sanitizeFirestoreId(fbUser.uid);
 
   const publicPath = `users_public/${uid}`;
   const privatePath = `users/${uid}/private/info`;

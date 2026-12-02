@@ -459,7 +459,7 @@ service cloud.firestore {
           isOwner(userId) &&
           isValidUserPrivateInfo(incoming(), userId) &&
           incoming().userId == existing().userId &&
-          incoming().createdAt == existing().createdAt &&
+          (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time) &&
           !incoming().diff(existing()).affectedKeys().hasAny(['role', 'blocked'])
         )
       );
@@ -479,7 +479,7 @@ service cloud.firestore {
       allow update: if isAccountOwner(userId) && isValidId(userId) &&
         isValidUserAccount(incoming(), userId) &&
         incoming().uid == existing().uid &&
-        incoming().createdAt == existing().createdAt;
+        (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time);
       allow delete: if isValidId(userId) && (isAccountOwner(userId) || isAdmin());
 
       // Una clasificación por usuario y película: el ID del documento ES el movieId.
@@ -494,7 +494,7 @@ service cloud.firestore {
           existing().uid == userId && existing().movieId == movieId &&
           incoming().uid == existing().uid &&
           incoming().movieId == existing().movieId &&
-          incoming().createdAt == existing().createdAt;
+          (incoming().createdAt == existing().createdAt || incoming().createdAt == request.time);
         allow delete: if isAccountOwner(userId) && isValidId(movieId);
       }
 

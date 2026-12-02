@@ -66,8 +66,27 @@ function sanitizePreferences(raw: unknown): UserPreferences {
 /**
  * Crea (o actualiza) el documento `users/{uid}`.
  * Es idempotente: se llama al iniciar sesión y tras editar el perfil.
+ * Se encadena por usuario porque el registro y el arranque de sesión de Firebase
+ * pueden llamarla a la vez y competir por el mismo documento.
  */
-export async function ensureUserAccount(input: EnsureUserAccountInput): Promise<UserAccount | null> {
+const accountSyncChains = new Map<string, Promise<UserAccount | null>>();
+
+export function ensureUserAccount(input: EnsureUserAccountInput): Promise<UserAccount | null> {
+  const safeUid = sanitizeFirestoreId(input.uid);
+  if (!safeUid) return Promise.resolve(null);
+
+  const previous = accountSyncChains.get(safeUid) ?? Promise.resolve(null);
+  const current = previous
+    .catch(() => null)
+    .then(() => ensureUserAccountNow({ ...input, uid: safeUid }));
+  accountSyncChains.set(
+    safeUid,
+    current.catch(() => null),
+  );
+  return current;
+}
+
+async function ensureUserAccountNow(input: EnsureUserAccountInput): Promise<UserAccount | null> {
   const safeUid = sanitizeFirestoreId(input.uid);
   if (!safeUid) return null;
   try {
