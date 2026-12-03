@@ -5750,9 +5750,36 @@ try {
   }
 } catch {
 }
+function readCliArg(name) {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === `--${name}` && args[i + 1]) {
+      return args[i + 1];
+    }
+    if (arg.startsWith(`--${name}=`)) {
+      return arg.slice(name.length + 3);
+    }
+  }
+  return void 0;
+}
+function resolvePort() {
+  const cliPort = Number(readCliArg("port"));
+  if (!isNaN(cliPort) && cliPort > 0 && cliPort <= 65535) {
+    return cliPort;
+  }
+  const envPort = process.env.PORT;
+  const nginxPort = process.env.NGINX_PORT;
+  if (envPort && nginxPort && envPort === nginxPort) {
+    const defaultAppPort = Number(process.env.DEFAULT_APP_PORT);
+    return !isNaN(defaultAppPort) && defaultAppPort > 0 && defaultAppPort <= 65535 ? defaultAppPort : 3e3;
+  }
+  const rawPort = Number(envPort);
+  return !isNaN(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 3e3;
+}
 async function startServer() {
-  const rawPort = Number(process.env.PORT);
-  const PORT = !isNaN(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 3e3;
+  const PORT = resolvePort();
+  const HOST = readCliArg("host") || "0.0.0.0";
   if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production") {
     console.warn("[CONFIG_WARN] SESSION_SECRET no est\xE1 configurado en entorno de producci\xF3n.");
   }
@@ -5782,10 +5809,11 @@ async function startServer() {
   const isDev = process.env.NODE_ENV !== "production";
   if (isDev) {
     const { createServer: createViteServer } = await import("vite");
+    const hmrDisabled = process.env.DISABLE_HMR === "true";
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: { server }
+        hmr: hmrDisabled ? false : { server }
       },
       appType: "spa"
     });
@@ -5796,8 +5824,8 @@ async function startServer() {
       res.sendFile(path4.join(distPath, "index.html"));
     });
   }
-  server.listen(PORT, "0.0.0.0", () => {
-    console.log(`TakeVault Server running on http://0.0.0.0:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`TakeVault Server running on http://${HOST}:${PORT}`);
   });
 }
 startServer().catch((err) => {
