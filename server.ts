@@ -19,10 +19,46 @@ try {
   // Ignore errors reading .env
 }
 
+function readCliArg(name: string): string | undefined {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === `--${name}` && args[i + 1]) {
+      return args[i + 1];
+    }
+    if (arg.startsWith(`--${name}=`)) {
+      return arg.slice(name.length + 3);
+    }
+  }
+  return undefined;
+}
+
+function resolvePort(): number {
+  const cliPort = Number(readCliArg('port'));
+  if (!isNaN(cliPort) && cliPort > 0 && cliPort <= 65535) {
+    return cliPort;
+  }
+
+  // En el contenedor de AI Studio, Cloud Run expone PORT=8080 para nginx y
+  // DEFAULT_APP_PORT=3000 para la app. Si alguien ejecuta `npm run dev` sin
+  // pasar --port, evitamos chocar con nginx en 8080.
+  const envPort = process.env.PORT;
+  const nginxPort = process.env.NGINX_PORT;
+  if (envPort && nginxPort && envPort === nginxPort) {
+    const defaultAppPort = Number(process.env.DEFAULT_APP_PORT);
+    return !isNaN(defaultAppPort) && defaultAppPort > 0 && defaultAppPort <= 65535
+      ? defaultAppPort
+      : 3000;
+  }
+
+  const rawPort = Number(envPort);
+  return !isNaN(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 3000;
+}
+
 async function startServer() {
   // CONFIG & ENVIRONMENT VALIDATION
-  const rawPort = Number(process.env.PORT);
-  const PORT = !isNaN(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 3000;
+  const PORT = resolvePort();
+  const HOST = readCliArg('host') || '0.0.0.0';
   if (!process.env.SESSION_SECRET && process.env.NODE_ENV === 'production') {
     console.warn('[CONFIG_WARN] SESSION_SECRET no está configurado en entorno de producción.');
   }
@@ -65,10 +101,11 @@ async function startServer() {
   // Vite middleware for development; static assets for production
   if (isDev) {
     const { createServer: createViteServer } = await import('vite');
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: { server },
+        hmr: hmrDisabled ? false : { server },
       },
       appType: 'spa',
     });
@@ -80,8 +117,8 @@ async function startServer() {
     });
   }
 
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`TakeVault Server running on http://0.0.0.0:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`TakeVault Server running on http://${HOST}:${PORT}`);
   });
 }
 
