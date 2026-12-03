@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Cake,
   Check,
   Clapperboard,
   Eye,
@@ -20,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { LogoLockup, LogoMark } from './Logo';
 import { isRealEmail, evaluatePasswordStrength } from '../lib/validation';
+import { deviceTimezone, saveBirthdaySettings } from '../lib/firestore/birthdays';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
@@ -61,6 +63,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [avatar, setAvatar] = useState(AVATAR_PRESETS[0]);
+  const [birthDate, setBirthDate] = useState('');
+  const [birthdayPublic, setBirthdayPublic] = useState(false);
 
   const [forgotEmail, setForgotEmail] = useState('');
 
@@ -124,7 +128,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
       avatar,
     });
     setSubmitting(false);
-    if (!result.success) setError(result.message || 'No se pudo crear la cuenta.');
+    if (!result.success) {
+      setError(result.message || 'No se pudo crear la cuenta.');
+      return;
+    }
+
+    // La fecha es opcional: si falla, la cuenta ya existe y se puede
+    // completar luego desde Editar perfil.
+    if (birthDate) {
+      void saveBirthdaySettings({
+        birthDate,
+        isPublic: birthdayPublic,
+        timezone: deviceTimezone(),
+      }).catch(() => undefined);
+    }
   };
 
   const handleForgot = async (event: React.FormEvent) => {
@@ -561,6 +578,38 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         </div>
                       );
                     })()}
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] space-y-2.5">
+                    <label htmlFor="register-birthdate" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                      Fecha de nacimiento (opcional)
+                    </label>
+                    <div className="relative">
+                      <Cake className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400 pointer-events-none" />
+                      <input
+                        id="register-birthdate"
+                        type="date"
+                        value={birthDate}
+                        onChange={(event) => setBirthDate(event.target.value)}
+                        max={new Date().toISOString().slice(0, 10)}
+                        className="w-full bg-[#0A0A0B] border border-white/10 rounded-xl pl-10 pr-3 py-2.5 text-sm text-white focus:border-rose-500 focus:ring-1 focus:ring-rose-500/40 focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <label className="flex items-start gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={birthdayPublic}
+                        onChange={(event) => setBirthdayPublic(event.target.checked)}
+                        disabled={!birthDate}
+                        className="mt-0.5 accent-rose-500"
+                      />
+                      <span className="text-[11px] text-slate-300 leading-snug">
+                        Que me feliciten el día de mi cumpleaños
+                        <span className="block text-[10px] text-slate-500">
+                          Solo se muestra el día y el mes. Puedes cambiarlo cuando quieras.
+                        </span>
+                      </span>
+                    </label>
                   </div>
 
                   <div>
