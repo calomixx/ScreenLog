@@ -23,7 +23,6 @@ import { useMedia } from '../context/MediaContext';
 import { useAuth } from '../context/AuthContext';
 import { FeaturesShowcase } from './FeaturesShowcase';
 import { UserTestimonialsSection } from './UserTestimonialsSection';
-import { ContactSection } from './ContactSection';
 import { LogoLockup } from './Logo';
 import { getMediaTypeLabel } from '../lib/mediaLabels';
 import { FALLBACK_POSTER, handleImageError } from '../lib/imageFallback';
@@ -90,13 +89,6 @@ export const LandingPublicView: React.FC = () => {
               className="hover:text-white transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 hover:after:w-full after:h-0.5 after:bg-rose-500 after:transition-all"
             >
               Comunidad
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('contact-section')}
-              className="hover:text-white transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 hover:after:w-full after:h-0.5 after:bg-rose-500 after:transition-all"
-            >
-              Soporte
             </button>
           </nav>
 
@@ -237,78 +229,53 @@ export const LandingPublicView: React.FC = () => {
             El clasificador de películas y series definitivo. Lleva el registro completo de todo lo que ves, puntúa con crítica técnica en 5 dimensiones y deja que nuestra IA visual te recomiende tu próxima obra maestra.
           </motion.p>
 
-          {/* Primary Doorway Buttons (Leads into Auth / Login) */}
+          {/* Primary Doorway + discreet links */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.24 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2"
+            className="flex flex-col items-center gap-5 pt-2"
           >
             <button
               id="landing-enter-system-btn"
               type="button"
               onClick={() => requestLogin('login')}
-              className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-bold text-base shadow-2xl shadow-rose-950/60 hover:-translate-y-0.5 transition-all"
+              className="group inline-flex items-center justify-center gap-2.5 px-9 py-4 rounded-2xl bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-bold text-base shadow-2xl shadow-rose-950/60 hover:-translate-y-0.5 transition-all"
             >
               <Clapperboard className="w-5 h-5 group-hover:rotate-6 transition-transform" />
               <span>Entrar al Sistema</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            <button
-              id="landing-register-btn"
-              type="button"
-              onClick={() => requestLogin('register')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] text-white font-semibold text-base border border-white/15 backdrop-blur-md hover:-translate-y-0.5 transition-all"
-            >
-              <UserPlus className="w-4 h-4 text-amber-400" />
-              <span>Crear Cuenta Gratis</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-400">
+              <button
+                id="landing-register-btn"
+                type="button"
+                onClick={() => requestLogin('register')}
+                className="hover:text-amber-300 transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-amber-400"
+              >
+                <UserPlus className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />
+                Crear cuenta gratis
+              </button>
+              <span className="hidden sm:inline text-white/15">·</span>
+              <button
+                type="button"
+                onClick={enterGuestWorkspace}
+                className="inline-flex items-center gap-1.5 hover:text-rose-300 transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-rose-400"
+              >
+                <Compass className="w-3.5 h-3.5" />
+                Mirar como invitado
+              </button>
+            </div>
           </motion.div>
 
-          {/* Discreet Demo Preview Link */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="pt-1"
-          >
-            <button
-              type="button"
-              onClick={enterGuestWorkspace}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-300 transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-rose-400"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>¿Solo quieres mirar antes de registrarte? Entrar como invitado de prueba</span>
-            </button>
-          </motion.div>
-
-          {/* Live Platform Trust Indicators */}
-          <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto border-t border-white/10">
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-display font-black text-white">{mediaList.length}+</div>
-              <div className="text-[11px] text-slate-400">Obras Catalogadas</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-display font-black text-rose-400">5 Ejes</div>
-              <div className="text-[11px] text-slate-400">Evaluación Técnica</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-display font-black text-amber-400">CineMatch</div>
-              <div className="text-[11px] text-slate-400">IA Visual Multimodal</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl sm:text-2xl font-display font-black text-emerald-400">100%</div>
-              <div className="text-[11px] text-slate-400">Bitácora Privada</div>
-            </div>
-          </div>
         </div>
       </section>
 
       {/* ===================================================================== */}
       {/* 3. VITRINA: QUÉ HAY ADENTRO DEL SISTEMA (BENTO SHOWCASE VISUAL)       */}
       {/* ===================================================================== */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-24">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
         <section id="public-inside-preview" className="space-y-8 scroll-mt-24">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
             <span className="text-xs font-bold uppercase tracking-widest text-rose-400">
@@ -457,9 +424,6 @@ export const LandingPublicView: React.FC = () => {
 
         {/* 6. TESTIMONIOS DE LA COMUNIDAD */}
         <UserTestimonialsSection />
-
-        {/* 7. SOPORTE Y CONTACTO */}
-        <ContactSection />
       </main>
 
       {/* ===================================================================== */}
@@ -495,11 +459,6 @@ export const LandingPublicView: React.FC = () => {
                 <li>
                   <button type="button" onClick={() => scrollToSection('user-testimonials-section')} className="hover:text-white transition-colors">
                     Opiniones de Cinéfilos
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={() => scrollToSection('contact-section')} className="hover:text-white transition-colors">
-                    Soporte y Contacto
                   </button>
                 </li>
               </ul>
