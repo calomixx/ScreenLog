@@ -210,3 +210,137 @@ export function downloadCinephilePassport(data: CinephilePassportData): void {
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
+
+export interface BirthdayPostcardData {
+  userName: string;
+  totalWatched: number;
+  topGenre: string;
+  favoriteTitle?: string;
+}
+
+/**
+ * Postal de cumpleaños descargable (PNG). Usa el mismo lienzo que el
+ * pasaporte, pero con una estética festiva y un mensaje personalizado.
+ */
+export function downloadBirthdayPostcard(data: BirthdayPostcardData): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 1200;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const bg = ctx.createLinearGradient(0, 0, 900, 1200);
+  bg.addColorStop(0, '#1B0B14');
+  bg.addColorStop(0.5, '#2A0E1A');
+  bg.addColorStop(1, '#0B0710');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 900, 1200);
+
+  const glow = ctx.createRadialGradient(450, 300, 40, 450, 300, 520);
+  glow.addColorStop(0, 'rgba(244, 63, 94, 0.35)');
+  glow.addColorStop(0.55, 'rgba(251, 191, 36, 0.12)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 900, 760);
+
+  // Confeti decorativo determinista
+  const colors = ['#F43F5E', '#FBBF24', '#38BDF8', '#A78BFA', '#34D399'];
+  for (let i = 0; i < 90; i += 1) {
+    const x = (i * 137.5) % 900;
+    const y = (i * 241.7) % 1200;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.25 + ((i * 37) % 50) / 100;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(((i * 53) % 360) * (Math.PI / 180));
+    ctx.fillRect(0, 0, 10, 4);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(30, 30, 840, 1140);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(38, 38, 824, 1124);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('TAKEVAULT PRO · POSTAL DE CUMPLEAÑOS', 450, 120);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 76px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('¡Feliz cumpleaños!', 450, 250);
+
+  ctx.fillStyle = '#F43F5E';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText(data.userName || 'Cinéfilo', 450, 320);
+
+  // Sello
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(450, 430, 62, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 54px sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🎂', 450, 432);
+  ctx.textBaseline = 'alphabetic';
+
+  const stats = [
+    { label: 'TÍTULOS EN TU BITÁCORA', val: `${data.totalWatched}` },
+    { label: 'TU GÉNERO FAVORITO', val: data.topGenre || 'Variado' },
+  ];
+
+  stats.forEach((stat, index) => {
+    const y = 560 + index * 150;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    roundRect(ctx, 120, y, 660, 120, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(stat.label, 450, y + 42);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText(String(stat.val).slice(0, 42), 450, y + 88);
+  });
+
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('Hoy el cine se celebra contigo.', 450, 930);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('Marco y fondo festivo desbloqueados por 30 días', 450, 975);
+  ctx.fillText('Gracias por compartir tu pasión cinéfila con nosotros.', 450, 1005);
+
+  const today = new Date().toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  ctx.fillStyle = '#64748B';
+  ctx.font = '13px sans-serif';
+  ctx.fillText(today, 450, 1080);
+
+  ctx.fillStyle = '#F43F5E';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('takevault.app · Bitácora Cinéfila Digital', 450, 1110);
+
+  const link = document.createElement('a');
+  const safeName = (data.userName || 'usuario').toLowerCase().replace(/[^a-z0-9]/g, '-');
+  link.download = `postal-cumpleanos-${safeName}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}

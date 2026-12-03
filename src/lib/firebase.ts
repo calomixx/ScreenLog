@@ -204,7 +204,7 @@ async function syncFirebaseUserProfileNow(
       city,
       favoriteGenres,
       updatedAt: serverTimestamp(),
-    });
+    }, { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, publicPath);
   }

@@ -16,11 +16,17 @@ import {
   User, 
   AtSign, 
   MapPin, 
-  FileText
+  FileText,
+  Cake
 } from 'lucide-react';
 import { useMedia } from '../context/MediaContext';
 import { CustomUserField, UserProfile } from '../types';
 import { useModalA11y } from '../hooks/useModalA11y';
+import {
+  deviceTimezone,
+  getBirthdaySettings,
+  saveBirthdaySettings,
+} from '../lib/firestore/birthdays';
 
 const AVATAR_PRESETS = [
   { id: '1', name: 'Director', url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80' },
@@ -73,6 +79,9 @@ export const EditProfileModal: React.FC = () => {
   const [twitter, setTwitter] = useState('');
   const [customFields, setCustomFields] = useState<CustomUserField[]>([]);
   const [customPhotoUploadStatus, setCustomPhotoUploadStatus] = useState<string | null>(null);
+  const [birthDate, setBirthDate] = useState('');
+  const [hideBirthYear, setHideBirthYear] = useState(false);
+  const [birthdayPublic, setBirthdayPublic] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -98,6 +107,21 @@ export const EditProfileModal: React.FC = () => {
             ]
       );
       setCustomPhotoUploadStatus(null);
+
+      // La fecha de cumpleaños vive en Firestore (users/{uid}), separada del
+      // perfil del servidor para no exponerla en las respuestas de /api.
+      void getBirthdaySettings().then((settings) => {
+        if (!settings) {
+          setBirthDate('');
+          setHideBirthYear(false);
+          setBirthdayPublic(false);
+          return;
+        }
+        const withoutYear = settings.birthDate.length === 5;
+        setBirthDate(withoutYear ? `2000-${settings.birthDate}` : settings.birthDate);
+        setHideBirthYear(withoutYear);
+        setBirthdayPublic(settings.isPublic);
+      });
     }
   }, [currentUser, isEditProfileModalOpen]);
 
@@ -199,6 +223,18 @@ export const EditProfileModal: React.FC = () => {
         twitter: twitter.trim()
       },
       customFields: validCustomFields
+    });
+
+    // El cumpleaños se guarda aparte en Firestore; si falla, no impide
+    // actualizar el resto del perfil.
+    void saveBirthdaySettings({
+      birthDate: birthDate ? (hideBirthYear ? birthDate.slice(5) : birthDate) : '',
+      isPublic: birthdayPublic,
+      timezone: deviceTimezone(),
+    }).then((result) => {
+      if (!result.ok) {
+        showToast(result.message || 'No se pudo guardar el cumpleaños.', 'warning');
+      }
     });
 
     setIsEditProfileModalOpen(false);
@@ -374,6 +410,62 @@ export const EditProfileModal: React.FC = () => {
                   placeholder="ej: Madrid, Buenos Aires, Ciudad de México..."
                   className="w-full bg-[#0A0A0B] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none transition-colors"
                 />
+              </div>
+
+              {/* Cumpleaños */}
+              <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Cake className="w-4 h-4 text-amber-400" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    Cumpleaños
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-slate-400 mb-1">
+                      Fecha de nacimiento (opcional)
+                    </label>
+                    <input
+                      type="date"
+                      value={birthDate}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      max={new Date().toISOString().slice(0, 10)}
+                      className="w-full bg-[#0A0A0B] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:border-rose-500 focus:outline-none transition-colors"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-[#0A0A0B] px-3 py-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hideBirthYear}
+                      onChange={(e) => setHideBirthYear(e.target.checked)}
+                      className="mt-0.5 accent-rose-500"
+                    />
+                    <span className="text-[11px] text-slate-300 leading-snug">
+                      Ocultar el año
+                      <span className="block text-[10px] text-slate-500">
+                        Solo se usará el día y el mes.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={birthdayPublic}
+                    onChange={(e) => setBirthdayPublic(e.target.checked)}
+                    disabled={!birthDate}
+                    className="mt-0.5 accent-rose-500"
+                  />
+                  <span className="text-[11px] text-slate-300 leading-snug">
+                    Que me feliciten
+                    <span className="block text-[10px] text-slate-500">
+                      Aparecerás en el muro con tu día y mes. Nunca mostramos tu año ni tu edad.
+                    </span>
+                  </span>
+                </label>
               </div>
 
               {/* Redes sociales */}

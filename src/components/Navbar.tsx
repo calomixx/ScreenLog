@@ -3,10 +3,12 @@ import {
   BarChart3,
   Bookmark,
   Bot,
+  Cake,
   ChevronDown,
   Clapperboard,
   Compass,
   Dices,
+  Gift,
   Home,
   LogIn,
   LogOut,
@@ -28,6 +30,7 @@ import { useMedia, AppTab } from '../context/MediaContext';
 import { ROLE_LABELS, useAuth } from '../context/AuthContext';
 import { isSystemMonitorUser } from '../types';
 import { LogoLockup } from './Logo';
+import { useBirthdayStatus } from '../hooks/useBirthdayStatus';
 
 interface TabDef {
   id: AppTab;
@@ -54,6 +57,8 @@ export const Navbar: React.FC = () => {
     logout,
     userAvatar,
     setIsEditProfileModalOpen,
+    setIsBirthdayWallOpen,
+    setIsBirthdayGiftOpen,
   } = useMedia();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,6 +71,9 @@ export const Navbar: React.FC = () => {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const { exitToPublic, settings } = useAuth();
+  const { isToday: isBirthdayToday, isFrameActive: isBirthdayFrameActive } = useBirthdayStatus(
+    Boolean(currentUser),
+  );
   const isStaffUser = currentUser?.role === 'owner' || currentUser?.role === 'admin';
   const isMonitor = isSystemMonitorUser(currentUser);
   const modules = settings.modules;
@@ -395,12 +403,23 @@ export const Navbar: React.FC = () => {
                     aria-label="Menú de perfil"
                     aria-expanded={isProfileOpen}
                   >
-                    <img
-                      src={userAvatar}
-                      alt={currentUser.name}
-                      className="w-8 h-8 rounded-full object-cover border border-rose-500/40"
-                      referrerPolicy="no-referrer"
-                    />
+                    <span className="relative inline-flex">
+                      <img
+                        src={userAvatar}
+                        alt={currentUser.name}
+                        className={`w-8 h-8 rounded-full object-cover ${
+                          isBirthdayFrameActive
+                            ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#0A0A0B]'
+                            : 'border border-rose-500/40'
+                        }`}
+                        referrerPolicy="no-referrer"
+                      />
+                      {isBirthdayToday && (
+                        <span className="absolute -right-1 -top-1 text-[11px] leading-none" aria-label="Hoy es tu cumpleaños">
+                          🎂
+                        </span>
+                      )}
+                    </span>
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400 mr-1 hidden sm:block" />
                   </button>
 
@@ -410,7 +429,11 @@ export const Navbar: React.FC = () => {
                         <img
                           src={userAvatar}
                           alt={currentUser.name}
-                          className="w-11 h-11 rounded-xl object-cover ring-2 ring-rose-500/40 flex-shrink-0"
+                          className={`w-11 h-11 rounded-xl object-cover flex-shrink-0 ${
+                            isBirthdayFrameActive
+                              ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#161618]'
+                              : 'ring-2 ring-rose-500/40'
+                          }`}
                           referrerPolicy="no-referrer"
                         />
                         <div className="flex-1 min-w-0">
@@ -463,6 +486,35 @@ export const Navbar: React.FC = () => {
                         >
                           <Pencil className="w-3.5 h-3.5 text-rose-400" />
                           Editar perfil
+                        </button>
+                        {isBirthdayToday && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsBirthdayGiftOpen(true);
+                              setIsProfileOpen(false);
+                            }}
+                            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition-colors"
+                          >
+                            <Gift className="w-3.5 h-3.5 text-amber-400" />
+                            Mi regalo de cumpleaños
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsBirthdayWallOpen(true);
+                            setIsProfileOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                        >
+                          <Cake className="w-3.5 h-3.5 text-amber-400" />
+                          Muro de cumpleaños
+                          {isBirthdayToday && (
+                            <span className="ml-auto rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
+                              Hoy
+                            </span>
+                          )}
                         </button>
                         {isStaffUser && (
                           <button

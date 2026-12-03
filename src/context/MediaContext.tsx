@@ -112,6 +112,11 @@ interface MediaContextType {
   isEditProfileModalOpen: boolean;
   setIsEditProfileModalOpen: (open: boolean) => void;
 
+  isBirthdayWallOpen: boolean;
+  setIsBirthdayWallOpen: (open: boolean) => void;
+  isBirthdayGiftOpen: boolean;
+  setIsBirthdayGiftOpen: (open: boolean) => void;
+
   toastMessage: { text: string; type?: 'success' | 'info' | 'warning' } | null;
   showToast: (text: string, type?: 'success' | 'info' | 'warning') => void;
   dismissToast: () => void;
@@ -291,6 +296,8 @@ export const MediaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isRouletteOpen, setIsRouletteOpen] = useState(false);
 
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
+  const [isBirthdayWallOpen, setIsBirthdayWallOpen] = useState(false);
+  const [isBirthdayGiftOpen, setIsBirthdayGiftOpen] = useState(false);
   const [isEditMediaModalOpen, setIsEditMediaModalOpen] = useState(false);
   const [mediaToEdit, setMediaToEdit] = useState<MediaItem | null>(null);
 
@@ -1639,6 +1646,10 @@ export const MediaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     openEditMediaModal,
     isEditProfileModalOpen,
     setIsEditProfileModalOpen,
+    isBirthdayWallOpen,
+    setIsBirthdayWallOpen,
+    isBirthdayGiftOpen,
+    setIsBirthdayGiftOpen,
     toastMessage,
     showToast,
     dismissToast,

@@ -439,3 +439,22 @@ una clasificación, un perfil público, una ficha de catálogo y una reseña.
 6. Publicar una reseña, recargar: debe leerse desde `community_reviews`.
 7. Firestore Console → intentar escribir en `users/otroUid/...` con la sesión
    del usuario A → `permission-denied` (el verify ya lo comprueba con HTTP 403).
+
+---
+
+## 13. Sistema de cumpleaños (en la app)
+
+- `users/{uid}`: `birthDate` (`YYYY-MM-DD` o `MM-DD` si se oculta el año),
+  `birthdayPublic` (bool) y `birthdayTimezone` (IANA). Son campos privados:
+  solo los lee el dueño y los administradores.
+- `users_public/{uid}`: `birthdayDay` (1-31) y `birthdayMonth` (1-12), solo
+  cuando el usuario activa «Que me feliciten». Nunca se expone el año.
+- `users/{uid}/birthdays/{year}`: regalo del año (`giftId`, `seenAt`,
+  `claimedAt`). El regalo es determinista: marco de avatar y fondo festivo
+  30 días + postal PNG descargable.
+- `birthday_wall/{YYYY-MM-DD}/messages/{fromUid}_{toUid}`: felicitaciones del
+  día. Cada usuario puede enviar una por destinatario y borrar la suya; el
+  destinatario también puede borrarla.
+- El overlay se muestra al entrar el día del cumpleaños (una vez por año,
+  con respaldo en `localStorage` y en `seenAt`). El correo automático queda
+  fuera de esta versión: requiere dominio verificado y un cron externo.

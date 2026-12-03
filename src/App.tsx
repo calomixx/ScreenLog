@@ -2,6 +2,8 @@ import React, { Suspense, lazy } from 'react';
 import { MediaProvider, useMedia } from './context/MediaContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
+import { BirthdayOverlay } from './components/BirthdayOverlay';
+import { BirthdayWallModal } from './components/BirthdayWallModal';
 import { LandingPublicView } from './components/LandingPublicView';
 import { LogoLockup, LogoMark } from './components/Logo';
 import { Toast } from './components/ui/Toast';
@@ -122,6 +124,10 @@ const MainAppContent: React.FC = () => {
     isEditMediaModalOpen,
     isAssistantOpen,
     isRouletteOpen,
+    isBirthdayWallOpen,
+    setIsBirthdayWallOpen,
+    isBirthdayGiftOpen,
+    setIsBirthdayGiftOpen,
   } = useMedia();
   const { currentUser, isWorkspaceGuest, exitToPublic, settings, firebaseLinkError } = useAuth();
   const isStaffUser = currentUser?.role === 'owner' || currentUser?.role === 'admin';
@@ -207,6 +213,15 @@ const MainAppContent: React.FC = () => {
         {isEditMediaModalOpen && <EditMediaModal />}
         {isAssistantOpen && <AIAssistantModal />}
         {isRouletteOpen && <CineRouletteModal />}
+        <BirthdayOverlay
+          forceOpen={isBirthdayGiftOpen}
+          onForceClose={() => setIsBirthdayGiftOpen(false)}
+          onOpenWall={() => setIsBirthdayWallOpen(true)}
+        />
+        <BirthdayWallModal
+          isOpen={isBirthdayWallOpen}
+          onClose={() => setIsBirthdayWallOpen(false)}
+        />
       </Suspense>
 
       <footer className="border-t border-white/5 bg-surface text-slate-400 pt-6 pb-24 md:py-6 mt-auto">

@@ -58,7 +58,7 @@ service cloud.firestore {
     // 3. Entity Validation Blueprints
     function isValidUserPublicProfile(data, userId) {
       return data.keys().hasAll(['userId', 'name', 'username', 'avatar', 'updatedAt']) &&
-        data.keys().hasOnly(['userId', 'name', 'username', 'avatar', 'bio', 'city', 'favoriteGenres', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'name', 'username', 'avatar', 'bio', 'city', 'favoriteGenres', 'birthdayDay', 'birthdayMonth', 'updatedAt']) &&
         data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
         data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
         data.userId == request.auth.uid &&
@@ -68,6 +68,8 @@ service cloud.firestore {
         data.avatar is string && data.avatar.size() <= 1000 &&
         (!('bio' in data) || (data.bio is string && data.bio.size() <= 500)) &&
         (!('city' in data) || (data.city is string && data.city.size() <= 120)) &&
+        (!('birthdayDay' in data) || (data.birthdayDay is int && data.birthdayDay >= 1 && data.birthdayDay <= 31)) &&
+        (!('birthdayMonth' in data) || (data.birthdayMonth is int && data.birthdayMonth >= 1 && data.birthdayMonth <= 12)) &&
         (!('favoriteGenres' in data) || (
           data.favoriteGenres is list &&
           data.favoriteGenres.size() <= 10 &&
@@ -208,11 +210,14 @@ service cloud.firestore {
     // Cuenta privada del usuario: users/{uid}
     function isValidUserAccount(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'preferences', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferences', 'legacyLibraryMigratedAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferences', 'legacyLibraryMigratedAt', 'birthDate', 'birthdayPublic', 'birthdayTimezone', 'createdAt', 'updatedAt']) &&
         data.uid is string && data.uid == userId &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
         data.email is string && data.email.size() <= 254 &&
         (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000)) &&
+        (!('birthDate' in data) || (data.birthDate is string && data.birthDate.matches('^(\\d{4}-)?\\d{2}-\\d{2}$'))) &&
+        (!('birthdayPublic' in data) || data.birthdayPublic is bool) &&
+        (!('birthdayTimezone' in data) || (data.birthdayTimezone is string && data.birthdayTimezone.size() <= 64)) &&
         data.preferences is map &&
         data.preferences.keys().hasOnly(['theme', 'language', 'favoriteGenres', 'defaultStatus']) &&
         (!('theme' in data.preferences) || data.preferences.theme in ['dark', 'light', 'system']) &&
@@ -312,6 +317,30 @@ service cloud.firestore {
 
     function isValidBoolFlag(mapObj, key) {
       return !(key in mapObj) || mapObj[key] is bool;
+    }
+
+    function isValidBirthdayGift(data, userId) {
+      return data.keys().hasAll(['uid', 'year', 'giftId', 'seenAt', 'claimedAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'year', 'giftId', 'seenAt', 'claimedAt', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId &&
+        data.year is int && data.year >= 2000 && data.year <= 2100 &&
+        data.giftId is string && data.giftId.size() >= 1 && data.giftId.size() <= 60 &&
+        (data.seenAt == null || data.seenAt is timestamp) &&
+        (data.claimedAt == null || data.claimedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidBirthdayMessage(data, messageId) {
+      return data.keys().hasAll(['fromUid', 'fromName', 'fromAvatar', 'toUid', 'message', 'createdAt']) &&
+        data.keys().hasOnly(['fromUid', 'fromName', 'fromAvatar', 'toUid', 'message', 'createdAt']) &&
+        data.fromUid is string && isValidId(data.fromUid) &&
+        data.fromName is string && data.fromName.size() >= 1 && data.fromName.size() <= 80 &&
+        data.fromAvatar is string && data.fromAvatar.size() <= 1000 &&
+        data.toUid is string && isValidId(data.toUid) &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 300 &&
+        data.createdAt == request.time &&
+        messageId == data.fromUid + '_' + data.toUid;
     }
 
     function isValidSystemConfig(data) {
@@ -428,7 +457,7 @@ service cloud.firestore {
         isAdmin() ||
         (
           incoming().userId == existing().userId &&
-          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'avatar', 'bio', 'city', 'favoriteGenres', 'updatedAt'])
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'username', 'avatar', 'bio', 'city', 'favoriteGenres', 'birthdayDay', 'birthdayMonth', 'updatedAt'])
         )
       );
       allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -498,9 +527,23 @@ service cloud.firestore {
         allow delete: if isAccountOwner(userId) && isValidId(movieId);
       }
 
+      // Regalo anual de cumpleaños: users/{uid}/birthdays/{year}
+      match /birthdays/{year} {
+        allow get, list: if isAccountOwner(userId) || isAdmin();
+        allow create: if isAccountOwner(userId) &&
+          year.matches('^[0-9]{4}$') &&
+          isValidBirthdayGift(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if isAccountOwner(userId) &&
+          year.matches('^[0-9]{4}$') &&
+          isValidBirthdayGift(incoming(), userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if false;
+      }
+
       // Listas personalizadas y sus elementos
-      match /lists/{listId} {
-        allow read: if isAccountOwner(userId) && isValidId(listId);
+      match /lists/{listId} {        allow read: if isAccountOwner(userId) && isValidId(listId);
         allow create: if isAccountOwner(userId) && isValidId(listId) &&
           isValidCustomList(incoming(), userId, listId) &&
           incoming().createdAt == request.time;
@@ -582,6 +625,19 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidId(reviewId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Muro de cumpleaños: solo día/mes, visible para usuarios con sesión.
+    match /birthday_wall/{dayKey}/messages/{messageId} {
+      allow get, list: if isSignedIn() && dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow create: if isSignedIn() &&
+        dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        isValidBirthdayMessage(incoming(), messageId) &&
+        incoming().fromUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isSignedIn() &&
+        dayKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        (existing().fromUid == request.auth.uid || existing().toUid == request.auth.uid || isAdmin());
     }
 
     // Shared Catalog Media Items
