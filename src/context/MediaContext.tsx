@@ -773,6 +773,8 @@ export const MediaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ...existingReview,
         mediaId,
         status,
+        // El estado elegido ahora manda sobre el que vino de Firestore.
+        classificationStatus: undefined,
         stars: existingReview?.stars ?? 0,
         year: existingReview?.year || targetMedia.year,
         genres: existingReview?.genres || targetMedia.genres,

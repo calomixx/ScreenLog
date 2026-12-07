@@ -455,10 +455,16 @@ export function userReviewToClassificationInput(
   review: UserReview,
   previous?: MovieClassification | null,
 ): MovieClassificationInput {
+  // `classificationStatus` refleja el estado tal como vino de Firestore. Solo
+  // debe mandar cuando la UI no puede representarlo (p. ej. 'discarded', que se
+  // muestra como 'pendiente'). En cualquier otro caso el estado elegido por el
+  // usuario en la UI (`review.status`) es la fuente de verdad; si no, al mover
+  // una película de un estado a otro se reescribiría el estado anterior.
+  const uiStatus = toDbStatus(review.status);
   const status =
-    (review.classificationStatus && isMovieStatus(review.classificationStatus)
-      ? review.classificationStatus
-      : undefined) ?? toDbStatus(review.status);
+    review.classificationStatus === 'discarded' && review.status === 'pendiente'
+      ? 'discarded'
+      : uiStatus;
 
   const fallbackFavorite = previous ? previous.isFavorite : review.stars >= 4;
 
