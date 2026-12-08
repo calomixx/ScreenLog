@@ -29,6 +29,14 @@ export interface CineMatchRequest {
   queryText?: string;
 }
 
+export interface MediaLookupEntry {
+  year?: number;
+  genres?: string[];
+  director?: string;
+}
+
+export type MediaLookup = Map<string, MediaLookupEntry>;
+
 export interface UserProfile {
   id: string;
   name: string;
