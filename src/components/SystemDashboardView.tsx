@@ -1,18 +1,18 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { 
-  Sparkles, 
-  Trophy, 
-  Plus, 
-  Bookmark, 
+import {
+  Sparkles,
+  Trophy,
+  Plus,
+  Bookmark,
   Compass,
   LogOut,
   CheckCircle2,
   Dices,
-  Film
+  Film,
 } from 'lucide-react';
 import { useMedia } from '../context/MediaContext';
 import { useAuth } from '../context/AuthContext';
-import { HeroSlider } from './HeroSlider';
+import { ForcedPasswordChange } from './ForcedPasswordChange';
 import { MediaCard } from './MediaCard';
 import { computeCinephileStats } from '../lib/cinephileRanks';
 import { CinephileBadgesSection } from './CinephileBadgesSection';
@@ -20,23 +20,25 @@ import { MEDIA_TYPE_FILTERS } from '../lib/mediaLabels';
 import { FilterPills } from './ui/FilterPills';
 import { DeferredMount } from './ui/DeferredMount';
 import { Skeleton } from './ui/Skeleton';
-const UserStatsPanel = lazy(() => import('./UserStatsPanel').then((m) => ({ default: m.UserStatsPanel })));
+const UserStatsPanel = lazy(() =>
+  import('./UserStatsPanel').then(m => ({ default: m.UserStatsPanel }))
+);
 import { MediaType } from '../types';
 
 export const SystemDashboardView: React.FC = () => {
-  const { 
-    featuredMedia, 
-    topClassifiedMedia, 
-    mostAddedMedia, 
-    mediaList, 
-    setActiveTab, 
+  const {
+    featuredMedia,
+    topClassifiedMedia,
+    mostAddedMedia,
+    mediaList,
+    setActiveTab,
     setIsAddModalOpen,
     currentUser,
     userAvatar,
     myListEntries,
     statusCounts,
     openRoulette,
-    logout
+    logout,
   } = useMedia();
   const { exitToPublic } = useAuth();
 
@@ -45,22 +47,25 @@ export const SystemDashboardView: React.FC = () => {
 
   const cinephileStats = useMemo(
     () => computeCinephileStats(myListEntries, mediaList),
-    [myListEntries, mediaList],
+    [myListEntries, mediaList]
   );
 
   const filteredTopClassified = topClassifiedMedia
-    .filter((m) => (topTypeFilter === 'todos' ? true : m.type === topTypeFilter))
+    .filter(m => (topTypeFilter === 'todos' ? true : m.type === topTypeFilter))
     .slice(0, 10);
 
   const filteredMostAdded = mostAddedMedia
-    .filter((m) => (addedTypeFilter === 'todos' ? true : m.type === addedTypeFilter))
+    .filter(m => (addedTypeFilter === 'todos' ? true : m.type === addedTypeFilter))
     .slice(0, 10);
 
-  const customUserCreated = mediaList.filter((m) => m.isCustomUserCreated);
+  const customUserCreated = mediaList.filter(m => m.isCustomUserCreated);
 
   return (
-    <div id="system-dashboard-view" className="space-y-8 sm:space-y-12 pb-12 sm:pb-16 min-w-0 scroll-mt-20">
-            {/* WORKSPACE ACTIVE STATUS BAR (Claramente dentro del sistema) */}
+    <div
+      id="system-dashboard-view"
+      className="space-y-8 sm:space-y-12 pb-12 sm:pb-16 min-w-0 scroll-mt-20"
+    >
+      {/* WORKSPACE ACTIVE STATUS BAR (Claramente dentro del sistema) */}
       <div className="relative z-10 isolate flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#202028] via-[#17171E] to-[#261A1F] border border-white/15 ring-1 ring-white/5 backdrop-blur-xl shadow-[0_18px_45px_-12px_rgba(0,0,0,0.9),0_10px_30px_-14px_rgba(225,29,72,0.45),inset_0_1px_0_rgba(255,255,255,0.09)]">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="relative shrink-0">
@@ -79,11 +84,13 @@ export const SystemDashboardView: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                currentUser
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              }`}>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                  currentUser
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                }`}
+              >
                 {currentUser ? 'Sala Privada Activa' : 'Modo Invitado (Demo)'}
               </span>
               <button
@@ -93,12 +100,16 @@ export const SystemDashboardView: React.FC = () => {
                 title="Ver tus insignias y progreso cinéfilo"
               >
                 <span>{cinephileStats.level.icon}</span>
-                <span>Nv.{cinephileStats.level.level} {cinephileStats.level.title}</span>
+                <span>
+                  Nv.{cinephileStats.level.level} {cinephileStats.level.title}
+                </span>
                 <span className="opacity-75">· {cinephileStats.xp} XP</span>
               </button>
             </div>
             <h2 className="text-base sm:text-lg font-display font-extrabold text-white truncate mt-0.5">
-              {currentUser ? `Bienvenido a tu sala, ${currentUser.name}` : 'Explorando el Sistema Cinéfilo'}
+              {currentUser
+                ? `Bienvenido a tu sala, ${currentUser.name}`
+                : 'Explorando el Sistema Cinéfilo'}
             </h2>
           </div>
         </div>
@@ -142,15 +153,10 @@ export const SystemDashboardView: React.FC = () => {
         </div>
       </div>
 
-{/* Animated Hero Carousel with Dynamic Moving Backdrops & Trailers */}
-      <HeroSlider items={mediaList.length > 0 ? mediaList : featuredMedia} />
-
       {/* USER GENRE STATISTICS PANEL (RECHARTS) */}
       <CinephileBadgesSection />
 
-      <DeferredMount
-        fallback={<Skeleton className="h-64 w-full" label="Cargando estadísticas" />}
-      >
+      <DeferredMount fallback={<Skeleton className="h-64 w-full" label="Cargando estadísticas" />}>
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <UserStatsPanel />
         </Suspense>
@@ -185,7 +191,7 @@ export const SystemDashboardView: React.FC = () => {
 
         {/* Media Grid with 3D Parallax Perspective */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 [perspective:1000px]">
-          {filteredTopClassified.map((media) => (
+          {filteredTopClassified.map(media => (
             <MediaCard key={media.id} media={media} parallax={true} />
           ))}
         </div>
@@ -221,7 +227,7 @@ export const SystemDashboardView: React.FC = () => {
 
         {/* Media Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-          {filteredMostAdded.map((media) => (
+          {filteredMostAdded.map(media => (
             <MediaCard key={media.id} media={media} />
           ))}
         </div>
@@ -247,7 +253,7 @@ export const SystemDashboardView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-            {customUserCreated.map((media) => (
+            {customUserCreated.map(media => (
               <MediaCard key={media.id} media={media} />
             ))}
           </div>
@@ -264,7 +270,8 @@ export const SystemDashboardView: React.FC = () => {
             ¿Viste una película que no está en el catálogo?
           </h3>
           <p className="text-sm text-slate-300 font-light leading-relaxed">
-            Puedes añadir cualquier película o serie, subir su carátula, registrar el año, director, plataforma donde la viste y tu crítica completa con estrellas y evaluación.
+            Puedes añadir cualquier película o serie, subir su carátula, registrar el año, director,
+            plataforma donde la viste y tu crítica completa con estrellas y evaluación.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -296,7 +303,6 @@ export const SystemDashboardView: React.FC = () => {
 
         <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-20 pointer-events-none bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-rose-500 to-transparent" />
       </section>
-
     </div>
   );
 };

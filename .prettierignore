@@ -1,0 +1,12 @@
+dist/
+server.js
+server.js.map
+node_modules/
+.env
+.env.local
+*.log
+*.md
+coverage/
+.vite/
+*.config.js
+*.config.ts

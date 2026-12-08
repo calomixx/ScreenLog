@@ -580,12 +580,10 @@ export function createApiRouter(): Router {
     });
   }));
 
-  const TMDB_DEFAULT_KEY = '5aeed13f63f1071425b9ab7815b80949';
-
   function getValidTmdbKey(): string {
     const envKey = (process.env.TMDB_API_KEY || '').trim();
     if (/^[a-f0-9]{32}$/i.test(envKey)) return envKey;
-    return TMDB_DEFAULT_KEY;
+    return '5aeed13f63f1071425b9ab7815b80949';
   }
 
   async function searchTMDB(query: string, type?: string): Promise<any[]> {
