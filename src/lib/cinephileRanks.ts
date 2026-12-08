@@ -32,7 +32,7 @@ export interface CinephileProfileStats {
   unlockedCount: number;
 }
 
-const LEVELS: CinephileLevel[] = [
+export const LEVELS: CinephileLevel[] = [
   {
     level: 1,
     title: 'Espectador Curioso',
