@@ -6,6 +6,29 @@ export interface CustomUserField {
 
 export type Role = 'owner' | 'admin' | 'user';
 
+export type AppTab =
+  | 'landing'
+  | 'sistema'
+  | 'explorar'
+  | 'recomendados'
+  | 'mi_lista'
+  | 'estadisticas'
+  | 'opiniones'
+  | 'contacto'
+  | 'admin'
+  | 'cuenta'
+  | 'inicio';
+
+export interface CineMatchRequest {
+  image?: string;
+  visualPreset?: string;
+  vibe?: string;
+  mediaType?: 'all' | 'pelicula' | 'serie' | 'anime' | 'documental' | 'novela';
+  platform?: string;
+  userFavorites?: string[];
+  queryText?: string;
+}
+
 export interface UserProfile {
   id: string;
   name: string;

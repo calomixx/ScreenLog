@@ -284,3 +284,20 @@ export async function provisionFirebaseUserAsAdmin(params: {
     await deleteApp(secondaryApp).catch(() => undefined);
   }
 }
+
+/**
+ * Actualiza el perfil del usuario actual en Firebase Auth (displayName, photoURL).
+ */
+export async function authUpdateProfile(data: { displayName?: string; photoURL?: string }): Promise<{ success: boolean; message?: string }> {
+  const user = auth.currentUser;
+  if (!user) {
+    return { success: false, message: 'No hay usuario autenticado.' };
+  }
+  try {
+    await updateProfile(user, data);
+    return { success: true };
+  } catch (error) {
+    const code = (error as { code?: string })?.code || 'unknown';
+    return { success: false, message: FIREBASE_ERROR_MESSAGES[code] || 'No se pudo actualizar el perfil.' };
+  }
+}
