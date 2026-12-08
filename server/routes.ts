@@ -1,4 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import rateLimit from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import {
@@ -73,6 +74,46 @@ const SESSION_DAYS_DEFAULT = 7;
 const BCRYPT_MAX_PASSWORD = 200;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
+// ============================================================
+// RATE LIMITERS (global + per-endpoint)
+// ============================================================
+const globalRateLimiter = rateLimit({
+  windowMs: 60_000, // 1 minuto
+  max: 120, // 120 req/min por IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Demasiadas peticiones. Intenta de nuevo en un minuto.', code: 'RATE_LIMITED' },
+  keyGenerator: (req) => getClientIp(req),
+  skip: (req) => req.path === '/healthz' || req.path === '/api/health',
+});
+
+const aiRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 20, // 20 req/min para IA (Gemini/TMDB)
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Cuota de IA agotada. Espera un minuto.', code: 'AI_RATE_LIMITED' },
+  keyGenerator: (req) => getClientIp(req),
+});
+
+const mediaLookupRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 30, // 30 búsquedas/min
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Demasiadas búsquedas. Intenta más tarde.', code: 'LOOKUP_RATE_LIMITED' },
+  keyGenerator: (req) => getClientIp(req),
+});
+
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 min
+  max: 10, // 10 intentos de login/registro cada 15 min
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Demasiados intentos de autenticación. Espera 15 minutos.', code: 'AUTH_RATE_LIMITED' },
+  keyGenerator: (req) => getClientIp(req),
+});
+
 function asyncRoute(handler: (req: AuthedRequest, res: Response, next: NextFunction) => Promise<unknown>) {
   return (req: AuthedRequest, res: Response, next: NextFunction) => {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -134,12 +175,32 @@ function addAudit(
   store: StoreData,
   entry: Omit<AuditRecord, 'id' | 'createdAt'>,
 ): void {
+  const sanitized = sanitizeAuditEntry(entry);
   store.audit.unshift({
-    ...entry,
+    ...sanitized,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
   });
   if (store.audit.length > 2000) store.audit.length = 2000;
+}
+
+function sanitizeAuditEntry(entry: Record<string, any>): Record<string, any> {
+  const sensitiveKeys = ['password', 'token', 'secret', 'email', 'sessionToken', 'idToken', 'apiKey'];
+  const sanitized: Record<string, any> = {};
+  for (const [key, value] of Object.entries(entry)) {
+    const lowerKey = key.toLowerCase();
+    if (sensitiveKeys.some((k) => lowerKey.includes(k))) {
+      sanitized[key] = '***REDACTED***';
+    } else if (typeof value === 'string' && value.includes('@')) {
+      // Redact emails in string values
+      sanitized[key] = value.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '***@***.***');
+    } else if (typeof value === 'object' && value !== null) {
+      sanitized[key] = sanitizeAuditEntry(value);
+    } else {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
 }
 
 function validateEmail(email: string): boolean {
@@ -465,11 +526,11 @@ export function createApiRouter(): Router {
   const router = Router();
   router.use(resolveSession);
 
+  // Global rate limiter (all endpoints except health)
+  router.use(globalRateLimiter);
+
+  // CORS/Origin validation on ALL requests (not just mutations)
   router.use((req, res, next) => {
-    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-      next();
-      return;
-    }
     if (!isOriginAllowed(req)) {
       safeError(res, 403, 'Origen de la petición no permitido.', 'INVALID_ORIGIN');
       return;
@@ -890,7 +951,7 @@ export function createApiRouter(): Router {
   }
 
   // POST /api/media/lookup - main lookup endpoint (no auth required for AI Studio compatibility)
-  router.post('/media/lookup', asyncRoute(async (req, res) => {
+  router.post('/media/lookup', mediaLookupRateLimiter, asyncRoute(async (req, res) => {
     const { title, type, year, tmdbId, mediaType } = req.body;
     if (!title || typeof title !== 'string' || title.trim().length < 2) {
       return safeError(res, 400, 'El título debe tener al menos 2 caracteres.', 'INVALID_TITLE');
@@ -916,7 +977,7 @@ export function createApiRouter(): Router {
   }));
 
   // POST /api/autofill - alias for compatibility
-  router.post('/autofill', asyncRoute(async (req, res) => {
+  router.post('/autofill', mediaLookupRateLimiter, asyncRoute(async (req, res) => {
     const { title } = req.body;
     if (!title || typeof title !== 'string' || title.trim().length < 2) {
       return safeError(res, 400, 'El título debe tener al menos 2 caracteres para autocompletar.', 'INVALID_TITLE');
@@ -931,7 +992,7 @@ export function createApiRouter(): Router {
   }));
 
   // POST /api/assistant - AI Assistant (Gemini)
-  router.post('/assistant', asyncRoute(async (req, res) => {
+  router.post('/assistant', aiRateLimiter, asyncRoute(async (req, res) => {
     const { message, history = [], context = {} } = req.body;
     if (!message || typeof message !== 'string') {
       return safeError(res, 400, 'Mensaje requerido.', 'INVALID_MESSAGE');
@@ -984,7 +1045,7 @@ Responde en español, tono amable y cinéfilo.`;
   }));
 
   // POST /api/recommendations - CineMatch AI Visual & Mood Recommender
-  router.post('/recommendations', asyncRoute(async (req, res) => {
+  router.post('/recommendations', aiRateLimiter, asyncRoute(async (req, res) => {
     const {
       image,
       visualPreset,
@@ -1362,7 +1423,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
     res.json({ success: true, data: ticket });
   }));
 
-  router.post('/auth/setup', asyncRoute(async (req, res) => {
+  router.post('/auth/setup', authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     if (ownerExists(store)) {
       safeError(res, 409, 'La plataforma ya tiene un propietario configurado.', 'SETUP_COMPLETED');
@@ -1404,7 +1465,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
     res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
   }));
 
-  router.post('/auth/register', asyncRoute(async (req, res) => {
+  router.post('/auth/register', authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     if (!store.settings.allowPublicRegistration) {
       safeError(res, 403, 'El registro público está deshabilitado.', 'REGISTRATION_DISABLED');
@@ -1453,7 +1514,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
     res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
   }));
 
-  router.post('/auth/login', asyncRoute(async (req, res) => {
+  router.post('/auth/login', authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     const rawIdentifier = sanitizeText(
       req.body?.identifier || req.body?.email || req.body?.username,
@@ -1607,7 +1668,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
     });
   }));
 
-  router.post('/auth/google', asyncRoute(async (req, res) => {
+  router.post('/auth/google', authRateLimiter, asyncRoute(async (req, res) => {
     const ip = getClientIp(req);
     const store = await getStore();
     const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
@@ -1712,7 +1773,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
     });
   }));
 
-  router.post('/auth/forgot-password', asyncRoute(async (req, res) => {
+  router.post('/auth/forgot-password', authRateLimiter, asyncRoute(async (req, res) => {
     const ip = getClientIp(req);
     const email = sanitizeText(req.body?.email, 160).toLowerCase();
     const rate = checkForgotRateLimit(`${ip}:forgot`);

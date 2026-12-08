@@ -123,7 +123,8 @@ export function redactSecrets(input: string): string {
     .replace(/(whsec_[A-Za-z0-9]+)/g, 'whsec_***REDACTED***')
     .replace(/(password\s*[=:]\s*)([^\s,;]+)/gi, '$1***REDACTED***')
     .replace(/(token\s*[=:]\s*)([^\s,;]+)/gi, '$1***REDACTED***')
-    .replace(/(secret\s*[=:]\s*)([^\s,;]+)/gi, '$1***REDACTED***');
+    .replace(/(secret\s*[=:]\s*)([^\s,;]+)/gi, '$1***REDACTED***')
+    .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, '***@***.***');
 }
 
 export function parseCookies(header: string | undefined): Record<string, string> {

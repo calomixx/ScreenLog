@@ -961,6 +961,7 @@ import express from "express";
 
 // server/routes.ts
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import { promises as dns } from "node:dns";
 
@@ -1611,7 +1612,7 @@ function sanitizeMultiline(value, maxLength = 4e3) {
   return value.replace(/<[^>]*>/g, " ").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/\r\n/g, "\n").trim().slice(0, maxLength);
 }
 function redactSecrets(input) {
-  return input.replace(/(sk_(?:live|test)_[A-Za-z0-9]+)/g, "sk_***REDACTED***").replace(/(whsec_[A-Za-z0-9]+)/g, "whsec_***REDACTED***").replace(/(password\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***").replace(/(token\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***").replace(/(secret\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***");
+  return input.replace(/(sk_(?:live|test)_[A-Za-z0-9]+)/g, "sk_***REDACTED***").replace(/(whsec_[A-Za-z0-9]+)/g, "whsec_***REDACTED***").replace(/(password\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***").replace(/(token\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***").replace(/(secret\s*[=:]\s*)([^\s,;]+)/gi, "$1***REDACTED***").replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, "***@***.***");
 }
 function parseCookies(header) {
   if (!header) return {};
@@ -2921,6 +2922,45 @@ var SESSION_DAYS_REMEMBER = 30;
 var SESSION_DAYS_DEFAULT = 7;
 var BCRYPT_MAX_PASSWORD = 200;
 var IS_PRODUCTION = process.env.NODE_ENV === "production";
+var globalRateLimiter = rateLimit({
+  windowMs: 6e4,
+  // 1 minuto
+  max: 120,
+  // 120 req/min por IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiadas peticiones. Intenta de nuevo en un minuto.", code: "RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req),
+  skip: (req) => req.path === "/healthz" || req.path === "/api/health"
+});
+var aiRateLimiter = rateLimit({
+  windowMs: 6e4,
+  max: 20,
+  // 20 req/min para IA (Gemini/TMDB)
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Cuota de IA agotada. Espera un minuto.", code: "AI_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
+var mediaLookupRateLimiter = rateLimit({
+  windowMs: 6e4,
+  max: 30,
+  // 30 búsquedas/min
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiadas b\xFAsquedas. Intenta m\xE1s tarde.", code: "LOOKUP_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
+var authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1e3,
+  // 15 min
+  max: 10,
+  // 10 intentos de login/registro cada 15 min
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiados intentos de autenticaci\xF3n. Espera 15 minutos.", code: "AUTH_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
 function asyncRoute(handler) {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -2970,12 +3010,30 @@ function addLog(store, entry) {
   if (store.logs.length > 2e3) store.logs.length = 2e3;
 }
 function addAudit(store, entry) {
+  const sanitized = sanitizeAuditEntry(entry);
   store.audit.unshift({
-    ...entry,
+    ...sanitized,
     id: randomUUID(),
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   });
   if (store.audit.length > 2e3) store.audit.length = 2e3;
+}
+function sanitizeAuditEntry(entry) {
+  const sensitiveKeys = ["password", "token", "secret", "email", "sessionToken", "idToken", "apiKey"];
+  const sanitized = {};
+  for (const [key, value] of Object.entries(entry)) {
+    const lowerKey = key.toLowerCase();
+    if (sensitiveKeys.some((k) => lowerKey.includes(k))) {
+      sanitized[key] = "***REDACTED***";
+    } else if (typeof value === "string" && value.includes("@")) {
+      sanitized[key] = value.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "***@***.***");
+    } else if (typeof value === "object" && value !== null) {
+      sanitized[key] = sanitizeAuditEntry(value);
+    } else {
+      sanitized[key] = value;
+    }
+  }
+  return sanitized;
 }
 function validatePassword(password) {
   if (typeof password !== "string" || password.length < 8) {
@@ -3193,11 +3251,8 @@ var resolveSession = asyncRoute(async (req, res, next) => {
 function createApiRouter() {
   const router = Router();
   router.use(resolveSession);
+  router.use(globalRateLimiter);
   router.use((req, res, next) => {
-    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-      next();
-      return;
-    }
     if (!isOriginAllowed(req)) {
       safeError(res, 403, "Origen de la petici\xF3n no permitido.", "INVALID_ORIGIN");
       return;
@@ -3574,7 +3629,7 @@ function createApiRouter() {
     }
     return null;
   }
-  router.post("/media/lookup", asyncRoute(async (req, res) => {
+  router.post("/media/lookup", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
     const { title, type, year, tmdbId, mediaType } = req.body;
     if (!title || typeof title !== "string" || title.trim().length < 2) {
       return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres.", "INVALID_TITLE");
@@ -3596,7 +3651,7 @@ function createApiRouter() {
     }
     res.json({ success: true, data: result });
   }));
-  router.post("/autofill", asyncRoute(async (req, res) => {
+  router.post("/autofill", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
     const { title } = req.body;
     if (!title || typeof title !== "string" || title.trim().length < 2) {
       return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres para autocompletar.", "INVALID_TITLE");
@@ -3609,7 +3664,7 @@ function createApiRouter() {
     }
     res.json({ success: true, data: result });
   }));
-  router.post("/assistant", asyncRoute(async (req, res) => {
+  router.post("/assistant", aiRateLimiter, asyncRoute(async (req, res) => {
     const { message, history = [], context = {} } = req.body;
     if (!message || typeof message !== "string") {
       return safeError(res, 400, "Mensaje requerido.", "INVALID_MESSAGE");
@@ -3651,7 +3706,7 @@ Responde en espa\xF1ol, tono amable y cin\xE9filo.`;
     }
     res.json({ success: true, reply: fallbackReply });
   }));
-  router.post("/recommendations", asyncRoute(async (req, res) => {
+  router.post("/recommendations", aiRateLimiter, asyncRoute(async (req, res) => {
     const {
       image,
       visualPreset,
@@ -3999,7 +4054,7 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     await saveStore();
     res.json({ success: true, data: ticket });
   }));
-  router.post("/auth/setup", asyncRoute(async (req, res) => {
+  router.post("/auth/setup", authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     if (ownerExists(store)) {
       safeError(res, 409, "La plataforma ya tiene un propietario configurado.", "SETUP_COMPLETED");
@@ -4039,7 +4094,7 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     await saveStore();
     res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
   }));
-  router.post("/auth/register", asyncRoute(async (req, res) => {
+  router.post("/auth/register", authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     if (!store.settings.allowPublicRegistration) {
       safeError(res, 403, "El registro p\xFAblico est\xE1 deshabilitado.", "REGISTRATION_DISABLED");
@@ -4087,7 +4142,7 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     void syncUserToFirestore(user).catch(() => void 0);
     res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
   }));
-  router.post("/auth/login", asyncRoute(async (req, res) => {
+  router.post("/auth/login", authRateLimiter, asyncRoute(async (req, res) => {
     const store = await getStore();
     const rawIdentifier = sanitizeText(
       req.body?.identifier || req.body?.email || req.body?.username,
@@ -4227,7 +4282,7 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       }
     });
   }));
-  router.post("/auth/google", asyncRoute(async (req, res) => {
+  router.post("/auth/google", authRateLimiter, asyncRoute(async (req, res) => {
     const ip = getClientIp(req);
     const store = await getStore();
     const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
@@ -4321,7 +4376,7 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       }
     });
   }));
-  router.post("/auth/forgot-password", asyncRoute(async (req, res) => {
+  router.post("/auth/forgot-password", authRateLimiter, asyncRoute(async (req, res) => {
     const ip = getClientIp(req);
     const email = sanitizeText(req.body?.email, 160).toLowerCase();
     const rate = checkForgotRateLimit(`${ip}:forgot`);
