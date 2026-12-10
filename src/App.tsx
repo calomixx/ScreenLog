@@ -1,74 +1,124 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect } from 'react';
 import { MediaProvider, useMedia } from './context/MediaContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { Navbar } from './components/Navbar';
-import { BirthdayOverlay } from './components/BirthdayOverlay';
-import { BirthdayWallModal } from './components/BirthdayWallModal';
 import { LandingPublicView } from './components/LandingPublicView';
 import { LogoLockup, LogoMark } from './components/Logo';
-import { Toast } from './components/ui/Toast';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { isSystemMonitorUser } from './types';
 
-// Lazy-loaded Views (Code Splitting for instant initial page load)
+// ============================================================
+// LAZY-LOADED VIEWS (Code Splitting por ruta)
+// ============================================================
 const SystemDashboardView = lazy(() =>
-  import('./components/SystemDashboardView').then((m) => ({ default: m.SystemDashboardView })),
+  import('./components/SystemDashboardView').then((m) => ({ default: m.SystemDashboardView }))
 );
 const CatalogView = lazy(() =>
-  import('./components/CatalogView').then((m) => ({ default: m.CatalogView })),
+  import('./components/CatalogView').then((m) => ({ default: m.CatalogView }))
 );
 const CineMatchView = lazy(() =>
-  import('./components/CineMatchView').then((m) => ({ default: m.CineMatchView })),
+  import('./components/CineMatchView').then((m) => ({ default: m.CineMatchView }))
 );
 const MyListView = lazy(() =>
-  import('./components/MyListView').then((m) => ({ default: m.MyListView })),
+  import('./components/MyListView').then((m) => ({ default: m.MyListView }))
 );
 const UserStatsPanel = lazy(() =>
-  import('./components/UserStatsPanel').then((m) => ({ default: m.UserStatsPanel })),
+  import('./components/UserStatsPanel').then((m) => ({ default: m.UserStatsPanel }))
 );
 const AdminPanelView = lazy(() =>
-  import('./components/AdminPanelView').then((m) => ({ default: m.AdminPanelView })),
+  import('./components/AdminPanelView').then((m) => ({ default: m.AdminPanelView }))
 );
 const AccountView = lazy(() =>
-  import('./components/AccountView').then((m) => ({ default: m.AccountView })),
+  import('./components/AccountView').then((m) => ({ default: m.AccountView }))
 );
 const AuthScreen = lazy(() =>
-  import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })),
+  import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen }))
 );
 const SetupScreen = lazy(() =>
-  import('./components/SetupScreen').then((m) => ({ default: m.SetupScreen })),
+  import('./components/SetupScreen').then((m) => ({ default: m.SetupScreen }))
 );
 const ForcedPasswordChange = lazy(() =>
-  import('./components/ForcedPasswordChange').then((m) => ({ default: m.ForcedPasswordChange })),
+  import('./components/ForcedPasswordChange').then((m) => ({ default: m.ForcedPasswordChange }))
 );
 const ForbiddenView = lazy(() =>
-  import('./components/ForbiddenView').then((m) => ({ default: m.ForbiddenView })),
+  import('./components/ForbiddenView').then((m) => ({ default: m.ForbiddenView }))
 );
 
-// Lazy-loaded Modals (Downloaded only when opened)
+// ============================================================
+// LAZY-LOADED MODALS (Descargados solo al abrir)
+// ============================================================
 const DetailModal = lazy(() =>
-  import('./components/DetailModal').then((m) => ({ default: m.DetailModal })),
+  import('./components/DetailModal').then((m) => ({ default: m.DetailModal }))
 );
 const AddMediaModal = lazy(() =>
-  import('./components/AddMediaModal').then((m) => ({ default: m.AddMediaModal })),
+  import('./components/AddMediaModal').then((m) => ({ default: m.AddMediaModal }))
 );
 const TrailerModal = lazy(() =>
-  import('./components/TrailerModal').then((m) => ({ default: m.TrailerModal })),
+  import('./components/TrailerModal').then((m) => ({ default: m.TrailerModal }))
 );
 const EditProfileModal = lazy(() =>
-  import('./components/EditProfileModal').then((m) => ({ default: m.EditProfileModal })),
+  import('./components/EditProfileModal').then((m) => ({ default: m.EditProfileModal }))
 );
 const EditMediaModal = lazy(() =>
-  import('./components/EditMediaModal').then((m) => ({ default: m.EditMediaModal })),
+  import('./components/EditMediaModal').then((m) => ({ default: m.EditMediaModal }))
 );
 const AIAssistantModal = lazy(() =>
-  import('./components/AIAssistantModal').then((m) => ({ default: m.AIAssistantModal })),
+  import('./components/AIAssistantModal').then((m) => ({ default: m.AIAssistantModal }))
 );
 const CineRouletteModal = lazy(() =>
-  import('./components/CineRouletteModal').then((m) => ({ default: m.CineRouletteModal })),
+  import('./components/CineRouletteModal').then((m) => ({ default: m.CineRouletteModal }))
 );
 
+// ============================================================
+// LAZY-LOADED SHARED COMPONENTS (Cargados bajo demanda)
+// ============================================================
+const Navbar = lazy(() =>
+  import('./components/Navbar').then((m) => ({ default: m.Navbar }))
+);
+const Toast = lazy(() =>
+  import('./components/ui/Toast').then((m) => ({ default: m.Toast }))
+);
+const BirthdayOverlay = lazy(() =>
+  import('./components/BirthdayOverlay').then((m) => ({ default: m.BirthdayOverlay }))
+);
+const BirthdayWallModal = lazy(() =>
+  import('./components/BirthdayWallModal').then((m) => ({ default: m.BirthdayWallModal }))
+);
+
+// ============================================================
+// PRELOADING HINTS (Precarga inteligente de rutas probables)
+// ============================================================
+function preloadRoute(importFn: () => Promise<any>) {
+  // Solo precargar en navegadores que lo soportan y si no es móvil lento
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(() => importFn(), { timeout: 2000 });
+  } else {
+    setTimeout(() => importFn(), 1000);
+  }
+}
+
+// Precargar vistas más probables tras montar la app
+function useRoutePreloading() {
+  useEffect(() => {
+    // Precargar vistas principales tras 2s de idle
+    const idleCallback = () => {
+      preloadRoute(() => import('./components/CatalogView'));
+      preloadRoute(() => import('./components/MyListView'));
+      preloadRoute(() => import('./components/CineMatchView'));
+    };
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(idleCallback, { timeout: 3000 });
+      return () => cancelIdleCallback(id);
+    } else {
+      const t = setTimeout(idleCallback, 2000);
+      return () => clearTimeout(t);
+    }
+  }, []);
+}
+
+// ============================================================
+// FALLBACKS PERSONALIZADOS POR VISTA
+// ============================================================
 const Splash: React.FC = () => (
   <div className="min-h-dvh bg-ink flex flex-col items-center justify-center gap-5" role="status" aria-live="polite">
     <LogoMark size={64} />
@@ -79,12 +129,36 @@ const Splash: React.FC = () => (
   </div>
 );
 
-const ViewLoader: React.FC = () => (
+const ViewLoader: React.FC<{ viewName?: string }> = ({ viewName = 'vista' }) => (
   <div className="min-h-[55vh] flex flex-col items-center justify-center gap-3 text-slate-400" role="status" aria-live="polite">
     <Loader2 className="w-6 h-6 animate-spin text-rose-500" aria-hidden="true" />
-    <span className="text-xs font-medium tracking-wide">Preparando vista...</span>
+    <span className="text-xs font-medium tracking-wide">Cargando {viewName}...</span>
   </div>
 );
+
+const ModalLoader: React.FC = () => (
+  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="status" aria-live="polite">
+    <div className="bg-surface rounded-2xl p-6 flex flex-col items-center gap-3 min-w-[200px]">
+      <Loader2 className="w-8 h-8 animate-spin text-rose-500" aria-hidden="true" />
+      <span className="text-sm text-slate-300">Abriendo modal...</span>
+    </div>
+  </div>
+);
+
+// Wrapper con Suspense + ErrorBoundary por vista
+function WithSuspense({ children, fallback, errorFallback }: { 
+  children: React.ReactNode; 
+  fallback?: React.ReactNode; 
+  errorFallback?: React.ReactNode;
+}) {
+  return (
+    <ErrorBoundary section={errorFallback || 'esta vista'}>
+      <Suspense fallback={fallback || <ViewLoader />}>
+        {children}
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
 
 /**
  * Portal Público ("AFUERA"):
@@ -93,6 +167,7 @@ const ViewLoader: React.FC = () => (
  */
 const PublicPortalShell: React.FC = () => {
   const { selectedMediaId, isTrailerModalOpen, isAssistantOpen, isRouletteOpen } = useMedia();
+  useRoutePreloading(); // Precargar rutas probables
   return (
     <>
       <LandingPublicView />
@@ -134,19 +209,21 @@ const MainAppContent: React.FC = () => {
   const isMonitor = isSystemMonitorUser(currentUser);
   const modules = settings.modules;
 
+  useRoutePreloading(); // Precargar rutas probables
+
   const renderTab = () => {
     if (isMonitor) {
-      if (activeTab === 'explorar') return <CatalogView />;
-      if (activeTab === 'cuenta') return currentUser ? <AccountView /> : <AdminPanelView />;
-      return <AdminPanelView />;
+      if (activeTab === 'explorar') return <WithSuspense fallback={<ViewLoader viewName="Catálogo" />}><CatalogView /></WithSuspense>;
+      if (activeTab === 'cuenta') return currentUser ? <WithSuspense fallback={<ViewLoader viewName="Cuenta" />}><AccountView /></WithSuspense> : <WithSuspense fallback={<ViewLoader viewName="Admin" />}><AdminPanelView /></WithSuspense>;
+      return <WithSuspense fallback={<ViewLoader viewName="Admin" />}><AdminPanelView /></WithSuspense>;
     }
-    if (activeTab === 'explorar' && modules?.explorar !== false) return <CatalogView />;
-    if (activeTab === 'recomendados' && modules?.match !== false) return <CineMatchView />;
-    if (activeTab === 'mi_lista' && modules?.miLista !== false) return <MyListView />;
-    if (activeTab === 'estadisticas' && modules?.estadisticas !== false) return <UserStatsPanel standalone />;
+    if (activeTab === 'explorar' && modules?.explorar !== false) return <WithSuspense fallback={<ViewLoader viewName="Catálogo" />}><CatalogView /></WithSuspense>;
+    if (activeTab === 'recomendados' && modules?.match !== false) return <WithSuspense fallback={<ViewLoader viewName="CineMatch" />}><CineMatchView /></WithSuspense>;
+    if (activeTab === 'mi_lista' && modules?.miLista !== false) return <WithSuspense fallback={<ViewLoader viewName="Mi Lista" />}><MyListView /></WithSuspense>;
+    if (activeTab === 'estadisticas' && modules?.estadisticas !== false) return <WithSuspense fallback={<ViewLoader viewName="Estadísticas" />}><UserStatsPanel standalone /></WithSuspense>;
     if (activeTab === 'admin') {
       return isStaffUser ? (
-        <AdminPanelView />
+        <WithSuspense fallback={<ViewLoader viewName="Admin" />}><AdminPanelView /></WithSuspense>
       ) : (
         <ForbiddenView
           section="Panel de administración"
@@ -156,9 +233,9 @@ const MainAppContent: React.FC = () => {
       );
     }
     if (activeTab === 'cuenta') {
-      return currentUser ? <AccountView /> : <SystemDashboardView />;
+      return currentUser ? <WithSuspense fallback={<ViewLoader viewName="Cuenta" />}><AccountView /></WithSuspense> : <WithSuspense fallback={<ViewLoader viewName="Dashboard" />}><SystemDashboardView /></WithSuspense>;
     }
-    return <SystemDashboardView />;
+    return <WithSuspense fallback={<ViewLoader viewName="Dashboard" />}><SystemDashboardView /></WithSuspense>;
   };
 
   return (
@@ -169,7 +246,7 @@ const MainAppContent: React.FC = () => {
       >
         Saltar al contenido
       </a>
-      <Navbar />
+      <WithSuspense fallback={<ModalLoader />}><Navbar /></WithSuspense>
 
       {currentUser && firebaseLinkError && (
         <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-2 text-center">
@@ -203,7 +280,7 @@ const MainAppContent: React.FC = () => {
         </ErrorBoundary>
       </main>
 
-      <Toast message={toastMessage} onDismiss={dismissToast} />
+      <WithSuspense fallback={<ModalLoader />}><Toast message={toastMessage} onDismiss={dismissToast} /></WithSuspense>
 
       <Suspense fallback={null}>
         {selectedMediaId && <DetailModal />}
@@ -213,15 +290,19 @@ const MainAppContent: React.FC = () => {
         {isEditMediaModalOpen && <EditMediaModal />}
         {isAssistantOpen && <AIAssistantModal />}
         {isRouletteOpen && <CineRouletteModal />}
-        <BirthdayOverlay
-          forceOpen={isBirthdayGiftOpen}
-          onForceClose={() => setIsBirthdayGiftOpen(false)}
-          onOpenWall={() => setIsBirthdayWallOpen(true)}
-        />
-        <BirthdayWallModal
-          isOpen={isBirthdayWallOpen}
-          onClose={() => setIsBirthdayWallOpen(false)}
-        />
+        <WithSuspense fallback={<ModalLoader />}>
+          <BirthdayOverlay
+            forceOpen={isBirthdayGiftOpen}
+            onForceClose={() => setIsBirthdayGiftOpen(false)}
+            onOpenWall={() => setIsBirthdayWallOpen(true)}
+          />
+        </WithSuspense>
+        <WithSuspense fallback={<ModalLoader />}>
+          <BirthdayWallModal
+            isOpen={isBirthdayWallOpen}
+            onClose={() => setIsBirthdayWallOpen(false)}
+          />
+        </WithSuspense>
       </Suspense>
 
       <footer className="border-t border-white/5 bg-surface text-slate-400 pt-6 pb-24 md:py-6 mt-auto">
