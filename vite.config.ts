@@ -10,6 +10,26 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+    },
+    optimizeDeps: {
+      entries: ['index.html'],
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'canvas-confetti',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+        'framer-motion',
+        'lucide-react',
+        'motion/react',
+        'recharts',
+        'zod',
+      ],
     },
     build: {
       chunkSizeWarningLimit: 600,
