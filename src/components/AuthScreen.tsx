@@ -302,15 +302,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
               )}
 
               {error && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+                <div className="mb-4 p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-300 flex items-start gap-2" role="alert" aria-live="assertive">
+                  <ShieldAlert className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
 
               {notice && (
-                <div className="mb-4 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-xs text-emerald-300 flex items-start gap-2">
-                  <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                <div className="mb-4 p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-xs text-emerald-300 flex items-start gap-2" role="status" aria-live="polite">
+                  <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{notice}</span>
                 </div>
               )}
@@ -323,7 +323,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       <span className="text-[10px] text-rose-400 font-normal lowercase">ej: tu usuario o tu@correo.com</span>
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
                       <input
                         id="auth-identifier"
                         type="text"
@@ -336,6 +336,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         placeholder="tu usuario o tu@correo.com"
                         className={inputClass}
                         required
+                        aria-label="Usuario o correo electrónico"
                       />
                     </div>
                   </div>
@@ -354,7 +355,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       </button>
                     </div>
                     <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
                       <input
                         id="auth-password"
                         type={showPassword ? 'text' : 'password'}
@@ -364,11 +365,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         placeholder="Tu contraseña"
                         className={inputClass}
                         required
+                        aria-label="Contraseña"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((value) => !value)}
                         aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                        aria-pressed={showPassword}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -406,6 +409,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                     onClick={handleGoogleLogin}
                     disabled={submitting}
                     className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-sm disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2.5"
+                    aria-label="Continuar con Google"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                       <path
@@ -437,7 +441,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       Nombre o alias
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
                       <input
                         id="register-name"
                         type="text"
@@ -447,6 +451,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         placeholder="Cómo quieres aparecer"
                         className={inputClass}
                         required
+                        aria-label="Nombre o alias"
                       />
                     </div>
                   </div>
@@ -457,7 +462,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       <span className="text-[10px] text-slate-400 font-normal lowercase">para entrar sin tu correo</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-400 pointer-events-none">@</span>
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-400 pointer-events-none" aria-hidden="true">@</span>
                       <input
                         id="register-username"
                         type="text"
@@ -468,6 +473,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         onChange={(event) => setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))}
                         placeholder="mi_usuario_cinefilo"
                         className={`${inputClass} pl-8`}
+                        aria-label="Usuario único"
                       />
                     </div>
                   </div>
@@ -477,7 +483,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       Correo electrónico
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
                       <input
                         id="register-email"
                         type="email"
@@ -487,75 +493,81 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         placeholder="tu@correo.com"
                         className={`${inputClass} ${email.length > 0 ? (isRealEmail(email).isValid ? 'border-emerald-500/50' : 'border-rose-500') : ''}`}
                         required
+                        aria-label="Correo electrónico"
+                        aria-invalid={email.length > 0 && !isRealEmail(email).isValid}
                       />
                     </div>
                     {email.length > 0 && !isRealEmail(email).isValid && (
-                      <p className="text-[11px] text-rose-400 mt-1.5 flex items-start gap-1 leading-tight animate-in fade-in duration-150">
+                      <p id="email-error" className="text-[11px] text-rose-400 mt-1.5 flex items-start gap-1 leading-tight animate-in fade-in duration-150" role="alert" aria-live="assertive">
                         <span className="font-bold">✕</span> {isRealEmail(email).error}
                       </p>
                     )}
                     {email.length > 0 && isRealEmail(email).isValid && (
-                      <p className="text-[11px] text-emerald-400 mt-1.5 flex items-center gap-1 font-medium leading-tight animate-in fade-in duration-150">
-                        <Check className="w-3.5 h-3.5 text-emerald-400" /> Correo válido y verificado
+                      <p className="text-[11px] text-emerald-400 mt-1.5 flex items-center gap-1 font-medium leading-tight animate-in fade-in duration-150" role="status" aria-live="polite">
+                        <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> Correo válido y verificado
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label htmlFor="register-password" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                          Contraseña
-                        </label>
-                        <div className="relative">
-                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
-                          <input
-                            id="register-password"
-                            type={showPassword ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                            placeholder="Mínimo 8 caracteres"
-                            className={inputClass}
-                            required
-                          />
+                        <div>
+                          <label htmlFor="register-password" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Contraseña
+                          </label>
+                          <div className="relative">
+                            <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
+                            <input
+                              id="register-password"
+                              type={showPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              value={password}
+                              onChange={(event) => setPassword(event.target.value)}
+                              placeholder="Mínimo 8 caracteres"
+                              className={inputClass}
+                              required
+                              aria-label="Contraseña"
+                              aria-invalid={confirmPassword.length > 0 && password !== confirmPassword}
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label htmlFor="register-confirm" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Confirmar
+                          </label>
+                          <div className="relative">
+                            <ShieldCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
+                            <input
+                              id="register-confirm"
+                              type={showPassword ? 'text' : 'password'}
+                              autoComplete="new-password"
+                              value={confirmPassword}
+                              onChange={(event) => setConfirmPassword(event.target.value)}
+                              placeholder="Repite la contraseña"
+                              className={`${inputClass} ${confirmPassword.length > 0 ? (password === confirmPassword ? 'border-emerald-500/50' : 'border-rose-500') : ''}`}
+                              required
+                              aria-label="Confirmar contraseña"
+                              aria-invalid={confirmPassword.length > 0 && password !== confirmPassword}
+                            />
+                          </div>
                         </div>
                       </div>
-                      <div>
-                        <label htmlFor="register-confirm" className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                          Confirmar
-                        </label>
-                        <div className="relative">
-                          <ShieldCheck className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
-                          <input
-                            id="register-confirm"
-                            type={showPassword ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            value={confirmPassword}
-                            onChange={(event) => setConfirmPassword(event.target.value)}
-                            placeholder="Repite la contraseña"
-                            className={`${inputClass} ${confirmPassword.length > 0 ? (password === confirmPassword ? 'border-emerald-500/50' : 'border-rose-500') : ''}`}
-                            required
-                          />
-                        </div>
-                      </div>
-                    </div>
 
                     {confirmPassword.length > 0 && password !== confirmPassword && (
-                      <p className="text-[11px] text-rose-400 font-medium">✕ Las contraseñas no coinciden.</p>
+                      <p className="text-[11px] text-rose-400 font-medium" role="alert" aria-live="assertive">✕ Las contraseñas no coinciden.</p>
                     )}
 
                     {password.length > 0 && (() => {
                       const str = evaluatePasswordStrength(password);
                       return (
-                        <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-2 animate-in fade-in duration-150">
+                        <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-2 animate-in fade-in duration-150" role="group" aria-label="Seguridad de la contraseña">
                           <div className="flex items-center justify-between text-[11px]">
                             <span className="text-slate-400 font-medium">Seguridad de la contraseña:</span>
-                            <span className={`font-bold ${str.score >= 3 ? 'text-emerald-400' : str.score === 2 ? 'text-amber-400' : 'text-rose-400'}`}>
+                            <span className={`font-bold ${str.score >= 3 ? 'text-emerald-400' : str.score === 2 ? 'text-amber-400' : 'text-rose-400'}`} aria-live="polite">
                               {str.label}
                             </span>
                           </div>
-                          <div className="grid grid-cols-4 gap-1.5 h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="grid grid-cols-4 gap-1.5 h-1.5 w-full bg-white/5 rounded-full overflow-hidden" role="progressbar" aria-valuenow={str.score} aria-valuemin={0} aria-valuemax={4} aria-label="Fortaleza de contraseña">
                             <div className={`h-full transition-all ${str.score >= 1 ? str.color : 'bg-transparent'}`} />
                             <div className={`h-full transition-all ${str.score >= 2 ? str.color : 'bg-transparent'}`} />
                             <div className={`h-full transition-all ${str.score >= 3 ? str.color : 'bg-transparent'}`} />
@@ -616,13 +628,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                     <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">
                       Elige tu avatar
                     </span>
-                    <div className="flex items-center gap-3">
-                      {AVATAR_PRESETS.map((preset) => (
+                    <div className="flex items-center gap-3" role="radiogroup" aria-label="Elige tu avatar">
+                      {AVATAR_PRESETS.map((preset, index) => (
                         <button
                           key={preset}
                           type="button"
                           onClick={() => setAvatar(preset)}
-                          aria-label="Seleccionar avatar"
+                          role="radio"
+                          aria-checked={avatar === preset}
+                          aria-label={`Avatar ${index + 1}`}
                           className={`relative rounded-full p-0.5 transition-all ${
                             avatar === preset ? 'ring-2 ring-rose-500 scale-105' : 'opacity-70 hover:opacity-100'
                           }`}
@@ -635,7 +649,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                           />
                           {avatar === preset && (
                             <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-rose-600 rounded-full flex items-center justify-center">
-                              <Check className="w-2.5 h-2.5 text-white" />
+                              <Check className="w-2.5 h-2.5 text-white" aria-hidden="true" />
                             </span>
                           )}
                         </button>
@@ -667,7 +681,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                       Correo electrónico
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
                       <input
                         id="forgot-email"
                         type="email"
@@ -676,6 +690,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                         placeholder="tu@correo.com"
                         className={inputClass}
                         required
+                        aria-label="Correo electrónico para recuperar contraseña"
                       />
                     </div>
                   </div>
@@ -702,8 +717,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ initialMode = 'login' })
                     type="button"
                     onClick={enterGuestWorkspace}
                     className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600/20 to-amber-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold transition-colors flex items-center justify-center gap-2 hover:bg-rose-600/30"
+                    aria-label="Entrar como invitado (Demo)"
                   >
-                    <Clapperboard className="w-3.5 h-3.5 text-amber-400" />
+                    <Clapperboard className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
                     Entrar al sistema como invitado (Demo)
                   </button>
                 )}
