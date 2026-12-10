@@ -589,4 +589,5 @@ export async function pingFirestore(): Promise<{ ok: boolean; latencyMs: number;
   }
 }
 
-export { signInWithPopup, signOut, onAuthStateChanged, type FirebaseUser };
+export { signInWithPopup, signOut, onAuthStateChanged };
+export type { FirebaseUser };

@@ -7,4 +7,6 @@ export { useToast } from '../context/ToastContext';
 // export { useCineMatch } from './useCineMatch';
 // export { useOfflineSync } from './useOfflineSync';
 // export { useFirebase, useFirebaseAuth, useFirestore, useFirebaseFunctions, useFirebaseStorage } from './useFirebase';
+export { useFirebase, useFirebaseAuth, useFirestore, useFirebaseFunctions, useFirebaseStorage, useFirebaseOnAuth } from './useFirebase';
+export { useRecharts, preloadRecharts } from './useRecharts';
 export { useModalA11y } from './useModalA11y';

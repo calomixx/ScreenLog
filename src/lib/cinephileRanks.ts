@@ -30,6 +30,7 @@ export interface CinephileProfileStats {
   levelProgressPct: number;
   badges: CinephileBadge[];
   unlockedCount: number;
+  statusCounts: { all: number; pendiente: number; en_proceso: number; terminada: number };
 }
 
 export const LEVELS: CinephileLevel[] = [
@@ -229,5 +230,11 @@ export function computeCinephileStats(
     levelProgressPct,
     badges,
     unlockedCount: badges.filter((b) => b.unlocked).length,
+    statusCounts: {
+      all: totalInList,
+      pendiente: myListEntries.filter((e) => e.review.status === 'pendiente').length,
+      en_proceso: myListEntries.filter((e) => e.review.status === 'en_proceso').length,
+      terminada: finishedCount,
+    },
   };
 }
