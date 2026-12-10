@@ -53,10 +53,17 @@ export const LandingPublicView: React.FC = () => {
 
   return (
     <div id="landing-public-portal" className="min-h-dvh bg-[#070709] text-slate-100 flex flex-col selection:bg-rose-500 selection:text-white overflow-x-hidden">
-      {/* ===================================================================== */}
-      {/* 1. HEADER EXCLUSIVO DE PORTADA PÚBLICA (TOTALMENTE DISTINTO A LA APP) */}
-      {/* ===================================================================== */}
-      <header className="sticky top-0 z-40 w-full bg-[#070709]/80 backdrop-blur-2xl border-b border-white/[0.06]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-rose-600 focus:text-white focus:text-sm focus:font-bold"
+      >
+        Saltar al contenido
+      </a>
+      <header role="banner">
+        {/* ===================================================================== */}
+        {/* 1. HEADER EXCLUSIVO DE PORTADA PÚBLICA (TOTALMENTE DISTINTO A LA APP) */}
+        {/* ===================================================================== */}
+        <header className="sticky top-0 z-40 w-full bg-[#070709]/80 backdrop-blur-2xl border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <button
@@ -271,11 +278,12 @@ export const LandingPublicView: React.FC = () => {
 
         </div>
       </section>
+      </header>
 
       {/* ===================================================================== */}
       {/* 3. VITRINA: QUÉ HAY ADENTRO DEL SISTEMA (BENTO SHOWCASE VISUAL)       */}
       {/* ===================================================================== */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16" role="main" id="main-content">
         <section id="public-inside-preview" className="space-y-8 scroll-mt-24">
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
             <span className="text-xs font-bold uppercase tracking-widest text-rose-400">
@@ -418,18 +426,12 @@ export const LandingPublicView: React.FC = () => {
             ))}
           </div>
         </section>
-
-        {/* 5. CARACTERÍSTICAS DETALLADAS */}
-        <FeaturesShowcase />
-
-        {/* 6. TESTIMONIOS DE LA COMUNIDAD */}
-        <UserTestimonialsSection />
       </main>
 
       {/* ===================================================================== */}
       {/* 8. FOOTER EDITORIAL AMPLIO DE PORTADA PÚBLICA (DISTINTO AL INTERNO)   */}
       {/* ===================================================================== */}
-      <footer className="border-t border-white/[0.08] bg-[#0B0B0F] text-slate-400 pt-14 pb-10">
+      <footer role="contentinfo" className="border-t border-white/[0.08] bg-[#0B0B0F] text-slate-400 pt-14 pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/5">
             <div className="md:col-span-5 space-y-4">

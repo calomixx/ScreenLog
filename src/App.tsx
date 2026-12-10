@@ -246,11 +246,13 @@ const MainAppContent: React.FC = () => {
       >
         Saltar al contenido
       </a>
-      <WithSuspense fallback={<ModalLoader />}><Navbar /></WithSuspense>
+      <header role="banner">
+        <WithSuspense fallback={<ModalLoader />}><Navbar /></WithSuspense>
+      </header>
 
       {currentUser && firebaseLinkError && (
-        <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-2 text-center">
-          <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+        <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-2 text-center" role="alert" aria-live="polite">
+          <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
           <span>
             <strong>Aviso de sincronización Firebase:</strong> {firebaseLinkError}
           </span>
@@ -259,9 +261,9 @@ const MainAppContent: React.FC = () => {
 
       {/* Subtle indicator when browsing workspace as guest */}
       {!currentUser && isWorkspaceGuest && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-3 flex-wrap">
+        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-3 flex-wrap" role="status" aria-live="polite">
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
             Estás en vista de <strong>Invitado</strong> dentro del sistema. Crea una cuenta para guardar tu lista de forma permanente.
           </span>
           <button
@@ -274,7 +276,7 @@ const MainAppContent: React.FC = () => {
         </div>
       )}
 
-      <main id="main-content" className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-28 md:pb-10">
+      <main id="main-content" className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-28 md:pb-10" role="main" tabIndex={-1}>
         <ErrorBoundary section="esta vista">
           <Suspense fallback={<ViewLoader />}>{renderTab()}</Suspense>
         </ErrorBoundary>
