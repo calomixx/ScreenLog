@@ -75,9 +75,6 @@ const CineRouletteModal = lazy(() =>
 const Navbar = lazy(() =>
   import('./components/Navbar').then((m) => ({ default: m.Navbar }))
 );
-const Toast = lazy(() =>
-  import('./components/ui/Toast').then((m) => ({ default: m.Toast }))
-);
 const BirthdayOverlay = lazy(() =>
   import('./components/BirthdayOverlay').then((m) => ({ default: m.BirthdayOverlay }))
 );
@@ -190,8 +187,6 @@ const MainAppContent: React.FC = () => {
     activeTab,
     setActiveTab,
     mediaList,
-    toastMessage,
-    dismissToast,
     selectedMediaId,
     isAddModalOpen,
     isTrailerModalOpen,
@@ -282,8 +277,6 @@ const MainAppContent: React.FC = () => {
         </ErrorBoundary>
       </main>
 
-      <WithSuspense fallback={<ModalLoader />}><Toast message={toastMessage} onDismiss={dismissToast} /></WithSuspense>
-
       <Suspense fallback={null}>
         {selectedMediaId && <DetailModal />}
         {isAddModalOpen && <AddMediaModal />}
@@ -292,19 +285,21 @@ const MainAppContent: React.FC = () => {
         {isEditMediaModalOpen && <EditMediaModal />}
         {isAssistantOpen && <AIAssistantModal />}
         {isRouletteOpen && <CineRouletteModal />}
-        <WithSuspense fallback={<ModalLoader />}>
+        <WithSuspense fallback={null}>
           <BirthdayOverlay
             forceOpen={isBirthdayGiftOpen}
             onForceClose={() => setIsBirthdayGiftOpen(false)}
             onOpenWall={() => setIsBirthdayWallOpen(true)}
           />
         </WithSuspense>
-        <WithSuspense fallback={<ModalLoader />}>
-          <BirthdayWallModal
-            isOpen={isBirthdayWallOpen}
-            onClose={() => setIsBirthdayWallOpen(false)}
-          />
-        </WithSuspense>
+        {isBirthdayWallOpen && (
+          <WithSuspense fallback={<ModalLoader />}>
+            <BirthdayWallModal
+              isOpen={isBirthdayWallOpen}
+              onClose={() => setIsBirthdayWallOpen(false)}
+            />
+          </WithSuspense>
+        )}
       </Suspense>
 
       <footer className="border-t border-white/5 bg-surface text-slate-400 pt-6 pb-24 md:py-6 mt-auto">
