@@ -257,7 +257,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={handleGoHome}
               className="flex items-center min-w-0 shrink focus:outline-none"
-              title="TakeVault Pro - Ir al inicio"
+              aria-label="TakeVault Pro - Ir al inicio"
             >
               <LogoLockup size={32} showTagline={false} textClassName="text-base sm:text-lg" />
             </button>
@@ -472,6 +472,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                          aria-label="Ir a mi cuenta"
                         >
                           <UserIcon className="w-3.5 h-3.5 text-rose-400" />
                           Mi cuenta
@@ -483,6 +484,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                          aria-label="Editar perfil"
                         >
                           <Pencil className="w-3.5 h-3.5 text-rose-400" />
                           Editar perfil
@@ -495,6 +497,7 @@ export const Navbar: React.FC = () => {
                               setIsProfileOpen(false);
                             }}
                             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition-colors"
+                            aria-label="Abrir mi regalo de cumpleaños"
                           >
                             <Gift className="w-3.5 h-3.5 text-amber-400" />
                             Mi regalo de cumpleaños
@@ -507,6 +510,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                          aria-label="Abrir muro de cumpleaños"
                         >
                           <Cake className="w-3.5 h-3.5 text-amber-400" />
                           Muro de cumpleaños
@@ -524,6 +528,7 @@ export const Navbar: React.FC = () => {
                               setIsProfileOpen(false);
                             }}
                             className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                            aria-label="Abrir panel de administración"
                           >
                             <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
                             Panel de administración
@@ -536,6 +541,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-slate-300 transition-colors"
+                          aria-label="Abrir asistente IA"
                         >
                           <Bot className="w-3.5 h-3.5 text-sky-400" />
                           Asistente IA
@@ -547,6 +553,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white/5 text-xs font-semibold text-amber-300 transition-colors"
+                          aria-label="Abrir ruleta ¿Qué Veo Hoy?"
                         >
                           <Dices className="w-3.5 h-3.5 text-amber-400" />
                           Ruleta "¿Qué Veo Hoy?"
@@ -561,6 +568,7 @@ export const Navbar: React.FC = () => {
                             setIsProfileOpen(false);
                           }}
                           className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-xs font-semibold transition-colors"
+                          aria-label="Cerrar sesión"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           Cerrar sesión
@@ -573,7 +581,7 @@ export const Navbar: React.FC = () => {
                   type="button"
                   onClick={() => logout()}
                   className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-950/40 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold transition-all"
-                  title="Cerrar sesión y salir afuera"
+                  aria-label="Cerrar sesión y salir afuera"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden 2xl:inline">Salir</span>
