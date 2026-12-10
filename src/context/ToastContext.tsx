@@ -65,11 +65,11 @@ function ToastContainer({ toasts, onDismiss }: { toasts: ToastMessage[]; onDismi
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none">
+    <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 pointer-events-none">
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl min-w-[280px] max-w-md animate-in slide-in-from-right-full duration-300 ${typeStyles[toast.type]}`}
+          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl min-w-[260px] max-w-[min(24rem,calc(100vw-2rem))] animate-in slide-in-from-right-full duration-300 ${typeStyles[toast.type]}`}
           role="alert"
           aria-live="polite"
         >

@@ -75,9 +75,6 @@ const CineRouletteModal = lazy(() =>
 const Navbar = lazy(() =>
   import('./components/Navbar').then((m) => ({ default: m.Navbar }))
 );
-const Toast = lazy(() =>
-  import('./components/ui/Toast').then((m) => ({ default: m.Toast }))
-);
 const BirthdayOverlay = lazy(() =>
   import('./components/BirthdayOverlay').then((m) => ({ default: m.BirthdayOverlay }))
 );
@@ -190,8 +187,6 @@ const MainAppContent: React.FC = () => {
     activeTab,
     setActiveTab,
     mediaList,
-    toastMessage,
-    dismissToast,
     selectedMediaId,
     isAddModalOpen,
     isTrailerModalOpen,
@@ -246,7 +241,7 @@ const MainAppContent: React.FC = () => {
       >
         Saltar al contenido
       </a>
-      <WithSuspense fallback={<ModalLoader />}><Navbar /></WithSuspense>
+      <WithSuspense fallback={<div className="h-16 border-b border-white/5 bg-ink" />}><Navbar /></WithSuspense>
 
       {currentUser && firebaseLinkError && (
         <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 py-2 text-[11px] sm:text-xs text-amber-200 flex items-center justify-center gap-2 text-center">
@@ -280,8 +275,6 @@ const MainAppContent: React.FC = () => {
         </ErrorBoundary>
       </main>
 
-      <WithSuspense fallback={<ModalLoader />}><Toast message={toastMessage} onDismiss={dismissToast} /></WithSuspense>
-
       <Suspense fallback={null}>
         {selectedMediaId && <DetailModal />}
         {isAddModalOpen && <AddMediaModal />}
@@ -290,19 +283,21 @@ const MainAppContent: React.FC = () => {
         {isEditMediaModalOpen && <EditMediaModal />}
         {isAssistantOpen && <AIAssistantModal />}
         {isRouletteOpen && <CineRouletteModal />}
-        <WithSuspense fallback={<ModalLoader />}>
+        <WithSuspense fallback={null}>
           <BirthdayOverlay
             forceOpen={isBirthdayGiftOpen}
             onForceClose={() => setIsBirthdayGiftOpen(false)}
             onOpenWall={() => setIsBirthdayWallOpen(true)}
           />
         </WithSuspense>
-        <WithSuspense fallback={<ModalLoader />}>
-          <BirthdayWallModal
-            isOpen={isBirthdayWallOpen}
-            onClose={() => setIsBirthdayWallOpen(false)}
-          />
-        </WithSuspense>
+        {isBirthdayWallOpen && (
+          <WithSuspense fallback={<ModalLoader />}>
+            <BirthdayWallModal
+              isOpen={isBirthdayWallOpen}
+              onClose={() => setIsBirthdayWallOpen(false)}
+            />
+          </WithSuspense>
+        )}
       </Suspense>
 
       <footer className="border-t border-white/5 bg-surface text-slate-400 pt-6 pb-24 md:py-6 mt-auto">
