@@ -1,957 +1,3 @@
-var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn, res) => function __init() {
-  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-};
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-
-// src/data/initialMedia.ts
-var initialMedia_exports = {};
-__export(initialMedia_exports, {
-  INITIAL_MEDIA_LIST: () => INITIAL_MEDIA_LIST
-});
-var INITIAL_MEDIA_LIST;
-var init_initialMedia = __esm({
-  "src/data/initialMedia.ts"() {
-    INITIAL_MEDIA_LIST = [
-      {
-        id: "oppenheimer-2023",
-        title: "Oppenheimer",
-        originalTitle: "Oppenheimer",
-        type: "pelicula",
-        year: 2023,
-        genres: ["Drama", "Biograf\xEDa", "Historia"],
-        director: "Christopher Nolan",
-        cast: ["Cillian Murphy", "Emily Blunt", "Matt Damon", "Robert Downey Jr.", "Florence Pugh"],
-        synopsis: "La historia del f\xEDsico estadounidense J. Robert Oppenheimer, su papel en el Proyecto Manhattan y el desarrollo de la bomba at\xF3mica que cambi\xF3 el curso de la historia de la humanidad.",
-        duration: "3h 00m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/mJRUREPjTqqMEKwEiM2sdmIGngz.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg",
-        trailerYoutubeId: "uYPbbksJxIg",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["SkyShowtime", "Movistar Plus+", "Prime Video", "Apple TV", "Rakuten TV", "Max", "Peacock"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        releaseDate: "2023-07-19",
-        country: "Reino Unido / Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2023-07-21",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: [],
-        watchProviders: [
-          // España
-          { name: "SkyShowtime", type: "suscripcion", quality: "4K", url: "https://www.skyshowtime.com", region: "ES" },
-          { name: "Movistar Plus+", type: "suscripcion", quality: "4K", url: "https://www.movistarplus.es", region: "ES" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "3,99 \u20AC", url: "https://www.primevideo.com", region: "ES" },
-          { name: "Apple TV", type: "compra", quality: "4K", price: "13,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
-          { name: "Rakuten TV", type: "alquiler", quality: "HD", price: "3,99 \u20AC", url: "https://rakuten.tv", region: "ES" },
-          // México
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "$59 MXN", url: "https://www.primevideo.com", region: "MX" },
-          { name: "Apple TV", type: "compra", quality: "4K", price: "$199 MXN", url: "https://tv.apple.com", region: "MX" },
-          // Argentina
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "AR" },
-          { name: "Prime Video", type: "alquiler", quality: "HD", price: "$4.900 ARS", url: "https://www.primevideo.com", region: "AR" },
-          // Colombia
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CO" },
-          { name: "Apple TV", type: "compra", quality: "4K", price: "$44.900 COP", url: "https://tv.apple.com", region: "CO" },
-          // Chile
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CL" },
-          // Estados Unidos
-          { name: "Peacock", type: "suscripcion", quality: "4K", url: "https://www.peacocktv.com", region: "US" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "$5.99", url: "https://www.amazon.com/v", region: "US" },
-          { name: "Apple TV", type: "compra", quality: "4K", price: "$14.99", url: "https://tv.apple.com", region: "US" }
-        ]
-      },
-      {
-        id: "dune-part-two-2024",
-        title: "Dune: Parte Dos",
-        originalTitle: "Dune: Part Two",
-        type: "pelicula",
-        year: 2024,
-        genres: ["Ciencia Ficci\xF3n", "Aventura", "Drama"],
-        director: "Denis Villeneuve",
-        cast: ["Timoth\xE9e Chalamet", "Zendaya", "Rebecca Ferguson", "Javier Bardem", "Austin Butler"],
-        synopsis: "Paul Atreides se une a Chani y a los Fremen mientras busca venganza contra los conspiradores que destruyeron a su familia, enfrent\xE1ndose a una elecci\xF3n entre el amor de su vida y el destino del universo.",
-        duration: "2h 46m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/v2NN1TMK3ifuiEyawa3ukkcSOUQ.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/eZ239CUp1d6OryZEBPnO2n87gMG.jpg",
-        trailerYoutubeId: "Way9Dexny3w",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["Max", "Movistar Plus+", "Prime Video", "Apple TV"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        releaseDate: "2024-02-27",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2024-03-01",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: [],
-        watchProviders: [
-          // España
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "ES" },
-          { name: "Movistar Plus+", type: "suscripcion", quality: "4K", url: "https://www.movistarplus.es", region: "ES" },
-          { name: "Kin\xE9polis / Cines Yelmo", type: "cines", quality: "4K", price: "Sesiones IMAX", url: "https://www.kinepolis.es", region: "ES" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "4,99 \u20AC", url: "https://www.primevideo.com", region: "ES" },
-          { name: "Apple TV", type: "compra", quality: "4K", price: "14,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
-          // México
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
-          { name: "Cin\xE9polis", type: "cines", quality: "4K", price: "Funciones Especiales", url: "https://cinepolis.com", region: "MX" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "$69 MXN", url: "https://www.primevideo.com", region: "MX" },
-          // Colombia
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CO" },
-          { name: "Cine Colombia", type: "cines", quality: "4K", price: "Temporada de Festivales", url: "https://www.cinecolombia.com", region: "CO" },
-          // Argentina
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "AR" },
-          { name: "Apple TV", type: "alquiler", quality: "4K", price: "$5.500 ARS", url: "https://tv.apple.com", region: "AR" },
-          // Estados Unidos
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "US" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "$5.99", url: "https://www.amazon.com/v", region: "US" }
-        ]
-      },
-      {
-        id: "arcane-league-of-legends",
-        title: "Arcane",
-        originalTitle: "Arcane: League of Legends",
-        type: "anime",
-        year: 2021,
-        genres: ["Animaci\xF3n", "Acci\xF3n", "Ciencia Ficci\xF3n", "Drama"],
-        director: "Pascal Charrue, Arnaud Delord",
-        cast: ["Hailee Steinfeld", "Ella Purnell", "Kevin Alejandro", "Katie Leung"],
-        synopsis: "En medio del conflicto entre las ciudades gemelas de Pilt\xF3ver y Zaun, dos hermanas luchan en bandos opuestos de una guerra entre tecnolog\xEDas m\xE1gicas y convicciones incompatibles.",
-        duration: "2 Temporadas (18 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/5cvnxEHT3e39DvT6ARw4GNCFrB0.jpg",
-        trailerYoutubeId: "fXmAurh012s",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 2,
-        episodesCount: 18,
-        releaseDate: "2021-11-06",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "Finalizada",
-        createdAt: "2021-11-06",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: [],
-        watchProviders: [
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "ES" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "MX" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "AR" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "CO" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "CL" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Seasons 1 & 2", url: "https://www.netflix.com", region: "US" }
-        ]
-      },
-      {
-        id: "breaking-bad",
-        title: "Breaking Bad",
-        originalTitle: "Breaking Bad",
-        type: "serie",
-        year: 2008,
-        genres: ["Crimen", "Drama", "Suspense"],
-        director: "Vince Gilligan",
-        cast: ["Bryan Cranston", "Aaron Paul", "Anna Gunn", "Dean Norris", "Bob Odenkirk"],
-        synopsis: "Un profesor de qu\xEDmica de secundaria diagnosticado con c\xE1ncer de pulm\xF3n inoperable decide fabricar y vender metanfetamina para asegurar el futuro financiero de su familia con la ayuda de un exalumno.",
-        duration: "5 Temporadas (62 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
-        trailerYoutubeId: "HhesaQXLuRY",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix", "Apple TV", "Claro Video", "Prime Video"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: true,
-        isTrending: false,
-        isTopClassified: true,
-        seasonsCount: 5,
-        episodesCount: 62,
-        releaseDate: "2008-01-20",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "Finalizada",
-        createdAt: "2008-01-20",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: [],
-        watchProviders: [
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "ES" },
-          { name: "Apple TV", type: "compra", quality: "HD", price: "12,99 \u20AC / temporada", url: "https://tv.apple.com", region: "ES" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "MX" },
-          { name: "Claro Video", type: "compra", quality: "HD", price: "$149 MXN", url: "https://www.clarovideo.com", region: "MX" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "AR" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "CO" },
-          { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Complete Series", url: "https://www.netflix.com", region: "US" },
-          { name: "Prime Video", type: "compra", quality: "4K", price: "$19.99 / season", url: "https://www.amazon.com/v", region: "US" }
-        ]
-      },
-      {
-        id: "interstellar-2014",
-        title: "Interestelar",
-        originalTitle: "Interstellar",
-        type: "pelicula",
-        year: 2014,
-        genres: ["Ciencia Ficci\xF3n", "Drama", "Aventura"],
-        director: "Christopher Nolan",
-        cast: ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain", "Michael Caine"],
-        synopsis: "Un equipo de exploradores viaja a trav\xE9s de un agujero de gusano en el espacio en un intento desesperado por asegurar la supervivencia de la humanidad ante el colapso de la Tierra.",
-        duration: "2h 49m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/d1QKiYtceF3GDtxvTFXFAqwwah9.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
-        trailerYoutubeId: "zSWdZVtXT7E",
-        defaultPlatform: "Prime Video",
-        streamingPlatforms: ["Max", "Prime Video", "Rakuten TV", "Apple TV", "Pluto TV", "Paramount+"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: true,
-        isTrending: false,
-        isTopClassified: true,
-        releaseDate: "2014-11-04",
-        country: "Reino Unido / Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2014-11-07",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: [],
-        watchProviders: [
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "ES" },
-          { name: "Prime Video", type: "suscripcion", quality: "4K", url: "https://www.primevideo.com", region: "ES" },
-          { name: "Rakuten TV", type: "gratis", quality: "HD", price: "Gratis con anuncios", url: "https://rakuten.tv", region: "ES" },
-          { name: "Apple TV", type: "alquiler", quality: "4K", price: "3,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
-          // México
-          { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
-          { name: "Prime Video", type: "suscripcion", quality: "4K", url: "https://www.primevideo.com", region: "MX" },
-          { name: "Pluto TV", type: "gratis", quality: "HD", price: "Transmisi\xF3n libre con publicidad", url: "https://pluto.tv", region: "MX" },
-          // Estados Unidos
-          { name: "Paramount+", type: "suscripcion", quality: "4K", url: "https://www.paramountplus.com", region: "US" },
-          { name: "Pluto TV", type: "gratis", quality: "HD", price: "Free with ads", url: "https://pluto.tv", region: "US" },
-          { name: "Prime Video", type: "alquiler", quality: "4K", price: "$3.99", url: "https://www.amazon.com/v", region: "US" }
-        ]
-      },
-      {
-        id: "the-last-of-us",
-        title: "The Last of Us",
-        originalTitle: "The Last of Us",
-        type: "serie",
-        year: 2023,
-        genres: ["Drama", "Terror", "Aventura", "Ciencia Ficci\xF3n"],
-        director: "Craig Mazin, Neil Druckmann",
-        cast: ["Pedro Pascal", "Bella Ramsey", "Gabriel Luna", "Anna Torv"],
-        synopsis: "Veinte a\xF1os despu\xE9s de que una infecci\xF3n por hongos destruyera la civilizaci\xF3n moderna, Joel, un curtido superviviente, es contratado para sacar a Ellie, una ni\xF1a de 14 a\xF1os, fuera de una opresiva zona de cuarentena.",
-        duration: "1 Temporada (9 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/tNQWO6cNzQYCyvw36mUcAQQyf5F.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg",
-        trailerYoutubeId: "uLtkt8BonwM",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["Movistar Plus+", "Max", "Prime Video"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: false,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 2,
-        episodesCount: 16,
-        releaseDate: "2023-01-15",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+18",
-        status: "En emisi\xF3n",
-        createdAt: "2023-01-15",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "spirited-away-2001",
-        title: "El Viaje de Chihiro",
-        originalTitle: "Sen to Chihiro no Kamikakushi",
-        type: "anime",
-        year: 2001,
-        genres: ["Animaci\xF3n", "Fantas\xEDa", "Aventura"],
-        director: "Hayao Miyazaki",
-        cast: ["Rumi Hiiragi", "Miyu Irino", "Mari Natsuki", "Takashi Naito"],
-        synopsis: "Durante el traslado de su familia a los suburbios, una ni\xF1a de 10 a\xF1os se adentra en un mundo gobernado por dioses, brujas y esp\xEDritus, donde los humanos se convierten en bestias.",
-        duration: "2h 05m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/2RcxjDykOssx4SfqshewyI9vfSl.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/m4TUa2ciEWSlk37rOsjiSIvZDXE.jpg",
-        trailerYoutubeId: "ByXuk9QqQkk",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix", "Apple TV"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: false,
-        isTrending: false,
-        isTopClassified: true,
-        releaseDate: "2001-07-20",
-        country: "Jap\xF3n",
-        language: "Japon\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2001-07-20",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "spider-man-across-spider-verse",
-        title: "Spider-Man: A Trav\xE9s del Spider-Verso",
-        originalTitle: "Spider-Man: Across the Spider-Verse",
-        type: "pelicula",
-        year: 2023,
-        genres: ["Animaci\xF3n", "Acci\xF3n", "Aventura", "Ciencia Ficci\xF3n"],
-        director: "Joaquim Dos Santos, Kemp Powers, Justin K. Thompson",
-        cast: ["Shameik Moore", "Hailee Steinfeld", "Oscar Isaac", "Daniel Kaluuya"],
-        synopsis: "Miles Morales es catapultado a trav\xE9s del Multiverso, donde se encuentra con un equipo de Spider-People encargados de proteger su propia existencia ante una amenaza catastr\xF3fica.",
-        duration: "2h 20m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/37WcNMgNOMxdhT87MFl7tq7FM1.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/kVd3a9YeLGkoeR50jGEXM6EqseS.jpg",
-        trailerYoutubeId: "cqGjhVJWtEg",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["Tivify", "Apple TV", "Movistar Plus+", "Rakuten TV", "Prime Video"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: false,
-        isTrending: true,
-        isTopClassified: true,
-        releaseDate: "2023-05-31",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+7",
-        status: "Pel\xEDcula",
-        createdAt: "2023-06-02",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "our-planet-documentary",
-        title: "Nuestro Planeta",
-        originalTitle: "Our Planet",
-        type: "documental",
-        year: 2019,
-        genres: ["Documental", "Naturaleza"],
-        director: "Alastair Fothergill",
-        cast: ["David Attenborough", "Salma Hayek", "Pen\xE9lope Cruz"],
-        synopsis: "Impresionante experiencia visual que muestra la belleza natural de la Tierra y analiza c\xF3mo el cambio clim\xE1tico afecta a todos los seres vivos en los h\xE1bitats m\xE1s remotos.",
-        duration: "2 Temporadas (12 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/aV05lTbDLzeA1qkZxd4AJKUJ6mN.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/p8EUX6MPSNLxVwqO3fCYTi896Ro.jpg",
-        trailerYoutubeId: "aETNYyrqNYE",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix"],
-        communityRating: 0,
-        communityVotesCount: 0,
-        addedToListCount: 0,
-        isFeatured: false,
-        isTrending: false,
-        isTopClassified: true,
-        seasonsCount: 2,
-        episodesCount: 12,
-        releaseDate: "2019-04-05",
-        country: "Reino Unido",
-        language: "Ingl\xE9s",
-        ageRating: "+7",
-        status: "Finalizada",
-        createdAt: "2019-04-05",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "la-casa-de-las-flores",
-        title: "La Casa de las Flores",
-        originalTitle: "La Casa de las Flores",
-        type: "novela",
-        year: 2018,
-        genres: ["Telenovela", "Comedia", "Drama"],
-        director: "Manolo Caro",
-        cast: ["Ver\xF3nica Castro", "Cecilia Su\xE1rez", "Aislinn Derbez", "Dar\xEDo Yazbek Bernal"],
-        synopsis: "Los De la Mora son una familia aparentemente perfecta cuya vida se trastoca cuando la hija menor es arrestada. Para sostener las apariencias, las mujeres de la casa toman el control del negocio familiar y de sus secretos.",
-        duration: "3 Temporadas (34 eps)",
-        posterUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=800&q=80",
-        backdropUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=1600&q=80",
-        trailerYoutubeId: "is-b1aEe6eo",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix"],
-        communityRating: 4.3,
-        communityVotesCount: 128,
-        addedToListCount: 340,
-        isFeatured: false,
-        isTrending: true,
-        isTopClassified: false,
-        seasonsCount: 3,
-        episodesCount: 33,
-        releaseDate: "2018-08-10",
-        country: "M\xE9xico",
-        language: "Espa\xF1ol",
-        ageRating: "+16",
-        status: "Finalizada",
-        createdAt: "2018-08-13",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "pasion-de-gavilanes",
-        title: "Pasi\xF3n de Gavilanes",
-        originalTitle: "Pasi\xF3n de Gavilanes",
-        type: "novela",
-        year: 2003,
-        genres: ["Telenovela", "Romance", "Drama"],
-        director: "V\xEDctor Mallarino",
-        cast: ["Natasha Klauss", "Michel Brown", "Mario Cimarro", "Danna Garc\xEDa"],
-        synopsis: "Los hermanos Reyes Elizondo llegan a la hacienda de los Bernal para vengar la muerte de su hermana, pero el destino los enfrenta a las tres hermanas Bernal en un juego de amor, enga\xF1o y pasi\xF3n.",
-        duration: "2 Temporadas (186 eps)",
-        posterUrl: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80",
-        backdropUrl: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=80",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Atresplayer"],
-        communityRating: 4.5,
-        communityVotesCount: 210,
-        addedToListCount: 520,
-        isFeatured: false,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 2,
-        episodesCount: 270,
-        releaseDate: "2003-10-21",
-        country: "Estados Unidos",
-        language: "Espa\xF1ol",
-        ageRating: "+16",
-        status: "Finalizada",
-        createdAt: "2003-10-21",
-        detailedVotes: {
-          script: 0,
-          acting: 0,
-          soundtrack: 0,
-          visuals: 0,
-          direction: 0,
-          totalVotes: 0,
-          ratingDistribution: {}
-        },
-        comments: []
-      },
-      {
-        id: "the-godfather-1972",
-        title: "El Padrino",
-        originalTitle: "The Godfather",
-        type: "pelicula",
-        year: 1972,
-        genres: ["Crimen", "Drama"],
-        director: "Francis Ford Coppola",
-        cast: ["Marlon Brando", "Al Pacino", "James Caan", "Robert Duvall", "Diane Keaton"],
-        synopsis: "El patriarca de una dinast\xEDa del crimen organizado transfiere el control de su imperio clandestino a su reacio hijo m\xE1s joven, desatando una espiral tr\xE1gica de lealtades y venganza.",
-        duration: "2h 55m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/5HlLUsmsv60cZVTzVns9ICZD6zU.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/tSPT36ZKlP2WVHJLM4cQPLSzv3b.jpg",
-        trailerYoutubeId: "UaVTIH8mujA",
-        defaultPlatform: "Paramount+ / Movistar Plus+",
-        streamingPlatforms: ["Netflix", "Movistar Plus+", "Filmin", "SkyShowtime", "Apple TV", "Rakuten TV", "Prime Video"],
-        communityRating: 4.9,
-        communityVotesCount: 1420,
-        addedToListCount: 890,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        releaseDate: "1972-03-14",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "Pel\xEDcula",
-        createdAt: "1972-03-24",
-        detailedVotes: {
-          script: 9.8,
-          acting: 9.9,
-          soundtrack: 9.7,
-          visuals: 9.6,
-          direction: 9.9,
-          totalVotes: 1420,
-          ratingDistribution: { 5: 1200, 4: 200, 3: 20 }
-        },
-        comments: []
-      },
-      {
-        id: "the-dark-knight-2008",
-        title: "El Caballero de la Noche",
-        originalTitle: "The Dark Knight",
-        type: "pelicula",
-        year: 2008,
-        genres: ["Acci\xF3n", "Crimen", "Drama", "Suspenso"],
-        director: "Christopher Nolan",
-        cast: ["Christian Bale", "Heath Ledger", "Aaron Eckhart", "Michael Caine", "Gary Oldman"],
-        synopsis: "Cuando la siniestra amenaza conocida como el Joker siembra el caos en Gotham, Batman debe someterse a la prueba definitiva psicol\xF3gica y f\xEDsica de su capacidad para combatir la anarqu\xEDa.",
-        duration: "2h 32m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/8QDQExnfNFOtabLDKqfDQuHDsIg.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/cfT29Im5VDvjE0RpyKOSdCKZal7.jpg",
-        trailerYoutubeId: "EXeTwQWrcwY",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["Prime Video", "Movistar Plus+", "Max", "Tivify", "Apple TV", "Rakuten TV"],
-        communityRating: 4.9,
-        communityVotesCount: 2300,
-        addedToListCount: 1650,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        releaseDate: "2008-07-16",
-        country: "Reino Unido / Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2008-07-18",
-        detailedVotes: {
-          script: 9.6,
-          acting: 9.9,
-          soundtrack: 9.8,
-          visuals: 9.7,
-          direction: 9.8,
-          totalVotes: 2300,
-          ratingDistribution: { 5: 1950, 4: 310, 3: 40 }
-        },
-        comments: []
-      },
-      {
-        id: "rurouni-kenshin-tsuiokuhen-1999",
-        title: "Rurouni Kenshin: Recuerdos (Tsuioku-hen)",
-        originalTitle: "\u308B\u308D\u3046\u306B\u5263\u5FC3 \u8FFD\u61B6\u7DE8",
-        type: "anime",
-        year: 1999,
-        genres: ["Anime", "OVA", "Acci\xF3n", "Drama", "Romance Hist\xF3rico"],
-        director: "Kazuhiro Furuhashi",
-        cast: ["Mayo Suzukaze", "Junko Iwao", "Masashi Ikeda", "Toru Okawa"],
-        synopsis: "Aclamada miniserie OVA de 4 cap\xEDtulos que narra los or\xEDgenes sombr\xEDos de Kenshin Himura como el legendario asesino Battousai en los sangrientos d\xEDas del Bakumatsu y su inolvidable romance con Tomoe Yukishiro.",
-        duration: "OVA (4 episodios)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/o8sbKRJgu26zNgfzPVW1OU03Jgu.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/xogL7RDFo7c21nrGDabYT9FFzTH.jpg",
-        trailerYoutubeId: "7Xq8k-8yM8w",
-        defaultPlatform: "Crunchyroll",
-        communityRating: 4.8,
-        communityVotesCount: 950,
-        addedToListCount: 680,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 1,
-        episodesCount: 4,
-        releaseDate: "1999-02-20",
-        country: "Jap\xF3n",
-        language: "Japon\xE9s",
-        ageRating: "+18",
-        status: "Finalizada",
-        createdAt: "1999-02-20",
-        detailedVotes: {
-          script: 9.7,
-          acting: 9.6,
-          soundtrack: 9.9,
-          visuals: 9.8,
-          direction: 9.8,
-          totalVotes: 950,
-          ratingDistribution: { 5: 820, 4: 110, 3: 20 }
-        },
-        comments: []
-      },
-      {
-        id: "flcl-fooly-cooly-2000",
-        title: "FLCL (Fooly Cooly)",
-        originalTitle: "\u30D5\u30EA\u30AF\u30EA",
-        type: "anime",
-        year: 2e3,
-        genres: ["Anime", "OVA", "Ciencia Ficci\xF3n", "Comedia", "Acci\xF3n"],
-        director: "Kazuya Tsurumaki",
-        cast: ["Jun Mizuki", "Mayumi Shintani", "Izumi Kasagi", "Hiroshi Suzuki"],
-        synopsis: "Cl\xE1sica obra de culto OVA en 6 episodios de Gainax y Production I.G con la m\xEDtica banda sonora de The Pillows. Una met\xE1fora surrealista y desenfrenada sobre la adolescencia y el crecimiento.",
-        duration: "OVA (6 episodios)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/anr0fmIho046C7Wcz9oHkG52eca.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/uiBb01nmHwyVTSILSMKJ4WIvijc.jpg",
-        trailerYoutubeId: "lhUyc6Tsclo",
-        defaultPlatform: "Crunchyroll",
-        streamingPlatforms: ["Max", "Crunchyroll"],
-        communityRating: 4.7,
-        communityVotesCount: 640,
-        addedToListCount: 430,
-        isFeatured: true,
-        isTrending: false,
-        isTopClassified: true,
-        seasonsCount: 5,
-        episodesCount: 24,
-        releaseDate: "2000-04-26",
-        country: "Jap\xF3n / Estados Unidos",
-        language: "Japon\xE9s",
-        ageRating: "+13",
-        status: "Finalizada",
-        createdAt: "2000-04-26",
-        detailedVotes: {
-          script: 9.2,
-          acting: 9.4,
-          soundtrack: 9.9,
-          visuals: 9.7,
-          direction: 9.6,
-          totalVotes: 640,
-          ratingDistribution: { 5: 510, 4: 100, 3: 30 }
-        },
-        comments: []
-      },
-      {
-        id: "cyberpunk-edgerunners-2022",
-        title: "Cyberpunk: Edgerunners",
-        originalTitle: "Cyberpunk: Edgerunners",
-        type: "anime",
-        year: 2022,
-        genres: ["Anime", "Acci\xF3n", "Ciencia Ficci\xF3n", "Cyberpunk"],
-        director: "Hiroyuki Imaishi",
-        cast: ["KENN", "Aoi Yuuki", "Hiroki Touchi", "Michiko Kaiden"],
-        synopsis: "En una distop\xEDa plagada de corrupci\xF3n e implantes cibern\xE9ticos, un talentoso chico de la calle intenta sobrevivir convirti\xE9ndose en un edgerunner: un mercenario fuera de la ley.",
-        duration: "1 Temporada (10 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/v3JuB15WybKmxDeT1hWdK3j6eSJ.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/bknKZO7DWVYKeByuJMnGI46PFZg.jpg",
-        trailerYoutubeId: "JtqIas3bYhg",
-        defaultPlatform: "Netflix",
-        streamingPlatforms: ["Netflix"],
-        communityRating: 4.8,
-        communityVotesCount: 1840,
-        addedToListCount: 1210,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 2,
-        episodesCount: 20,
-        releaseDate: "2022-09-13",
-        country: "Jap\xF3n / Polonia",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "En emisi\xF3n",
-        createdAt: "2022-09-13",
-        detailedVotes: {
-          script: 9.4,
-          acting: 9.5,
-          soundtrack: 9.9,
-          visuals: 9.8,
-          direction: 9.7,
-          totalVotes: 1840,
-          ratingDistribution: { 5: 1530, 4: 260, 3: 50 }
-        },
-        comments: []
-      },
-      {
-        id: "gladiator-2-2024",
-        title: "Gladiador II",
-        originalTitle: "Gladiator II",
-        type: "pelicula",
-        year: 2024,
-        genres: ["Acci\xF3n", "Aventura", "Drama", "Historia"],
-        director: "Ridley Scott",
-        cast: ["Paul Mescal", "Pedro Pascal", "Denzel Washington", "Connie Nielsen", "Joseph Quinn"],
-        synopsis: "A\xF1os despu\xE9s de presenciar la muerte del h\xE9roe M\xE1ximo a manos de su t\xEDo, Lucio debe entrar en el Coliseo tras ser conquistado su hogar por los tir\xE1nicos emperadores que ahora dirigen Roma con mano de hierro.",
-        duration: "2h 28m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/ckTXrwlr4cRVxpBFEZcEmDzrmea.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/tOqIwliWMovSIZ9DyvHcHI7p2im.jpg",
-        trailerYoutubeId: "4rgYUipGJNo",
-        defaultPlatform: "Cines / Paramount+",
-        streamingPlatforms: ["Prime Video", "Apple TV", "Rakuten TV"],
-        communityRating: 4.6,
-        communityVotesCount: 820,
-        addedToListCount: 910,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: false,
-        releaseDate: "2024-11-13",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "Pel\xEDcula",
-        createdAt: "2024-11-15",
-        detailedVotes: {
-          script: 8.8,
-          acting: 9.4,
-          soundtrack: 9.3,
-          visuals: 9.7,
-          direction: 9.2,
-          totalVotes: 820,
-          ratingDistribution: { 5: 580, 4: 190, 3: 50 }
-        },
-        comments: []
-      },
-      {
-        id: "severance-2022",
-        title: "Severance (Separaci\xF3n)",
-        originalTitle: "Severance",
-        type: "serie",
-        year: 2022,
-        genres: ["Misterio", "Ciencia Ficci\xF3n", "Suspenso", "Drama"],
-        director: "Ben Stiller, Aoife McArdle",
-        cast: ["Adam Scott", "Patricia Arquette", "John Turturro", "Christopher Walken", "Britt Lower"],
-        synopsis: "Mark lidera un equipo de oficinistas cuyos recuerdos han sido divididos quir\xFArgicamente entre su vida laboral y personal. Cuando un misterioso colega aparece fuera del trabajo, comienza un viaje para descubrir la verdad.",
-        duration: "1 Temporada (9 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/wrZjYKxObEaWZmjB7scQMYo40o8.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
-        trailerYoutubeId: "xEQP4VVuyrY",
-        defaultPlatform: "Apple TV+",
-        streamingPlatforms: ["Apple TV"],
-        communityRating: 4.9,
-        communityVotesCount: 1680,
-        addedToListCount: 1420,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: true,
-        seasonsCount: 3,
-        episodesCount: 19,
-        releaseDate: "2022-02-17",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+16",
-        status: "En emisi\xF3n",
-        createdAt: "2022-02-18",
-        detailedVotes: {
-          script: 9.8,
-          acting: 9.7,
-          soundtrack: 9.6,
-          visuals: 9.7,
-          direction: 9.8,
-          totalVotes: 1680,
-          ratingDistribution: { 5: 1440, 4: 200, 3: 40 }
-        },
-        comments: []
-      },
-      {
-        id: "pulp-fiction-1994",
-        title: "Pulp Fiction",
-        originalTitle: "Pulp Fiction",
-        type: "pelicula",
-        year: 1994,
-        genres: ["Crimen", "Drama"],
-        director: "Quentin Tarantino",
-        cast: ["John Travolta", "Samuel L. Jackson", "Uma Thurman", "Bruce Willis", "Harvey Keitel"],
-        synopsis: "Las vidas de dos asesinos a sueldo, la esposa de un g\xE1ngster, un boxeador y dos delincuentes se entrelazan en cuatro historias de violencia, di\xE1logos memorables y redenci\xF3n en Los \xC1ngeles.",
-        duration: "2h 34m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/hNcQAuquJxTxl2fJFs1R42DrWcf.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg",
-        trailerYoutubeId: "s7EdQ4FqbhY",
-        defaultPlatform: "Max (HBO) / Movistar Plus+",
-        streamingPlatforms: ["Movistar Plus+", "Max", "Apple TV", "Rakuten TV", "Prime Video"],
-        communityRating: 4.9,
-        communityVotesCount: 2890,
-        addedToListCount: 2100,
-        isFeatured: true,
-        isTrending: false,
-        isTopClassified: true,
-        releaseDate: "1994-09-10",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+18",
-        status: "Pel\xEDcula",
-        createdAt: "1994-10-14",
-        detailedVotes: {
-          script: 9.9,
-          acting: 9.8,
-          soundtrack: 9.9,
-          visuals: 9.5,
-          direction: 9.9,
-          totalVotes: 2890,
-          ratingDistribution: { 5: 2510, 4: 320, 3: 60 }
-        },
-        comments: []
-      },
-      {
-        id: "custom-1794588905582-agente-carter",
-        title: "Agente Carter",
-        originalTitle: "Marvel's Agent Carter",
-        type: "serie",
-        year: 2015,
-        genres: ["Drama", "Ciencia Ficci\xF3n"],
-        director: "Stephen McFeely",
-        cast: ["Hayley Atwell", "James D'Arcy", "Enver Gjokaj", "Wynn Everett"],
-        synopsis: "1946. La paz ha significado un rev\xE9s para la agente Carter al verse marginada cuando los hombres vuelven del extranjero. Trabajando como agente secreta en la R.C.E., Peggy se ve haciendo trabajo administrativo cuando preferir\xEDa pasar a la acci\xF3n.",
-        duration: "2 Temporadas (18 eps)",
-        posterUrl: "https://image.tmdb.org/t/p/w780/scZsg0rfAyH8ADphzrdhgo5jAXd.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/MaQ7hbNsiJ30p14UgRdEnXDGMH.jpg",
-        trailerYoutubeId: "",
-        defaultPlatform: "Disney+",
-        streamingPlatforms: ["Disney+"],
-        communityRating: 4.5,
-        communityVotesCount: 140,
-        addedToListCount: 85,
-        isFeatured: false,
-        isTrending: false,
-        isTopClassified: false,
-        seasonsCount: 2,
-        episodesCount: 18,
-        releaseDate: "2015-01-06",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Finalizada",
-        createdAt: "2026-11-13",
-        detailedVotes: { script: 8.5, acting: 9, soundtrack: 8, visuals: 8.5, direction: 8.5, totalVotes: 140, ratingDistribution: {} },
-        comments: []
-      },
-      {
-        id: "custom-1793993903372-spider-man-lejos-de-casa",
-        title: "Spider-Man: Lejos de casa",
-        originalTitle: "Spider-Man: Far From Home",
-        type: "pelicula",
-        year: 2019,
-        genres: ["Acci\xF3n", "Aventura", "Ciencia Ficci\xF3n"],
-        director: "Jon Watts",
-        cast: ["Tom Holland", "Jake Gyllenhaal", "Samuel L. Jackson", "Zendaya"],
-        synopsis: "Peter Parker decide irse junto a MJ, Ned y el resto de sus amigos a pasar unas vacaciones a Europa. Sin embargo, Nick Fury contacta con \xE9l para solicitarle ayuda para frenar el ataque de unas criaturas elementales.",
-        duration: "2h 9m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/iKVR1ba3W1wCm9bVCcpnNvxQUWX.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/wqBW5ltBJu0gs26yCc8shQQV82d.jpg",
-        trailerYoutubeId: "Sz-CfAthSVk",
-        defaultPlatform: "Disney+ / Apple TV",
-        streamingPlatforms: ["Apple TV", "Disney+", "Max", "Rakuten TV", "Prime Video"],
-        communityRating: 4.6,
-        communityVotesCount: 650,
-        addedToListCount: 420,
-        isFeatured: false,
-        isTrending: true,
-        isTopClassified: false,
-        releaseDate: "2019-06-28",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+7",
-        status: "Pel\xEDcula",
-        createdAt: "2026-11-06",
-        detailedVotes: { script: 8.8, acting: 9, soundtrack: 8.5, visuals: 9.2, direction: 8.8, totalVotes: 650, ratingDistribution: {} },
-        comments: []
-      },
-      {
-        id: "custom-1793993546574-superman",
-        title: "Superman",
-        originalTitle: "Superman",
-        type: "pelicula",
-        year: 2025,
-        genres: ["Ciencia Ficci\xF3n", "Aventura", "Acci\xF3n"],
-        director: "James Gunn",
-        cast: ["David Corenswet", "Rachel Brosnahan", "Nicholas Hoult", "Nathan Fillion"],
-        synopsis: "En un mundo que ha perdido la fe en la bondad, Superman lucha por reconciliar su herencia kryptoniana con los valores humanos que moldearon su car\xE1cter.",
-        duration: "2h 10m",
-        posterUrl: "https://image.tmdb.org/t/p/w780/fvUJb08yatV2b3NUSwuYdQKYoFd.jpg",
-        backdropUrl: "https://image.tmdb.org/t/p/w1280/eGX66zonvc4bXg3rM08RUxdYSDx.jpg",
-        trailerYoutubeId: "_ctIjCiqVQo",
-        defaultPlatform: "Max (HBO)",
-        streamingPlatforms: ["Netflix", "Movistar Plus+", "Max", "Apple TV", "Rakuten TV", "Prime Video"],
-        communityRating: 4.8,
-        communityVotesCount: 310,
-        addedToListCount: 290,
-        isFeatured: true,
-        isTrending: true,
-        isTopClassified: false,
-        releaseDate: "2025-07-09",
-        country: "Estados Unidos",
-        language: "Ingl\xE9s",
-        ageRating: "+12",
-        status: "Pel\xEDcula",
-        createdAt: "2026-11-06",
-        detailedVotes: { script: 9, acting: 9.2, soundtrack: 9.5, visuals: 9.5, direction: 9.2, totalVotes: 310, ratingDistribution: {} },
-        comments: []
-      }
-    ];
-  }
-});
-
 // server.ts
 import dotenv from "dotenv";
 import path4 from "path";
@@ -959,11 +5,12 @@ import fs3 from "fs";
 import http from "http";
 import express from "express";
 
-// server/routes.ts
-import { Router } from "express";
+// server/routes/index.ts
+import { Router as Router11 } from "express";
+
+// server/routes/shared.ts
 import rateLimit from "express-rate-limit";
 import { randomUUID } from "node:crypto";
-import { promises as dns } from "node:dns";
 
 // server/store.ts
 import { promises as fs } from "node:fs";
@@ -1010,8 +57,940 @@ function mergeRatingBoxes(input) {
   };
 }
 
-// server/store.ts
-init_initialMedia();
+// src/data/initialMedia.ts
+var INITIAL_MEDIA_LIST = [
+  {
+    id: "oppenheimer-2023",
+    title: "Oppenheimer",
+    originalTitle: "Oppenheimer",
+    type: "pelicula",
+    year: 2023,
+    genres: ["Drama", "Biograf\xEDa", "Historia"],
+    director: "Christopher Nolan",
+    cast: ["Cillian Murphy", "Emily Blunt", "Matt Damon", "Robert Downey Jr.", "Florence Pugh"],
+    synopsis: "La historia del f\xEDsico estadounidense J. Robert Oppenheimer, su papel en el Proyecto Manhattan y el desarrollo de la bomba at\xF3mica que cambi\xF3 el curso de la historia de la humanidad.",
+    duration: "3h 00m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/mJRUREPjTqqMEKwEiM2sdmIGngz.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg",
+    trailerYoutubeId: "uYPbbksJxIg",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["SkyShowtime", "Movistar Plus+", "Prime Video", "Apple TV", "Rakuten TV", "Max", "Peacock"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    releaseDate: "2023-07-19",
+    country: "Reino Unido / Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2023-07-21",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: [],
+    watchProviders: [
+      // España
+      { name: "SkyShowtime", type: "suscripcion", quality: "4K", url: "https://www.skyshowtime.com", region: "ES" },
+      { name: "Movistar Plus+", type: "suscripcion", quality: "4K", url: "https://www.movistarplus.es", region: "ES" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "3,99 \u20AC", url: "https://www.primevideo.com", region: "ES" },
+      { name: "Apple TV", type: "compra", quality: "4K", price: "13,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
+      { name: "Rakuten TV", type: "alquiler", quality: "HD", price: "3,99 \u20AC", url: "https://rakuten.tv", region: "ES" },
+      // México
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "$59 MXN", url: "https://www.primevideo.com", region: "MX" },
+      { name: "Apple TV", type: "compra", quality: "4K", price: "$199 MXN", url: "https://tv.apple.com", region: "MX" },
+      // Argentina
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "AR" },
+      { name: "Prime Video", type: "alquiler", quality: "HD", price: "$4.900 ARS", url: "https://www.primevideo.com", region: "AR" },
+      // Colombia
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CO" },
+      { name: "Apple TV", type: "compra", quality: "4K", price: "$44.900 COP", url: "https://tv.apple.com", region: "CO" },
+      // Chile
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CL" },
+      // Estados Unidos
+      { name: "Peacock", type: "suscripcion", quality: "4K", url: "https://www.peacocktv.com", region: "US" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "$5.99", url: "https://www.amazon.com/v", region: "US" },
+      { name: "Apple TV", type: "compra", quality: "4K", price: "$14.99", url: "https://tv.apple.com", region: "US" }
+    ]
+  },
+  {
+    id: "dune-part-two-2024",
+    title: "Dune: Parte Dos",
+    originalTitle: "Dune: Part Two",
+    type: "pelicula",
+    year: 2024,
+    genres: ["Ciencia Ficci\xF3n", "Aventura", "Drama"],
+    director: "Denis Villeneuve",
+    cast: ["Timoth\xE9e Chalamet", "Zendaya", "Rebecca Ferguson", "Javier Bardem", "Austin Butler"],
+    synopsis: "Paul Atreides se une a Chani y a los Fremen mientras busca venganza contra los conspiradores que destruyeron a su familia, enfrent\xE1ndose a una elecci\xF3n entre el amor de su vida y el destino del universo.",
+    duration: "2h 46m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/v2NN1TMK3ifuiEyawa3ukkcSOUQ.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/eZ239CUp1d6OryZEBPnO2n87gMG.jpg",
+    trailerYoutubeId: "Way9Dexny3w",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["Max", "Movistar Plus+", "Prime Video", "Apple TV"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    releaseDate: "2024-02-27",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2024-03-01",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: [],
+    watchProviders: [
+      // España
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "ES" },
+      { name: "Movistar Plus+", type: "suscripcion", quality: "4K", url: "https://www.movistarplus.es", region: "ES" },
+      { name: "Kin\xE9polis / Cines Yelmo", type: "cines", quality: "4K", price: "Sesiones IMAX", url: "https://www.kinepolis.es", region: "ES" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "4,99 \u20AC", url: "https://www.primevideo.com", region: "ES" },
+      { name: "Apple TV", type: "compra", quality: "4K", price: "14,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
+      // México
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
+      { name: "Cin\xE9polis", type: "cines", quality: "4K", price: "Funciones Especiales", url: "https://cinepolis.com", region: "MX" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "$69 MXN", url: "https://www.primevideo.com", region: "MX" },
+      // Colombia
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "CO" },
+      { name: "Cine Colombia", type: "cines", quality: "4K", price: "Temporada de Festivales", url: "https://www.cinecolombia.com", region: "CO" },
+      // Argentina
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "AR" },
+      { name: "Apple TV", type: "alquiler", quality: "4K", price: "$5.500 ARS", url: "https://tv.apple.com", region: "AR" },
+      // Estados Unidos
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "US" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "$5.99", url: "https://www.amazon.com/v", region: "US" }
+    ]
+  },
+  {
+    id: "arcane-league-of-legends",
+    title: "Arcane",
+    originalTitle: "Arcane: League of Legends",
+    type: "anime",
+    year: 2021,
+    genres: ["Animaci\xF3n", "Acci\xF3n", "Ciencia Ficci\xF3n", "Drama"],
+    director: "Pascal Charrue, Arnaud Delord",
+    cast: ["Hailee Steinfeld", "Ella Purnell", "Kevin Alejandro", "Katie Leung"],
+    synopsis: "En medio del conflicto entre las ciudades gemelas de Pilt\xF3ver y Zaun, dos hermanas luchan en bandos opuestos de una guerra entre tecnolog\xEDas m\xE1gicas y convicciones incompatibles.",
+    duration: "2 Temporadas (18 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/5cvnxEHT3e39DvT6ARw4GNCFrB0.jpg",
+    trailerYoutubeId: "fXmAurh012s",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 2,
+    episodesCount: 18,
+    releaseDate: "2021-11-06",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "Finalizada",
+    createdAt: "2021-11-06",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: [],
+    watchProviders: [
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "ES" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "MX" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "AR" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "CO" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 y 2", url: "https://www.netflix.com", region: "CL" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Seasons 1 & 2", url: "https://www.netflix.com", region: "US" }
+    ]
+  },
+  {
+    id: "breaking-bad",
+    title: "Breaking Bad",
+    originalTitle: "Breaking Bad",
+    type: "serie",
+    year: 2008,
+    genres: ["Crimen", "Drama", "Suspense"],
+    director: "Vince Gilligan",
+    cast: ["Bryan Cranston", "Aaron Paul", "Anna Gunn", "Dean Norris", "Bob Odenkirk"],
+    synopsis: "Un profesor de qu\xEDmica de secundaria diagnosticado con c\xE1ncer de pulm\xF3n inoperable decide fabricar y vender metanfetamina para asegurar el futuro financiero de su familia con la ayuda de un exalumno.",
+    duration: "5 Temporadas (62 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+    trailerYoutubeId: "HhesaQXLuRY",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix", "Apple TV", "Claro Video", "Prime Video"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: true,
+    isTrending: false,
+    isTopClassified: true,
+    seasonsCount: 5,
+    episodesCount: 62,
+    releaseDate: "2008-01-20",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "Finalizada",
+    createdAt: "2008-01-20",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: [],
+    watchProviders: [
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "ES" },
+      { name: "Apple TV", type: "compra", quality: "HD", price: "12,99 \u20AC / temporada", url: "https://tv.apple.com", region: "ES" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "MX" },
+      { name: "Claro Video", type: "compra", quality: "HD", price: "$149 MXN", url: "https://www.clarovideo.com", region: "MX" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "AR" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Temporadas 1 a 5", url: "https://www.netflix.com", region: "CO" },
+      { name: "Netflix", type: "suscripcion", quality: "4K", seasons: "Complete Series", url: "https://www.netflix.com", region: "US" },
+      { name: "Prime Video", type: "compra", quality: "4K", price: "$19.99 / season", url: "https://www.amazon.com/v", region: "US" }
+    ]
+  },
+  {
+    id: "interstellar-2014",
+    title: "Interestelar",
+    originalTitle: "Interstellar",
+    type: "pelicula",
+    year: 2014,
+    genres: ["Ciencia Ficci\xF3n", "Drama", "Aventura"],
+    director: "Christopher Nolan",
+    cast: ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain", "Michael Caine"],
+    synopsis: "Un equipo de exploradores viaja a trav\xE9s de un agujero de gusano en el espacio en un intento desesperado por asegurar la supervivencia de la humanidad ante el colapso de la Tierra.",
+    duration: "2h 49m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/d1QKiYtceF3GDtxvTFXFAqwwah9.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
+    trailerYoutubeId: "zSWdZVtXT7E",
+    defaultPlatform: "Prime Video",
+    streamingPlatforms: ["Max", "Prime Video", "Rakuten TV", "Apple TV", "Pluto TV", "Paramount+"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: true,
+    isTrending: false,
+    isTopClassified: true,
+    releaseDate: "2014-11-04",
+    country: "Reino Unido / Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2014-11-07",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: [],
+    watchProviders: [
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "ES" },
+      { name: "Prime Video", type: "suscripcion", quality: "4K", url: "https://www.primevideo.com", region: "ES" },
+      { name: "Rakuten TV", type: "gratis", quality: "HD", price: "Gratis con anuncios", url: "https://rakuten.tv", region: "ES" },
+      { name: "Apple TV", type: "alquiler", quality: "4K", price: "3,99 \u20AC", url: "https://tv.apple.com", region: "ES" },
+      // México
+      { name: "Max", type: "suscripcion", quality: "4K", url: "https://www.max.com", region: "MX" },
+      { name: "Prime Video", type: "suscripcion", quality: "4K", url: "https://www.primevideo.com", region: "MX" },
+      { name: "Pluto TV", type: "gratis", quality: "HD", price: "Transmisi\xF3n libre con publicidad", url: "https://pluto.tv", region: "MX" },
+      // Estados Unidos
+      { name: "Paramount+", type: "suscripcion", quality: "4K", url: "https://www.paramountplus.com", region: "US" },
+      { name: "Pluto TV", type: "gratis", quality: "HD", price: "Free with ads", url: "https://pluto.tv", region: "US" },
+      { name: "Prime Video", type: "alquiler", quality: "4K", price: "$3.99", url: "https://www.amazon.com/v", region: "US" }
+    ]
+  },
+  {
+    id: "the-last-of-us",
+    title: "The Last of Us",
+    originalTitle: "The Last of Us",
+    type: "serie",
+    year: 2023,
+    genres: ["Drama", "Terror", "Aventura", "Ciencia Ficci\xF3n"],
+    director: "Craig Mazin, Neil Druckmann",
+    cast: ["Pedro Pascal", "Bella Ramsey", "Gabriel Luna", "Anna Torv"],
+    synopsis: "Veinte a\xF1os despu\xE9s de que una infecci\xF3n por hongos destruyera la civilizaci\xF3n moderna, Joel, un curtido superviviente, es contratado para sacar a Ellie, una ni\xF1a de 14 a\xF1os, fuera de una opresiva zona de cuarentena.",
+    duration: "1 Temporada (9 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/tNQWO6cNzQYCyvw36mUcAQQyf5F.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg",
+    trailerYoutubeId: "uLtkt8BonwM",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["Movistar Plus+", "Max", "Prime Video"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: false,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 2,
+    episodesCount: 16,
+    releaseDate: "2023-01-15",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+18",
+    status: "En emisi\xF3n",
+    createdAt: "2023-01-15",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "spirited-away-2001",
+    title: "El Viaje de Chihiro",
+    originalTitle: "Sen to Chihiro no Kamikakushi",
+    type: "anime",
+    year: 2001,
+    genres: ["Animaci\xF3n", "Fantas\xEDa", "Aventura"],
+    director: "Hayao Miyazaki",
+    cast: ["Rumi Hiiragi", "Miyu Irino", "Mari Natsuki", "Takashi Naito"],
+    synopsis: "Durante el traslado de su familia a los suburbios, una ni\xF1a de 10 a\xF1os se adentra en un mundo gobernado por dioses, brujas y esp\xEDritus, donde los humanos se convierten en bestias.",
+    duration: "2h 05m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/2RcxjDykOssx4SfqshewyI9vfSl.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/m4TUa2ciEWSlk37rOsjiSIvZDXE.jpg",
+    trailerYoutubeId: "ByXuk9QqQkk",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix", "Apple TV"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: false,
+    isTrending: false,
+    isTopClassified: true,
+    releaseDate: "2001-07-20",
+    country: "Jap\xF3n",
+    language: "Japon\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2001-07-20",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "spider-man-across-spider-verse",
+    title: "Spider-Man: A Trav\xE9s del Spider-Verso",
+    originalTitle: "Spider-Man: Across the Spider-Verse",
+    type: "pelicula",
+    year: 2023,
+    genres: ["Animaci\xF3n", "Acci\xF3n", "Aventura", "Ciencia Ficci\xF3n"],
+    director: "Joaquim Dos Santos, Kemp Powers, Justin K. Thompson",
+    cast: ["Shameik Moore", "Hailee Steinfeld", "Oscar Isaac", "Daniel Kaluuya"],
+    synopsis: "Miles Morales es catapultado a trav\xE9s del Multiverso, donde se encuentra con un equipo de Spider-People encargados de proteger su propia existencia ante una amenaza catastr\xF3fica.",
+    duration: "2h 20m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/37WcNMgNOMxdhT87MFl7tq7FM1.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/kVd3a9YeLGkoeR50jGEXM6EqseS.jpg",
+    trailerYoutubeId: "cqGjhVJWtEg",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["Tivify", "Apple TV", "Movistar Plus+", "Rakuten TV", "Prime Video"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: false,
+    isTrending: true,
+    isTopClassified: true,
+    releaseDate: "2023-05-31",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+7",
+    status: "Pel\xEDcula",
+    createdAt: "2023-06-02",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "our-planet-documentary",
+    title: "Nuestro Planeta",
+    originalTitle: "Our Planet",
+    type: "documental",
+    year: 2019,
+    genres: ["Documental", "Naturaleza"],
+    director: "Alastair Fothergill",
+    cast: ["David Attenborough", "Salma Hayek", "Pen\xE9lope Cruz"],
+    synopsis: "Impresionante experiencia visual que muestra la belleza natural de la Tierra y analiza c\xF3mo el cambio clim\xE1tico afecta a todos los seres vivos en los h\xE1bitats m\xE1s remotos.",
+    duration: "2 Temporadas (12 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/aV05lTbDLzeA1qkZxd4AJKUJ6mN.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/p8EUX6MPSNLxVwqO3fCYTi896Ro.jpg",
+    trailerYoutubeId: "aETNYyrqNYE",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix"],
+    communityRating: 0,
+    communityVotesCount: 0,
+    addedToListCount: 0,
+    isFeatured: false,
+    isTrending: false,
+    isTopClassified: true,
+    seasonsCount: 2,
+    episodesCount: 12,
+    releaseDate: "2019-04-05",
+    country: "Reino Unido",
+    language: "Ingl\xE9s",
+    ageRating: "+7",
+    status: "Finalizada",
+    createdAt: "2019-04-05",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "la-casa-de-las-flores",
+    title: "La Casa de las Flores",
+    originalTitle: "La Casa de las Flores",
+    type: "novela",
+    year: 2018,
+    genres: ["Telenovela", "Comedia", "Drama"],
+    director: "Manolo Caro",
+    cast: ["Ver\xF3nica Castro", "Cecilia Su\xE1rez", "Aislinn Derbez", "Dar\xEDo Yazbek Bernal"],
+    synopsis: "Los De la Mora son una familia aparentemente perfecta cuya vida se trastoca cuando la hija menor es arrestada. Para sostener las apariencias, las mujeres de la casa toman el control del negocio familiar y de sus secretos.",
+    duration: "3 Temporadas (34 eps)",
+    posterUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=800&q=80",
+    backdropUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=1600&q=80",
+    trailerYoutubeId: "is-b1aEe6eo",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix"],
+    communityRating: 4.3,
+    communityVotesCount: 128,
+    addedToListCount: 340,
+    isFeatured: false,
+    isTrending: true,
+    isTopClassified: false,
+    seasonsCount: 3,
+    episodesCount: 33,
+    releaseDate: "2018-08-10",
+    country: "M\xE9xico",
+    language: "Espa\xF1ol",
+    ageRating: "+16",
+    status: "Finalizada",
+    createdAt: "2018-08-13",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "pasion-de-gavilanes",
+    title: "Pasi\xF3n de Gavilanes",
+    originalTitle: "Pasi\xF3n de Gavilanes",
+    type: "novela",
+    year: 2003,
+    genres: ["Telenovela", "Romance", "Drama"],
+    director: "V\xEDctor Mallarino",
+    cast: ["Natasha Klauss", "Michel Brown", "Mario Cimarro", "Danna Garc\xEDa"],
+    synopsis: "Los hermanos Reyes Elizondo llegan a la hacienda de los Bernal para vengar la muerte de su hermana, pero el destino los enfrenta a las tres hermanas Bernal en un juego de amor, enga\xF1o y pasi\xF3n.",
+    duration: "2 Temporadas (186 eps)",
+    posterUrl: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=800&q=80",
+    backdropUrl: "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1600&q=80",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Atresplayer"],
+    communityRating: 4.5,
+    communityVotesCount: 210,
+    addedToListCount: 520,
+    isFeatured: false,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 2,
+    episodesCount: 270,
+    releaseDate: "2003-10-21",
+    country: "Estados Unidos",
+    language: "Espa\xF1ol",
+    ageRating: "+16",
+    status: "Finalizada",
+    createdAt: "2003-10-21",
+    detailedVotes: {
+      script: 0,
+      acting: 0,
+      soundtrack: 0,
+      visuals: 0,
+      direction: 0,
+      totalVotes: 0,
+      ratingDistribution: {}
+    },
+    comments: []
+  },
+  {
+    id: "the-godfather-1972",
+    title: "El Padrino",
+    originalTitle: "The Godfather",
+    type: "pelicula",
+    year: 1972,
+    genres: ["Crimen", "Drama"],
+    director: "Francis Ford Coppola",
+    cast: ["Marlon Brando", "Al Pacino", "James Caan", "Robert Duvall", "Diane Keaton"],
+    synopsis: "El patriarca de una dinast\xEDa del crimen organizado transfiere el control de su imperio clandestino a su reacio hijo m\xE1s joven, desatando una espiral tr\xE1gica de lealtades y venganza.",
+    duration: "2h 55m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/5HlLUsmsv60cZVTzVns9ICZD6zU.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/tSPT36ZKlP2WVHJLM4cQPLSzv3b.jpg",
+    trailerYoutubeId: "UaVTIH8mujA",
+    defaultPlatform: "Paramount+ / Movistar Plus+",
+    streamingPlatforms: ["Netflix", "Movistar Plus+", "Filmin", "SkyShowtime", "Apple TV", "Rakuten TV", "Prime Video"],
+    communityRating: 4.9,
+    communityVotesCount: 1420,
+    addedToListCount: 890,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    releaseDate: "1972-03-14",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "Pel\xEDcula",
+    createdAt: "1972-03-24",
+    detailedVotes: {
+      script: 9.8,
+      acting: 9.9,
+      soundtrack: 9.7,
+      visuals: 9.6,
+      direction: 9.9,
+      totalVotes: 1420,
+      ratingDistribution: { 5: 1200, 4: 200, 3: 20 }
+    },
+    comments: []
+  },
+  {
+    id: "the-dark-knight-2008",
+    title: "El Caballero de la Noche",
+    originalTitle: "The Dark Knight",
+    type: "pelicula",
+    year: 2008,
+    genres: ["Acci\xF3n", "Crimen", "Drama", "Suspenso"],
+    director: "Christopher Nolan",
+    cast: ["Christian Bale", "Heath Ledger", "Aaron Eckhart", "Michael Caine", "Gary Oldman"],
+    synopsis: "Cuando la siniestra amenaza conocida como el Joker siembra el caos en Gotham, Batman debe someterse a la prueba definitiva psicol\xF3gica y f\xEDsica de su capacidad para combatir la anarqu\xEDa.",
+    duration: "2h 32m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/8QDQExnfNFOtabLDKqfDQuHDsIg.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/cfT29Im5VDvjE0RpyKOSdCKZal7.jpg",
+    trailerYoutubeId: "EXeTwQWrcwY",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["Prime Video", "Movistar Plus+", "Max", "Tivify", "Apple TV", "Rakuten TV"],
+    communityRating: 4.9,
+    communityVotesCount: 2300,
+    addedToListCount: 1650,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    releaseDate: "2008-07-16",
+    country: "Reino Unido / Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2008-07-18",
+    detailedVotes: {
+      script: 9.6,
+      acting: 9.9,
+      soundtrack: 9.8,
+      visuals: 9.7,
+      direction: 9.8,
+      totalVotes: 2300,
+      ratingDistribution: { 5: 1950, 4: 310, 3: 40 }
+    },
+    comments: []
+  },
+  {
+    id: "rurouni-kenshin-tsuiokuhen-1999",
+    title: "Rurouni Kenshin: Recuerdos (Tsuioku-hen)",
+    originalTitle: "\u308B\u308D\u3046\u306B\u5263\u5FC3 \u8FFD\u61B6\u7DE8",
+    type: "anime",
+    year: 1999,
+    genres: ["Anime", "OVA", "Acci\xF3n", "Drama", "Romance Hist\xF3rico"],
+    director: "Kazuhiro Furuhashi",
+    cast: ["Mayo Suzukaze", "Junko Iwao", "Masashi Ikeda", "Toru Okawa"],
+    synopsis: "Aclamada miniserie OVA de 4 cap\xEDtulos que narra los or\xEDgenes sombr\xEDos de Kenshin Himura como el legendario asesino Battousai en los sangrientos d\xEDas del Bakumatsu y su inolvidable romance con Tomoe Yukishiro.",
+    duration: "OVA (4 episodios)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/o8sbKRJgu26zNgfzPVW1OU03Jgu.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/xogL7RDFo7c21nrGDabYT9FFzTH.jpg",
+    trailerYoutubeId: "7Xq8k-8yM8w",
+    defaultPlatform: "Crunchyroll",
+    communityRating: 4.8,
+    communityVotesCount: 950,
+    addedToListCount: 680,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 1,
+    episodesCount: 4,
+    releaseDate: "1999-02-20",
+    country: "Jap\xF3n",
+    language: "Japon\xE9s",
+    ageRating: "+18",
+    status: "Finalizada",
+    createdAt: "1999-02-20",
+    detailedVotes: {
+      script: 9.7,
+      acting: 9.6,
+      soundtrack: 9.9,
+      visuals: 9.8,
+      direction: 9.8,
+      totalVotes: 950,
+      ratingDistribution: { 5: 820, 4: 110, 3: 20 }
+    },
+    comments: []
+  },
+  {
+    id: "flcl-fooly-cooly-2000",
+    title: "FLCL (Fooly Cooly)",
+    originalTitle: "\u30D5\u30EA\u30AF\u30EA",
+    type: "anime",
+    year: 2e3,
+    genres: ["Anime", "OVA", "Ciencia Ficci\xF3n", "Comedia", "Acci\xF3n"],
+    director: "Kazuya Tsurumaki",
+    cast: ["Jun Mizuki", "Mayumi Shintani", "Izumi Kasagi", "Hiroshi Suzuki"],
+    synopsis: "Cl\xE1sica obra de culto OVA en 6 episodios de Gainax y Production I.G con la m\xEDtica banda sonora de The Pillows. Una met\xE1fora surrealista y desenfrenada sobre la adolescencia y el crecimiento.",
+    duration: "OVA (6 episodios)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/anr0fmIho046C7Wcz9oHkG52eca.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/uiBb01nmHwyVTSILSMKJ4WIvijc.jpg",
+    trailerYoutubeId: "lhUyc6Tsclo",
+    defaultPlatform: "Crunchyroll",
+    streamingPlatforms: ["Max", "Crunchyroll"],
+    communityRating: 4.7,
+    communityVotesCount: 640,
+    addedToListCount: 430,
+    isFeatured: true,
+    isTrending: false,
+    isTopClassified: true,
+    seasonsCount: 5,
+    episodesCount: 24,
+    releaseDate: "2000-04-26",
+    country: "Jap\xF3n / Estados Unidos",
+    language: "Japon\xE9s",
+    ageRating: "+13",
+    status: "Finalizada",
+    createdAt: "2000-04-26",
+    detailedVotes: {
+      script: 9.2,
+      acting: 9.4,
+      soundtrack: 9.9,
+      visuals: 9.7,
+      direction: 9.6,
+      totalVotes: 640,
+      ratingDistribution: { 5: 510, 4: 100, 3: 30 }
+    },
+    comments: []
+  },
+  {
+    id: "cyberpunk-edgerunners-2022",
+    title: "Cyberpunk: Edgerunners",
+    originalTitle: "Cyberpunk: Edgerunners",
+    type: "anime",
+    year: 2022,
+    genres: ["Anime", "Acci\xF3n", "Ciencia Ficci\xF3n", "Cyberpunk"],
+    director: "Hiroyuki Imaishi",
+    cast: ["KENN", "Aoi Yuuki", "Hiroki Touchi", "Michiko Kaiden"],
+    synopsis: "En una distop\xEDa plagada de corrupci\xF3n e implantes cibern\xE9ticos, un talentoso chico de la calle intenta sobrevivir convirti\xE9ndose en un edgerunner: un mercenario fuera de la ley.",
+    duration: "1 Temporada (10 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/v3JuB15WybKmxDeT1hWdK3j6eSJ.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/bknKZO7DWVYKeByuJMnGI46PFZg.jpg",
+    trailerYoutubeId: "JtqIas3bYhg",
+    defaultPlatform: "Netflix",
+    streamingPlatforms: ["Netflix"],
+    communityRating: 4.8,
+    communityVotesCount: 1840,
+    addedToListCount: 1210,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 2,
+    episodesCount: 20,
+    releaseDate: "2022-09-13",
+    country: "Jap\xF3n / Polonia",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "En emisi\xF3n",
+    createdAt: "2022-09-13",
+    detailedVotes: {
+      script: 9.4,
+      acting: 9.5,
+      soundtrack: 9.9,
+      visuals: 9.8,
+      direction: 9.7,
+      totalVotes: 1840,
+      ratingDistribution: { 5: 1530, 4: 260, 3: 50 }
+    },
+    comments: []
+  },
+  {
+    id: "gladiator-2-2024",
+    title: "Gladiador II",
+    originalTitle: "Gladiator II",
+    type: "pelicula",
+    year: 2024,
+    genres: ["Acci\xF3n", "Aventura", "Drama", "Historia"],
+    director: "Ridley Scott",
+    cast: ["Paul Mescal", "Pedro Pascal", "Denzel Washington", "Connie Nielsen", "Joseph Quinn"],
+    synopsis: "A\xF1os despu\xE9s de presenciar la muerte del h\xE9roe M\xE1ximo a manos de su t\xEDo, Lucio debe entrar en el Coliseo tras ser conquistado su hogar por los tir\xE1nicos emperadores que ahora dirigen Roma con mano de hierro.",
+    duration: "2h 28m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/ckTXrwlr4cRVxpBFEZcEmDzrmea.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/tOqIwliWMovSIZ9DyvHcHI7p2im.jpg",
+    trailerYoutubeId: "4rgYUipGJNo",
+    defaultPlatform: "Cines / Paramount+",
+    streamingPlatforms: ["Prime Video", "Apple TV", "Rakuten TV"],
+    communityRating: 4.6,
+    communityVotesCount: 820,
+    addedToListCount: 910,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: false,
+    releaseDate: "2024-11-13",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "Pel\xEDcula",
+    createdAt: "2024-11-15",
+    detailedVotes: {
+      script: 8.8,
+      acting: 9.4,
+      soundtrack: 9.3,
+      visuals: 9.7,
+      direction: 9.2,
+      totalVotes: 820,
+      ratingDistribution: { 5: 580, 4: 190, 3: 50 }
+    },
+    comments: []
+  },
+  {
+    id: "severance-2022",
+    title: "Severance (Separaci\xF3n)",
+    originalTitle: "Severance",
+    type: "serie",
+    year: 2022,
+    genres: ["Misterio", "Ciencia Ficci\xF3n", "Suspenso", "Drama"],
+    director: "Ben Stiller, Aoife McArdle",
+    cast: ["Adam Scott", "Patricia Arquette", "John Turturro", "Christopher Walken", "Britt Lower"],
+    synopsis: "Mark lidera un equipo de oficinistas cuyos recuerdos han sido divididos quir\xFArgicamente entre su vida laboral y personal. Cuando un misterioso colega aparece fuera del trabajo, comienza un viaje para descubrir la verdad.",
+    duration: "1 Temporada (9 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/wrZjYKxObEaWZmjB7scQMYo40o8.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+    trailerYoutubeId: "xEQP4VVuyrY",
+    defaultPlatform: "Apple TV+",
+    streamingPlatforms: ["Apple TV"],
+    communityRating: 4.9,
+    communityVotesCount: 1680,
+    addedToListCount: 1420,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: true,
+    seasonsCount: 3,
+    episodesCount: 19,
+    releaseDate: "2022-02-17",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+16",
+    status: "En emisi\xF3n",
+    createdAt: "2022-02-18",
+    detailedVotes: {
+      script: 9.8,
+      acting: 9.7,
+      soundtrack: 9.6,
+      visuals: 9.7,
+      direction: 9.8,
+      totalVotes: 1680,
+      ratingDistribution: { 5: 1440, 4: 200, 3: 40 }
+    },
+    comments: []
+  },
+  {
+    id: "pulp-fiction-1994",
+    title: "Pulp Fiction",
+    originalTitle: "Pulp Fiction",
+    type: "pelicula",
+    year: 1994,
+    genres: ["Crimen", "Drama"],
+    director: "Quentin Tarantino",
+    cast: ["John Travolta", "Samuel L. Jackson", "Uma Thurman", "Bruce Willis", "Harvey Keitel"],
+    synopsis: "Las vidas de dos asesinos a sueldo, la esposa de un g\xE1ngster, un boxeador y dos delincuentes se entrelazan en cuatro historias de violencia, di\xE1logos memorables y redenci\xF3n en Los \xC1ngeles.",
+    duration: "2h 34m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/hNcQAuquJxTxl2fJFs1R42DrWcf.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/suaEOtk1N1sgg2MTM7oZd2cfVp3.jpg",
+    trailerYoutubeId: "s7EdQ4FqbhY",
+    defaultPlatform: "Max (HBO) / Movistar Plus+",
+    streamingPlatforms: ["Movistar Plus+", "Max", "Apple TV", "Rakuten TV", "Prime Video"],
+    communityRating: 4.9,
+    communityVotesCount: 2890,
+    addedToListCount: 2100,
+    isFeatured: true,
+    isTrending: false,
+    isTopClassified: true,
+    releaseDate: "1994-09-10",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+18",
+    status: "Pel\xEDcula",
+    createdAt: "1994-10-14",
+    detailedVotes: {
+      script: 9.9,
+      acting: 9.8,
+      soundtrack: 9.9,
+      visuals: 9.5,
+      direction: 9.9,
+      totalVotes: 2890,
+      ratingDistribution: { 5: 2510, 4: 320, 3: 60 }
+    },
+    comments: []
+  },
+  {
+    id: "custom-1794588905582-agente-carter",
+    title: "Agente Carter",
+    originalTitle: "Marvel's Agent Carter",
+    type: "serie",
+    year: 2015,
+    genres: ["Drama", "Ciencia Ficci\xF3n"],
+    director: "Stephen McFeely",
+    cast: ["Hayley Atwell", "James D'Arcy", "Enver Gjokaj", "Wynn Everett"],
+    synopsis: "1946. La paz ha significado un rev\xE9s para la agente Carter al verse marginada cuando los hombres vuelven del extranjero. Trabajando como agente secreta en la R.C.E., Peggy se ve haciendo trabajo administrativo cuando preferir\xEDa pasar a la acci\xF3n.",
+    duration: "2 Temporadas (18 eps)",
+    posterUrl: "https://image.tmdb.org/t/p/w780/scZsg0rfAyH8ADphzrdhgo5jAXd.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/MaQ7hbNsiJ30p14UgRdEnXDGMH.jpg",
+    trailerYoutubeId: "",
+    defaultPlatform: "Disney+",
+    streamingPlatforms: ["Disney+"],
+    communityRating: 4.5,
+    communityVotesCount: 140,
+    addedToListCount: 85,
+    isFeatured: false,
+    isTrending: false,
+    isTopClassified: false,
+    seasonsCount: 2,
+    episodesCount: 18,
+    releaseDate: "2015-01-06",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Finalizada",
+    createdAt: "2026-11-13",
+    detailedVotes: { script: 8.5, acting: 9, soundtrack: 8, visuals: 8.5, direction: 8.5, totalVotes: 140, ratingDistribution: {} },
+    comments: []
+  },
+  {
+    id: "custom-1793993903372-spider-man-lejos-de-casa",
+    title: "Spider-Man: Lejos de casa",
+    originalTitle: "Spider-Man: Far From Home",
+    type: "pelicula",
+    year: 2019,
+    genres: ["Acci\xF3n", "Aventura", "Ciencia Ficci\xF3n"],
+    director: "Jon Watts",
+    cast: ["Tom Holland", "Jake Gyllenhaal", "Samuel L. Jackson", "Zendaya"],
+    synopsis: "Peter Parker decide irse junto a MJ, Ned y el resto de sus amigos a pasar unas vacaciones a Europa. Sin embargo, Nick Fury contacta con \xE9l para solicitarle ayuda para frenar el ataque de unas criaturas elementales.",
+    duration: "2h 9m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/iKVR1ba3W1wCm9bVCcpnNvxQUWX.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/wqBW5ltBJu0gs26yCc8shQQV82d.jpg",
+    trailerYoutubeId: "Sz-CfAthSVk",
+    defaultPlatform: "Disney+ / Apple TV",
+    streamingPlatforms: ["Apple TV", "Disney+", "Max", "Rakuten TV", "Prime Video"],
+    communityRating: 4.6,
+    communityVotesCount: 650,
+    addedToListCount: 420,
+    isFeatured: false,
+    isTrending: true,
+    isTopClassified: false,
+    releaseDate: "2019-06-28",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+7",
+    status: "Pel\xEDcula",
+    createdAt: "2026-11-06",
+    detailedVotes: { script: 8.8, acting: 9, soundtrack: 8.5, visuals: 9.2, direction: 8.8, totalVotes: 650, ratingDistribution: {} },
+    comments: []
+  },
+  {
+    id: "custom-1793993546574-superman",
+    title: "Superman",
+    originalTitle: "Superman",
+    type: "pelicula",
+    year: 2025,
+    genres: ["Ciencia Ficci\xF3n", "Aventura", "Acci\xF3n"],
+    director: "James Gunn",
+    cast: ["David Corenswet", "Rachel Brosnahan", "Nicholas Hoult", "Nathan Fillion"],
+    synopsis: "En un mundo que ha perdido la fe en la bondad, Superman lucha por reconciliar su herencia kryptoniana con los valores humanos que moldearon su car\xE1cter.",
+    duration: "2h 10m",
+    posterUrl: "https://image.tmdb.org/t/p/w780/fvUJb08yatV2b3NUSwuYdQKYoFd.jpg",
+    backdropUrl: "https://image.tmdb.org/t/p/w1280/eGX66zonvc4bXg3rM08RUxdYSDx.jpg",
+    trailerYoutubeId: "_ctIjCiqVQo",
+    defaultPlatform: "Max (HBO)",
+    streamingPlatforms: ["Netflix", "Movistar Plus+", "Max", "Apple TV", "Rakuten TV", "Prime Video"],
+    communityRating: 4.8,
+    communityVotesCount: 310,
+    addedToListCount: 290,
+    isFeatured: true,
+    isTrending: true,
+    isTopClassified: false,
+    releaseDate: "2025-07-09",
+    country: "Estados Unidos",
+    language: "Ingl\xE9s",
+    ageRating: "+12",
+    status: "Pel\xEDcula",
+    createdAt: "2026-11-06",
+    detailedVotes: { script: 9, acting: 9.2, soundtrack: 9.5, visuals: 9.5, direction: 9.2, totalVotes: 310, ratingDistribution: {} },
+    comments: []
+  }
+];
 
 // server/firebase-admin.ts
 import { existsSync, readFileSync } from "node:fs";
@@ -1740,9 +1719,6 @@ function generateTemporaryPassword() {
   }
   return `${out.slice(0, 4)}-${out.slice(4, 8)}-${out.slice(8, 12)}`;
 }
-
-// server/routes.ts
-init_initialMedia();
 
 // server/cinematch.ts
 var AESTHETIC_PRESETS = {
@@ -2916,55 +2892,60 @@ async function syncUserToFirestore(user) {
   }
 }
 
-// server/routes.ts
+// server/routes/shared.ts
 var SESSION_COOKIE = "sl_session";
 var SESSION_DAYS_REMEMBER = 30;
 var SESSION_DAYS_DEFAULT = 7;
 var BCRYPT_MAX_PASSWORD = 200;
 var IS_PRODUCTION = process.env.NODE_ENV === "production";
-var globalRateLimiter = rateLimit({
-  windowMs: 6e4,
-  // 1 minuto
-  max: 120,
-  // 120 req/min por IP
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: "Demasiadas peticiones. Intenta de nuevo en un minuto.", code: "RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req),
-  skip: (req) => req.path === "/healthz" || req.path === "/api/health"
-});
-var aiRateLimiter = rateLimit({
-  windowMs: 6e4,
-  max: 20,
-  // 20 req/min para IA (Gemini/TMDB)
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: "Cuota de IA agotada. Espera un minuto.", code: "AI_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
-});
-var mediaLookupRateLimiter = rateLimit({
-  windowMs: 6e4,
-  max: 30,
-  // 30 búsquedas/min
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: "Demasiadas b\xFAsquedas. Intenta m\xE1s tarde.", code: "LOOKUP_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
-});
-var authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1e3,
-  // 15 min
-  max: 10,
-  // 10 intentos de login/registro cada 15 min
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: "Demasiados intentos de autenticaci\xF3n. Espera 15 minutos.", code: "AUTH_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
-});
 function asyncRoute(handler) {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };
+}
+function safeError(res, status, message, code) {
+  res.status(status).json({ success: false, error: message, code });
+}
+function requireAuth(req, res, next) {
+  if (!req.authUser) {
+    safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
+    return;
+  }
+  next();
+}
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.authUser) {
+      safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
+      return;
+    }
+    if (!roles.includes(req.authUser.role)) {
+      safeError(res, 403, "No tienes permisos para realizar esta acci\xF3n.", "FORBIDDEN");
+      return;
+    }
+    next();
+  };
+}
+var ownerOnly = requireRole("owner");
+var staffOnly = requireRole("owner", "admin");
+function requireCatalogEditor(req, res, next) {
+  const user = req.authUser;
+  if (!user) {
+    safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
+    return;
+  }
+  if (user.role !== "owner" && user.role !== "admin") {
+    safeError(res, 403, "No tienes permisos para editar el cat\xE1logo.", "FORBIDDEN");
+    return;
+  }
+  next();
+}
+function enforcePasswordChanged(req, res, next) {
+  if (req.authUser?.mustChangePassword) {
+    safeError(res, 403, "Debes cambiar tu contrase\xF1a antes de continuar.", "PASSWORD_CHANGE_REQUIRED");
+    return;
+  }
+  next();
 }
 function setSessionCookie(res, token, remember) {
   const maxAge = (remember ? SESSION_DAYS_REMEMBER : SESSION_DAYS_DEFAULT) * 24 * 60 * 60 * 1e3;
@@ -3010,30 +2991,12 @@ function addLog(store, entry) {
   if (store.logs.length > 2e3) store.logs.length = 2e3;
 }
 function addAudit(store, entry) {
-  const sanitized = sanitizeAuditEntry(entry);
   store.audit.unshift({
-    ...sanitized,
+    ...entry,
     id: randomUUID(),
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   });
   if (store.audit.length > 2e3) store.audit.length = 2e3;
-}
-function sanitizeAuditEntry(entry) {
-  const sensitiveKeys = ["password", "token", "secret", "email", "sessionToken", "idToken", "apiKey"];
-  const sanitized = {};
-  for (const [key, value] of Object.entries(entry)) {
-    const lowerKey = key.toLowerCase();
-    if (sensitiveKeys.some((k) => lowerKey.includes(k))) {
-      sanitized[key] = "***REDACTED***";
-    } else if (typeof value === "string" && value.includes("@")) {
-      sanitized[key] = value.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "***@***.***");
-    } else if (typeof value === "object" && value !== null) {
-      sanitized[key] = sanitizeAuditEntry(value);
-    } else {
-      sanitized[key] = value;
-    }
-  }
-  return sanitized;
 }
 function validatePassword(password) {
   if (typeof password !== "string" || password.length < 8) {
@@ -3109,9 +3072,6 @@ function canManageTarget(actor, target) {
   if (actor.role === "owner") return true;
   if (actor.role === "admin") return target.role === "user";
   return false;
-}
-function safeError(res, status, message, code) {
-  res.status(status).json({ success: false, error: message, code });
 }
 function buildStats(store) {
   const stats = {};
@@ -3248,1464 +3208,1140 @@ var resolveSession = asyncRoute(async (req, res, next) => {
   }
   next();
 });
-function createApiRouter() {
-  const router = Router();
-  router.use(resolveSession);
-  router.use(globalRateLimiter);
-  router.use((req, res, next) => {
-    if (!isOriginAllowed(req)) {
-      safeError(res, 403, "Origen de la petici\xF3n no permitido.", "INVALID_ORIGIN");
-      return;
-    }
-    next();
-  });
-  const requireAuth = (req, res, next) => {
-    if (!req.authUser) {
-      safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
-      return;
-    }
-    next();
-  };
-  const requireRole = (...roles) => (req, res, next) => {
-    if (!req.authUser) {
-      safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
-      return;
-    }
-    if (!roles.includes(req.authUser.role)) {
-      safeError(res, 403, "No tienes permisos para realizar esta acci\xF3n.", "FORBIDDEN");
-      return;
-    }
-    next();
-  };
-  const ownerOnly = requireRole("owner");
-  const staffOnly = requireRole("owner", "admin");
-  router.get("/auth/status", asyncRoute(async (req, res) => {
-    const store = await getStore();
-    res.json({
-      success: true,
-      data: {
-        needsSetup: !ownerExists(store),
-        user: req.authUser ? publicUser(req.authUser) : null,
-        session: req.authSession ? safeSession(req.authSession) : null,
-        token: req.authToken || null,
-        settings: {
-          portalName: store.settings.portalName,
-          tagline: store.settings.tagline,
-          logoUrl: store.settings.logoUrl,
-          communityCommentsEnabled: store.settings.communityCommentsEnabled,
-          allowPublicRegistration: store.settings.allowPublicRegistration,
-          catalogPerPage: store.settings.catalogPerPage,
-          modules: store.settings.modules,
-          ratingBoxes: store.settings.ratingBoxes,
-          monitorModeEnforced: store.settings.monitorModeEnforced
-        }
-      }
-    });
-  }));
-  router.get("/db-status", asyncRoute(async (_req, res) => {
-    const store = await getStore();
-    let firestore = null;
-    try {
-      const db = getFirebaseFirestore();
-      if (db) {
-        const [users, catalog, reviews, serverUsers] = await Promise.all([
-          db.collection("users").count().get(),
-          db.collection("catalog_media").count().get(),
-          db.collection("community_reviews").count().get(),
-          db.collection("server_users").count().get()
-        ]);
-        firestore = {
-          users: users.data().count,
-          catalogMedia: catalog.data().count,
-          reviews: reviews.data().count,
-          serverUsers: serverUsers.data().count
-        };
-      } else {
-        firestore = {
-          serverAccess: "browser-only",
-          status: "Firebase Admin no configurado en el servidor; Firestore funciona directamente desde el navegador."
-        };
-      }
-    } catch (error) {
-      if (isFirebaseIamError(error)) {
-        markFirebaseAdminUnavailable();
-      }
-      firestore = {
-        serverAccess: "denied",
-        message: "El hosting no tiene credenciales de Firestore, as\xED que el respaldo del servidor queda desactivado. La app no se ve afectada: los usuarios, el cat\xE1logo y las rese\xF1as se leen desde Firestore en el navegador.",
-        detail: error instanceof Error ? error.message : String(error)
-      };
-    }
-    res.json({
-      success: true,
-      database: "Almacenamiento JSON del servidor",
-      counts: {
-        users: store.users.length,
-        media: store.media.length,
-        myListEntries: store.library.length,
-        reviews: store.reviews.filter((review) => !review.deleted).length,
-        testimonials: store.testimonials.length,
-        tickets: store.tickets.length
-      },
-      firestore
-    });
-  }));
-  function getValidTmdbKey() {
-    const envKey = (process.env.TMDB_API_KEY || "").trim();
-    if (/^[a-f0-9]{32}$/i.test(envKey)) return envKey;
-    return "5aeed13f63f1071425b9ab7815b80949";
-  }
-  async function searchTMDB(query, type) {
-    const apiKey = getValidTmdbKey();
-    const baseUrl = "https://api.themoviedb.org/3";
-    try {
-      const searchUrl = `${baseUrl}/search/multi?query=${encodeURIComponent(query)}&language=es-ES&include_adult=false&api_key=${apiKey}`;
-      const res = await fetch(searchUrl, { signal: AbortSignal.timeout(4500) });
-      if (!res.ok) return [];
-      const data = await res.json();
-      const results = (data.results || []).filter((r) => r.media_type === "movie" || r.media_type === "tv");
-      return results.slice(0, 8).map((r) => {
-        const isMovie = r.media_type === "movie";
-        const isAnime = r.origin_country?.includes("JP") && (r.genre_ids?.includes(16) || type === "anime");
-        const inferredType = isAnime ? "anime" : isMovie ? "pelicula" : "serie";
-        const title = isMovie ? r.title || r.name : r.name || r.title;
-        const originalTitle = isMovie ? r.original_title : r.original_name;
-        const releaseYear = (r.release_date || r.first_air_date || "").slice(0, 4);
-        return {
-          id: `tmdb-${r.media_type}-${r.id}`,
-          tmdbId: r.id,
-          mediaType: r.media_type,
-          title,
-          originalTitle: originalTitle || title,
-          type: inferredType,
-          year: Number(releaseYear) || (/* @__PURE__ */ new Date()).getFullYear(),
-          posterUrl: r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : "",
-          backdropUrl: r.backdrop_path ? `https://image.tmdb.org/t/p/w1280${r.backdrop_path}` : "",
-          synopsis: r.overview || "",
-          source: "tmdb"
-        };
-      });
-    } catch {
-      return [];
-    }
-  }
-  router.get("/media", asyncRoute(async (_req, res) => {
-    const store = await getStore();
-    const items = [...store.media].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-    res.json({ success: true, data: items });
-  }));
-  router.get("/media/similar", asyncRoute(async (req, res) => {
-    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
-    const type = typeof req.query.type === "string" ? req.query.type.trim() : void 0;
-    if (!q || q.length < 2) {
-      return res.json({ success: true, bestMatch: null, similar: [] });
-    }
-    const tmdbList = await searchTMDB(q, type);
-    if (tmdbList.length > 0) {
-      return res.json({
-        success: true,
-        bestMatch: tmdbList[0],
-        similar: tmdbList.slice(1, 6)
-      });
-    }
-    const store = await getStore().catch(() => null);
-    const catalog = [...store?.media || [], ...INITIAL_MEDIA_LIST];
-    const normalized = q.toLowerCase();
-    const localMatches = catalog.filter((m) => m.title.toLowerCase().includes(normalized)).slice(0, 5);
-    res.json({
-      success: true,
-      bestMatch: localMatches[0] || null,
-      similar: localMatches.slice(1)
-    });
-  }));
-  const trailerLookupCache = /* @__PURE__ */ new Map();
-  router.get("/media/trailer", asyncRoute(async (req, res) => {
-    const title = typeof req.query.title === "string" ? sanitizeText(req.query.title, 160) : "";
-    const type = typeof req.query.type === "string" ? req.query.type.trim() : void 0;
-    const year = Number(req.query.year) || void 0;
-    if (!title) return res.json({ success: true, trailerYoutubeId: "" });
-    const cacheKey = `${title.toLowerCase()}|${type || ""}|${year || ""}`;
-    if (trailerLookupCache.has(cacheKey)) {
-      return res.json({ success: true, trailerYoutubeId: trailerLookupCache.get(cacheKey) || "" });
-    }
-    try {
-      const tmdbData = await fetchFromTMDB(title, type, year);
-      const trailerYoutubeId = tmdbData?.trailerYoutubeId || "";
-      if (trailerLookupCache.size > 500) trailerLookupCache.clear();
-      trailerLookupCache.set(cacheKey, trailerYoutubeId);
-      return res.json({ success: true, trailerYoutubeId });
-    } catch {
-      return res.json({ success: true, trailerYoutubeId: "" });
-    }
-  }));
-  router.get("/media/:id", asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const id = sanitizeText(req.params.id, 120);
-    const item = store.media.find((media) => media.id === id);
-    if (!item) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
-    res.json({ success: true, data: item });
-  }));
-  async function fetchFromTMDB(title, type, year, tmdbId, mediaTypeParam) {
-    const apiKey = getValidTmdbKey();
-    const baseUrl = "https://api.themoviedb.org/3";
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6e3);
-    try {
-      let mediaType = mediaTypeParam || (type === "serie" || type === "anime" || type === "novela" || type === "documental" ? "tv" : "movie");
-      let targetId = tmdbId || null;
-      if (!targetId) {
-        const searchUrl = `${baseUrl}/search/multi?query=${encodeURIComponent(title)}&language=es-ES&include_adult=false&api_key=${apiKey}`;
-        const searchRes = await fetch(searchUrl, { signal: controller.signal });
-        if (!searchRes.ok) {
-          console.warn(`TMDB search returned HTTP ${searchRes.status} for query "${title}"`);
-          return null;
-        }
-        const searchData = await searchRes.json();
-        const results = (searchData.results || []).filter((r) => r.media_type === "movie" || r.media_type === "tv");
-        if (results.length === 0) return null;
-        let bestMatch = results[0];
-        if (year && !isNaN(Number(year))) {
-          const targetYear = Number(year);
-          const yearMatch = results.find((r) => {
-            const rYear = new Date(r.release_date || r.first_air_date || 0).getFullYear();
-            const typeMatch = !type || (type === "pelicula" ? r.media_type === "movie" : r.media_type === "tv");
-            return typeMatch && Math.abs(rYear - targetYear) <= 1;
-          });
-          if (yearMatch) bestMatch = yearMatch;
-        } else {
-          for (const r of results) {
-            if (type === "anime" && r.media_type === "tv" && r.origin_country?.includes("JP")) {
-              bestMatch = r;
-              break;
-            }
-            if (type === "serie" && r.media_type === "tv" && !r.origin_country?.includes("JP")) {
-              bestMatch = r;
-              break;
-            }
-            if ((type === "novela" || type === "documental") && r.media_type === "tv") {
-              bestMatch = r;
-              break;
-            }
-            if (type === "pelicula" && r.media_type === "movie") {
-              bestMatch = r;
-              break;
-            }
-          }
-        }
-        targetId = bestMatch.id;
-        mediaType = bestMatch.media_type === "movie" ? "movie" : "tv";
-      }
-      const detailUrl = `${baseUrl}/${mediaType}/${targetId}?language=es-ES&append_to_response=credits,videos,watch/providers,external_ids&api_key=${apiKey}`;
-      const detailRes = await fetch(detailUrl, { signal: controller.signal });
-      if (!detailRes.ok) {
-        console.warn(`TMDB detail returned HTTP ${detailRes.status} for ID ${targetId}`);
-        return null;
-      }
-      const detail = await detailRes.json();
-      const crew = detail.credits?.crew || [];
-      const director = crew.find((c) => c.job === "Director")?.name || (mediaType === "tv" ? detail.created_by?.[0]?.name : null) || "Desconocido";
-      const cast = (detail.credits?.cast || []).slice(0, 6).map((c) => c.name);
-      const genres = (detail.genres || []).map((g) => g.name);
-      const videos = (detail.videos?.results || []).filter((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser"));
-      const trailerYoutubeId = videos[0]?.key || "";
-      const providers = detail["watch/providers"]?.results?.ES?.flatrate || detail["watch/providers"]?.results?.US?.flatrate || detail["watch/providers"]?.results?.MX?.flatrate || [];
-      const platformMap = {
-        "Netflix": "Netflix",
-        "HBO Max": "Max (HBO)",
-        "Max": "Max (HBO)",
-        "Amazon Prime Video": "Prime Video",
-        "Disney Plus": "Disney+",
-        "Apple TV+": "Apple TV+",
-        "Crunchyroll": "Crunchyroll"
-      };
-      const defaultPlatform = providers.length > 0 ? platformMap[providers[0].provider_name] || providers[0].provider_name : "Otra";
-      const isAnime = detail.origin_country?.includes("JP") && genres.some((g) => g.toLowerCase().includes("anim"));
-      const releaseYear = mediaType === "movie" ? detail.release_date ? new Date(detail.release_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear() : detail.first_air_date ? new Date(detail.first_air_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear();
-      return {
-        title: mediaType === "movie" ? detail.title : detail.name,
-        originalTitle: mediaType === "movie" ? detail.original_title : detail.original_name,
-        type: isAnime ? "anime" : mediaType === "movie" ? "pelicula" : "serie",
-        year: releaseYear,
-        director,
-        cast,
-        genres: genres.length > 0 ? genres : ["Drama"],
-        synopsis: detail.overview || "",
-        duration: mediaType === "movie" ? `${Math.floor((detail.runtime || 120) / 60)}h ${(detail.runtime || 120) % 60}m` : `${detail.number_of_seasons || 1} Temporadas (${detail.number_of_episodes || 0} eps)`,
-        defaultPlatform,
-        trailerYoutubeId,
-        posterUrl: detail.poster_path ? `https://image.tmdb.org/t/p/w780${detail.poster_path}` : "",
-        backdropUrl: detail.backdrop_path ? `https://image.tmdb.org/t/p/w1280${detail.backdrop_path}` : "",
-        seasonsCount: mediaType === "tv" ? detail.number_of_seasons : 0,
-        episodesCount: mediaType === "tv" ? detail.number_of_episodes : 0,
-        releaseDate: mediaType === "movie" ? detail.release_date : detail.first_air_date,
-        country: detail.origin_country?.[0] || "US",
-        language: detail.original_language || "es",
-        confidence: 0.95,
-        source: "tmdb",
-        createdByUserId: void 0
-      };
-    } catch (e) {
-      if (e?.name !== "AbortError") {
-        console.warn("TMDB lookup failed:", e?.message || e);
-      }
-      return null;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-  async function fetchFromJikan(title) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 6e3);
-    try {
-      const url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(title)}&limit=1&sfw=1`;
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const anime = data.data?.[0];
-      if (!anime) return null;
-      const genres = (anime.genres || []).map((g) => g.name);
-      const studios = (anime.studios || []).map((s) => s.name);
-      return {
-        title: anime.title,
-        originalTitle: anime.title_japanese || anime.title_english || anime.title,
-        type: "anime",
-        year: anime.year || (/* @__PURE__ */ new Date()).getFullYear(),
-        director: studios[0] || "Desconocido",
-        cast: (anime.characters || []).slice(0, 6).map((c) => c.character?.name || ""),
-        genres: genres.length > 0 ? genres : ["Animaci\xF3n", "Anime"],
-        synopsis: anime.synopsis || "",
-        duration: anime.episodes ? `${anime.episodes} eps` : "Desconocido",
-        defaultPlatform: "Crunchyroll",
-        trailerYoutubeId: anime.trailer?.youtube_id || "",
-        posterUrl: anime.images?.jpg?.large_image_url || "",
-        backdropUrl: anime.images?.jpg?.large_image_url || "",
-        episodesCount: anime.episodes || 0,
-        seasonsCount: 1,
-        releaseDate: anime.aired?.from?.split("T")[0],
-        country: "JP",
-        language: "ja",
-        confidence: 0.85,
-        source: "jikan",
-        createdByUserId: void 0
-      };
-    } catch (e) {
-      console.warn("Jikan lookup failed:", e);
-      return null;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-  async function localFallbackLookup(title) {
-    const { INITIAL_MEDIA_LIST: INITIAL_MEDIA_LIST2 } = await Promise.resolve().then(() => (init_initialMedia(), initialMedia_exports));
-    const normalized = title.trim().toLowerCase();
-    for (const media of INITIAL_MEDIA_LIST2) {
-      if (media.title.toLowerCase().includes(normalized) || normalized.includes(media.title.toLowerCase())) {
-        return {
-          ...media,
-          originalTitle: media.originalTitle || media.title,
-          duration: media.duration || "2h 00m",
-          trailerYoutubeId: media.trailerYoutubeId || "",
-          seasonsCount: media.seasonsCount ?? 0,
-          episodesCount: media.episodesCount ?? 0,
-          releaseDate: media.releaseDate || "",
-          country: media.country || "",
-          language: media.language || "",
-          ageRating: media.ageRating || "",
-          status: media.status || "",
-          tags: media.tags || [],
-          customFields: media.customFields || [],
-          lastEditedBy: media.lastEditedBy || "",
-          lastEditedAt: media.lastEditedAt || "",
-          editHistory: media.editHistory || [],
-          createdByUserId: media.createdByUserId || "",
-          watchProviders: media.watchProviders || [],
-          streamingPlatforms: media.streamingPlatforms || [media.defaultPlatform],
-          confidence: 0.3,
-          source: "local",
-          partial: true,
-          message: "Coincidencia local (revisa los datos)"
-        };
-      }
-    }
-    return null;
-  }
-  router.post("/media/lookup", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
-    const { title, type, year, tmdbId, mediaType } = req.body;
-    if (!title || typeof title !== "string" || title.trim().length < 2) {
-      return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres.", "INVALID_TITLE");
-    }
-    let result = await fetchFromTMDB(
-      title.trim(),
-      type,
-      year ? Number(year) : void 0,
-      tmdbId ? Number(tmdbId) : void 0,
-      mediaType
-    );
-    if ((!result || result.confidence < 0.7) && (type === "anime" || !type) && !tmdbId) {
-      const jikanResult = await fetchFromJikan(title.trim());
-      if (jikanResult && (!result || jikanResult.confidence > result.confidence)) result = jikanResult;
-    }
-    if (!result && !tmdbId) result = await localFallbackLookup(title.trim());
-    if (!result) {
-      return res.json({ success: true, data: null, message: "No encontramos coincidencias. Completa la ficha manualmente." });
-    }
-    res.json({ success: true, data: result });
-  }));
-  router.post("/autofill", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
-    const { title } = req.body;
-    if (!title || typeof title !== "string" || title.trim().length < 2) {
-      return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres para autocompletar.", "INVALID_TITLE");
-    }
-    let result = await fetchFromTMDB(title.trim());
-    if (!result) result = await fetchFromJikan(title.trim());
-    if (!result) result = await localFallbackLookup(title.trim());
-    if (!result) {
-      return res.json({ success: true, data: null, message: "No encontramos coincidencias. Completa la ficha manualmente." });
-    }
-    res.json({ success: true, data: result });
-  }));
-  router.post("/assistant", aiRateLimiter, asyncRoute(async (req, res) => {
-    const { message, history = [], context = {} } = req.body;
-    if (!message || typeof message !== "string") {
-      return safeError(res, 400, "Mensaje requerido.", "INVALID_MESSAGE");
-    }
-    const geminiApiKey = process.env.GEMINI_API_KEY;
-    if (!geminiApiKey) {
-      return res.json({ success: true, reply: "El asistente IA no est\xE1 configurado (falta GEMINI_API_KEY). Puedo ayudarte con informaci\xF3n b\xE1sica sobre la app." });
-    }
-    try {
-      const { GoogleGenAI } = await import("@google/genai");
-      const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-      const systemInstruction = `Eres "ScreenLog AI", el asistente oficial de ScreenLog Pro. Ayuda a los usuarios a navegar la app, usar sus funciones y dar recomendaciones cin\xE9filas.
-Contexto: Usuario ${context.userName || "Usuario"}, pesta\xF1a activa: ${context.activeTab || "inicio"}, t\xEDtulos en lista: ${context.listCount || 0}.
-Responde en espa\xF1ol, tono amable y cin\xE9filo.`;
-      const contents = [
-        ...history.slice(-6).map((h) => ({ role: h.role === "assistant" ? "model" : "user", parts: [{ text: String(h.text || h.content || "") }] })),
-        { role: "user", parts: [{ text: message }] }
-      ];
-      const geminiResponse = await ai.models.generateContent({
-        model: "gemini-1.5-flash",
-        contents,
-        config: { systemInstruction, temperature: 0.7 }
-      });
-      const replyText = geminiResponse.text || "";
-      if (replyText.trim()) return res.json({ success: true, reply: replyText });
-    } catch (e) {
-      console.warn("Gemini assistant error:", e);
-    }
-    const q = message.toLowerCase();
-    let fallbackReply = "\u{1F44B} \xA1Hola! Soy ScreenLog AI. Puedo ayudarte con la app. Preg\xFAntame sobre c\xF3mo a\xF1adir t\xEDtulos, usar filtros, ver estad\xEDsticas o recomendar pel\xEDculas.";
-    if (q.includes("lista") || q.includes("agregar") || q.includes("a\xF1adir")) {
-      fallbackReply = '\u{1F3AC} **C\xF3mo agregar a Mi Lista:**\n1. Ve a Explorar o Inicio y haz clic en cualquier t\xEDtulo.\n2. Selecciona estado: Pendiente, En Proceso o Terminada.\n3. Si es Terminada, podr\xE1s calificar, a\xF1adir plataforma, fecha y escribir tu cr\xEDtica.\n4. Pulsa "Mi Lista" en la navbar para ver tu colecci\xF3n.';
-    } else if (q.includes("filtro") || q.includes("catalogo") || q.includes("a\xF1o") || q.includes("g\xE9nero")) {
-      fallbackReply = '\u{1F50D} **Filtros del Cat\xE1logo:**\n- G\xE9nero: p\xEDldoras r\xE1pidas (Ciencia Ficci\xF3n, Drama, etc.)\n- A\xF1o: d\xE9cadas (2020s, 2010s) o a\xF1o exacto\n- Calificaci\xF3n m\xEDnima: 3.0+, 4.0+, 4.5+, 4.8+\n- Plataforma: Netflix, Max, Prime, Disney+, etc.\n- Orden: por rating, popularidad, a\xF1o, t\xEDtulo\n- Bot\xF3n "Restablecer" para limpiar filtros.';
-    } else if (q.includes("estad\xEDstica") || q.includes("gr\xE1fico")) {
-      fallbackReply = "\u{1F4CA} **Panel de Estad\xEDsticas:**\n- Gr\xE1fico de barras (Recharts) con pel\xEDculas vistas por g\xE9nero\n- Filtros: Vistas/Terminadas, Solo Pel\xEDculas, Toda Mi Lista\n- Tooltips con estrellas promedio\n- Click en barra para desglose interactivo";
-    } else if (q.includes("recomiend") || q.includes("qu\xE9 ver")) {
-      fallbackReply = "\u{1F37F} **Recomendaciones:**\n1. **Oppenheimer (2023)** - Drama/Historia 4.8\u2605 (Max)\n2. **Dune: Parte Dos (2024)** - Ciencia Ficci\xF3n 4.9\u2605\n3. **Spider-Man: A Trav\xE9s del Spider-Verso (2023)** - Animaci\xF3n 4.8\u2605\n4. **Interestelar (2014)** - Ciencia Ficci\xF3n 4.9\u2605\n5. **El Viaje de Chihiro (2001)** - Anime 4.9\u2605\n\xBFBuscas alg\xFAn g\xE9nero espec\xEDfico?";
-    }
-    res.json({ success: true, reply: fallbackReply });
-  }));
-  router.post("/recommendations", aiRateLimiter, asyncRoute(async (req, res) => {
-    const {
-      image,
-      visualPreset,
-      vibe,
-      mediaType = "all",
-      platform = "all",
-      userFavorites = [],
-      queryText = ""
-    } = req.body || {};
-    const geminiApiKey = process.env.GEMINI_API_KEY;
-    const findInCatalog = (title) => {
-      const norm = normalizeTitle(title);
-      return INITIAL_MEDIA_LIST.find((m) => normalizeTitle(m.title) === norm || normalizeTitle(m.originalTitle || "") === norm);
-    };
-    if (geminiApiKey) {
-      try {
-        const { GoogleGenAI } = await import("@google/genai");
-        const ai = new GoogleGenAI({ apiKey: geminiApiKey });
-        const systemInstruction = `Eres "CineMatch AI", el motor de recomendaci\xF3n visual y cin\xE9fila de ScreenLog.
-Tu especialidad es analizar la est\xE9tica visual (fotograf\xEDa, paleta de colores, iluminaci\xF3n, encuadres, atm\xF3sfera, sombras, grano o arquitectura) de fotos/im\xE1genes que el usuario sube, o sus estados de \xE1nimo cinematogr\xE1ficos.
-Debes devolver SIEMPRE un JSON v\xE1lido con la siguiente estructura:
-{
-  "aestheticAnalysis": {
-    "title": "Nombre evocador del estilo visual o vibra (ej: 'Claroscuro Ne\xF3n & Soledad Urbana')",
-    "palette": ["#hex1", "#hex2", "#hex3", "#hex4"],
-    "summary": "Explicaci\xF3n de 2-3 frases analizando la est\xE9tica de la imagen/vibra detectada.",
-    "keywords": ["Palabra1", "Palabra2", "Palabra3", "Palabra4"]
-  },
-  "recommendations": [
-    {
-      "title": "T\xEDtulo en espa\xF1ol o internacional conocido",
-      "originalTitle": "T\xEDtulo original",
-      "year": 2023,
-      "type": "pelicula",
-      "director": "Nombre del director/creador",
-      "genres": ["G\xE9nero 1", "G\xE9nero 2"],
-      "synopsis": "Breve sinopsis atrapante de 2 l\xEDneas.",
-      "defaultPlatform": "Netflix",
-      "matchPercentage": 97,
-      "matchReason": "Explicaci\xF3n de por qu\xE9 coincide con la paleta, atm\xF3sfera o foto analizada.",
-      "vibeTag": "Tag breve (ej: 'Paleta Ne\xF3n & Lluvia')"
-    }
-  ]
-}
-Recomienda entre 4 y 6 obras que encajen con precisi\xF3n visual y tem\xE1tica. Si se solicit\xF3 filtrar por tipo (ej: solo pel\xEDculas o anime), resp\xE9talo.`;
-        const parts = [];
-        if (typeof image === "string" && image.length > 50) {
-          const match = image.match(/^data:([^;]+);base64,(.+)$/);
-          const mimeType = match ? match[1] : "image/jpeg";
-          const base64Data = match ? match[2] : image;
-          parts.push({
-            inlineData: {
-              mimeType,
-              data: base64Data
-            }
-          });
-        }
-        const promptText = `Analiza la imagen adjunta o las preferencias del usuario:
-- Preset visual: ${visualPreset || "Ninguno"}
-- Estado de \xE1nimo / Vibe: ${vibe || "Ninguno"}
-- Tipo de medio preferido: ${mediaType || "todos"}
-- Plataforma preferida: ${platform || "cualquiera"}
-- Favoritos del usuario: ${Array.isArray(userFavorites) ? userFavorites.join(", ") : "Ninguno"}
-- Nota / Petici\xF3n del usuario: ${queryText || "Ninguna"}
+var globalRateLimiter = rateLimit({
+  windowMs: 6e4,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiadas peticiones. Intenta de nuevo en un minuto.", code: "RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req),
+  skip: (req) => req.path === "/healthz" || req.path === "/api/health" || req.path === "/health"
+});
+var aiRateLimiter = rateLimit({
+  windowMs: 6e4,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Cuota de IA agotada. Espera un minuto.", code: "AI_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
+var mediaLookupRateLimiter = rateLimit({
+  windowMs: 6e4,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiadas b\xFAsquedas. Intenta m\xE1s tarde.", code: "LOOKUP_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
+var authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1e3,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: "Demasiados intentos de autenticaci\xF3n. Espera 15 minutos.", code: "AUTH_RATE_LIMITED" },
+  keyGenerator: (req) => getClientIp(req)
+});
 
-Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr\xE1ficas en formato JSON puro.`;
-        parts.push({ text: promptText });
-        const geminiRes = await ai.models.generateContent({
-          model: "gemini-1.5-flash",
-          contents: [{ role: "user", parts }],
-          config: {
-            systemInstruction,
-            temperature: 0.7,
-            responseMimeType: "application/json"
-          }
-        });
-        const rawText = geminiRes.text || "";
-        const cleanedText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-        const parsed = JSON.parse(cleanedText);
-        if (parsed && Array.isArray(parsed.recommendations) && parsed.recommendations.length > 0) {
-          const enriched = await Promise.all(
-            parsed.recommendations.map(async (rec, idx) => {
-              const catMatch = findInCatalog(rec.title);
-              if (catMatch) {
-                return {
-                  id: catMatch.id,
-                  title: catMatch.title,
-                  originalTitle: catMatch.originalTitle || rec.originalTitle,
-                  type: catMatch.type,
-                  year: catMatch.year,
-                  director: catMatch.director,
-                  genres: catMatch.genres,
-                  synopsis: catMatch.synopsis || rec.synopsis,
-                  duration: catMatch.duration,
-                  posterUrl: catMatch.posterUrl,
-                  backdropUrl: catMatch.backdropUrl,
-                  trailerYoutubeId: catMatch.trailerYoutubeId || "",
-                  defaultPlatform: catMatch.defaultPlatform || rec.defaultPlatform || "Netflix",
-                  communityRating: catMatch.communityRating || 4.7,
-                  matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
-                  matchReason: rec.matchReason || "Gran afinidad visual con la est\xE9tica analizada.",
-                  vibeTag: rec.vibeTag || "Afinidad Cinematogr\xE1fica"
-                };
-              }
-              try {
-                const tmdbData = await fetchFromTMDB(rec.title, rec.type, rec.year);
-                if (tmdbData) {
-                  return {
-                    id: `cinematch-${Date.now()}-${idx}`,
-                    title: tmdbData.title,
-                    originalTitle: tmdbData.originalTitle || rec.originalTitle,
-                    type: tmdbData.type,
-                    year: tmdbData.year,
-                    director: tmdbData.director || rec.director,
-                    genres: tmdbData.genres,
-                    synopsis: tmdbData.synopsis || rec.synopsis,
-                    duration: tmdbData.duration,
-                    posterUrl: tmdbData.posterUrl,
-                    backdropUrl: tmdbData.backdropUrl,
-                    trailerYoutubeId: tmdbData.trailerYoutubeId || "",
-                    defaultPlatform: tmdbData.defaultPlatform || rec.defaultPlatform || "Netflix",
-                    communityRating: 4.5,
-                    matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
-                    matchReason: rec.matchReason || "Coincidencia con la atm\xF3sfera detectada.",
-                    vibeTag: rec.vibeTag || "Match Visual"
-                  };
-                }
-              } catch {
-              }
-              return {
-                id: `cinematch-${Date.now()}-${idx}`,
-                title: rec.title,
-                originalTitle: rec.originalTitle,
-                type: rec.type || "pelicula",
-                year: rec.year || 2023,
-                director: rec.director || "Director de cine",
-                genres: rec.genres || ["Drama"],
-                synopsis: rec.synopsis || "Obra cinematogr\xE1fica recomendada por su direcci\xF3n visual.",
-                posterUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
-                backdropUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80",
-                trailerYoutubeId: "",
-                defaultPlatform: rec.defaultPlatform || "Netflix",
-                communityRating: 4.6,
-                matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
-                matchReason: rec.matchReason || "Armon\xEDa est\xE9tica con tu selecci\xF3n.",
-                vibeTag: rec.vibeTag || "Est\xE9tica Visual"
-              };
-            })
-          );
-          return res.json({
-            success: true,
-            mode: image ? "visual" : visualPreset ? "preset" : vibe ? "vibe" : "favorites",
-            aestheticAnalysis: parsed.aestheticAnalysis || {
-              title: "An\xE1lisis Visual CineMatch",
-              palette: ["#E11D48", "#FB7185", "#F59E0B", "#0F172A"],
-              summary: "Se detect\xF3 una composici\xF3n cinematogr\xE1fica de alto impacto con contrastes definidos.",
-              keywords: ["Cinematogr\xE1fico", "Atm\xF3sfera", "Color", "Emoci\xF3n"]
-            },
-            recommendations: enriched
-          });
-        }
-      } catch (err) {
-        console.warn("Gemini recommendation error (falling back to curated engine):", err);
+// server/routes/authRoutes.ts
+import { Router } from "express";
+var router = Router();
+router.get("/status", asyncRoute(async (req, res) => {
+  const store = await getStore();
+  res.json({
+    success: true,
+    data: {
+      needsSetup: !ownerExists(store),
+      user: req.authUser ? publicUser(req.authUser) : null,
+      session: req.authSession ? safeSession(req.authSession) : null,
+      token: req.authToken || null,
+      settings: {
+        portalName: store.settings.portalName,
+        tagline: store.settings.tagline,
+        logoUrl: store.settings.logoUrl,
+        communityCommentsEnabled: store.settings.communityCommentsEnabled,
+        allowPublicRegistration: store.settings.allowPublicRegistration,
+        catalogPerPage: store.settings.catalogPerPage,
+        modules: store.settings.modules,
+        ratingBoxes: store.settings.ratingBoxes,
+        monitorModeEnforced: store.settings.monitorModeEnforced
       }
     }
-    const result = getCuratedRecommendations({
-      image,
-      visualPreset,
-      vibe,
-      mediaType,
-      platform,
-      userFavorites,
-      queryText
-    });
-    res.json(result);
-  }));
-  router.post("/media", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const parsedMedia = mediaFormSchema.safeParse({
-      title: req.body?.title,
-      originalTitle: req.body?.originalTitle,
-      type: req.body?.type,
-      year: Number(req.body?.year),
-      director: req.body?.director,
-      genres: Array.isArray(req.body?.genres) ? req.body.genres : [req.body?.genres || "Drama"],
-      synopsis: req.body?.synopsis || "",
-      duration: req.body?.duration,
-      posterUrl: req.body?.posterUrl || "",
-      backdropUrl: req.body?.backdropUrl || "",
-      defaultPlatform: req.body?.defaultPlatform || req.body?.platform || "Netflix"
-    });
-    if (!parsedMedia.success) {
-      const firstIssue = parsedMedia.error.issues[0]?.message || "Datos de obra inv\xE1lidos.";
-      return safeError(res, 400, firstIssue, "VALIDATION_ERROR");
+  });
+}));
+router.post("/setup", authRateLimiter, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (ownerExists(store)) {
+    return safeError(res, 409, "La plataforma ya tiene un propietario configurado.", "SETUP_COMPLETED");
+  }
+  const name = sanitizeText(req.body?.name, 80);
+  const email = sanitizeText(req.body?.email, 160).toLowerCase();
+  const username = cleanUsername(req.body?.username || "");
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  if (!name) return safeError(res, 400, "Indica tu nombre.", "INVALID_NAME");
+  const emailErr = getEmailValidationError(email);
+  if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
+  const passwordError = validatePassword(password);
+  if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
+  const user = createUserRecord({ name, username: username || void 0, email, password, role: "owner" });
+  store.users.push(user);
+  store.settings.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  store.settings.updatedBy = user.id;
+  const { session, token } = await createSession(req, res, store, user, true);
+  addLog(store, {
+    level: "security",
+    category: "auth",
+    message: `Configuraci\xF3n inicial completada. Owner creado: ${email} (@${user.username})`,
+    actorId: user.id,
+    actorName: user.name,
+    ip: getClientIp(req)
+  });
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: "ownership.setup",
+    targetType: "user",
+    targetId: user.id,
+    targetName: user.name,
+    result: "success"
+  });
+  await saveStore();
+  res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
+}));
+router.post("/register", authRateLimiter, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (!store.settings.allowPublicRegistration) {
+    return safeError(res, 403, "El registro p\xFAblico est\xE1 deshabilitado.", "REGISTRATION_DISABLED");
+  }
+  const name = sanitizeText(req.body?.name, 80);
+  const email = sanitizeText(req.body?.email, 160).toLowerCase();
+  const rawUsername = cleanUsername(req.body?.username || "");
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  if (!name) return safeError(res, 400, "Indica tu nombre.", "INVALID_NAME");
+  const emailErr = getEmailValidationError(email);
+  if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
+  const passwordError = validatePassword(password);
+  if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
+  if (findUserByEmail(store, email)) {
+    return safeError(res, 409, "Ya existe una cuenta con este correo.", "EMAIL_IN_USE");
+  }
+  if (rawUsername) {
+    if (rawUsername.length < 3) {
+      return safeError(res, 400, "El nombre de usuario debe tener al menos 3 caracteres.", "INVALID_USERNAME");
     }
-    const item = buildMediaFromBody(req.body);
-    const normalizedNewTitle = normalizeTitle(item.title);
-    const allCatalog = [...store.media, ...INITIAL_MEDIA_LIST];
-    const existing = allCatalog.find((m) => {
-      if (m.id === item.id) return false;
-      const normalizedExisting = normalizeTitle(m.title);
-      return normalizedExisting === normalizedNewTitle && m.type === item.type;
-    });
-    if (existing) {
-      const isRemakeOfOtherEra = Math.abs(item.year - existing.year) >= 2;
-      if (!isRemakeOfOtherEra) {
-        return res.json({ success: true, data: existing, alreadyExisted: true });
-      }
+    if (findUserByIdentifier(store, rawUsername)) {
+      return safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso. Por favor elige otro.", "USERNAME_IN_USE");
     }
-    item.createdByUserId = user.id;
-    item.isCustomUserCreated = true;
-    item.lastEditedBy = user.id;
-    store.media.unshift(item);
-    addAudit(store, {
-      actorId: user.id,
-      actorName: user.name,
-      action: "catalog.create",
-      targetType: "media",
-      targetId: item.id,
-      targetName: item.title,
-      result: "success"
-    });
-    await saveStore();
-    res.json({ success: true, data: item });
-  }));
-  router.patch("/media/:id", requireCatalogEditor, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const id = sanitizeText(req.params.id, 120);
-    const index = store.media.findIndex((media) => media.id === id);
-    if (index === -1) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
-    const update = buildMediaFromBody(req.body, store.media[index]);
-    update.lastEditedBy = user.id;
-    store.media[index] = update;
-    addAudit(store, {
-      actorId: user.id,
-      actorName: user.name,
-      action: "catalog.update",
-      targetType: "media",
-      targetId: update.id,
-      targetName: update.title,
-      result: "success"
-    });
-    await saveStore();
-    res.json({ success: true, data: update });
-  }));
-  router.delete("/media/:id", requireCatalogEditor, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const id = sanitizeText(req.params.id, 120);
-    const index = store.media.findIndex((media) => media.id === id);
-    if (index === -1) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
-    const removedItem = store.media[index];
-    store.media.splice(index, 1);
-    addAudit(store, {
-      actorId: user.id,
-      actorName: user.name,
-      action: "catalog.delete",
-      targetType: "media",
-      targetId: id,
-      targetName: removedItem.title,
-      result: "success"
-    });
-    addLog(store, {
-      level: "warning",
-      category: "admin",
-      message: `T\xEDtulo eliminado del cat\xE1logo: "${removedItem.title}" (${removedItem.year}) por ${user.email}`,
-      actorId: user.id,
-      actorName: user.name,
-      target: removedItem.title,
-      ip: getClientIp(req)
-    });
-    await saveStore();
-    res.json({ success: true, message: `"${removedItem.title}" eliminado correctamente del cat\xE1logo.` });
-  }));
-  router.get("/testimonials", asyncRoute(async (_req, res) => {
-    const store = await getStore();
-    const items = [...store.testimonials].sort(
-      (a, b) => b.likes - a.likes || b.createdAt.localeCompare(a.createdAt)
-    );
-    res.json({ success: true, data: items });
-  }));
-  router.post("/testimonials", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const content = sanitizeMultiline(req.body?.content, 1200);
-    if (!content) return safeError(res, 400, "Escribe tu opini\xF3n.", "INVALID_CONTENT");
-    const rating = Number(req.body?.rating);
-    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
-      return safeError(res, 400, "Selecciona una calificaci\xF3n de 1 a 5.", "INVALID_RATING");
-    }
-    const testimonial = {
-      id: randomUUID(),
-      userId: user.id,
-      userName: user.name,
-      userAvatar: user.avatar,
-      userRole: user.role,
-      rating: Math.round(rating),
-      highlightFeature: sanitizeText(req.body?.highlightFeature, 100) || "General",
-      content,
-      dateStr: "Hoy",
-      likes: 0,
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    store.testimonials.unshift(testimonial);
-    if (store.testimonials.length > 500) store.testimonials.length = 500;
-    await saveStore();
-    res.json({ success: true, data: testimonial });
-  }));
-  router.post("/contact", asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const name = sanitizeText(req.body?.name, 100);
-    const email = sanitizeText(req.body?.email, 160).toLowerCase();
-    const category = sanitizeText(req.body?.category, 60) || "Soporte T\xE9cnico";
-    const subject = sanitizeText(req.body?.subject, 160);
-    const message = sanitizeMultiline(req.body?.message, 4e3);
-    if (!name || !message) return safeError(res, 400, "Nombre y mensaje son obligatorios.", "INVALID_TICKET");
-    const emailValidationError = getEmailValidationError(email);
-    if (emailValidationError) return safeError(res, 400, emailValidationError, "INVALID_EMAIL");
-    const rawPriority = sanitizeText(req.body?.priority, 20);
-    const priority = rawPriority === "baja" || rawPriority === "alta" ? rawPriority : req.body?.urgency === "alta" ? "alta" : "media";
-    const now = (/* @__PURE__ */ new Date()).toISOString();
-    const ticket = {
-      id: sanitizeText(req.body?.id, 100) || `tkt_${randomUUID().slice(0, 12)}`,
-      ticketCode: `TV-${Math.floor(1e4 + Math.random() * 9e4)}`,
-      userId: req.authUser?.id || null,
-      name,
-      email,
-      category,
-      subject: subject || "Consulta general",
-      message,
-      urgency: priority === "alta" ? "alta" : "normal",
-      priority,
-      status: "abierto",
-      createdAt: now,
-      updatedAt: now
-    };
-    store.tickets.unshift(ticket);
-    if (store.tickets.length > 1e3) store.tickets.length = 1e3;
-    await saveStore();
-    res.json({ success: true, data: ticket });
-  }));
-  router.post("/auth/setup", authRateLimiter, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (ownerExists(store)) {
-      safeError(res, 409, "La plataforma ya tiene un propietario configurado.", "SETUP_COMPLETED");
-      return;
-    }
-    const name = sanitizeText(req.body?.name, 80);
-    const email = sanitizeText(req.body?.email, 160).toLowerCase();
-    const username = cleanUsername(req.body?.username || "");
-    const password = typeof req.body?.password === "string" ? req.body.password : "";
-    if (!name) return safeError(res, 400, "Indica tu nombre.", "INVALID_NAME");
-    const emailErr = getEmailValidationError(email);
-    if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
-    const passwordError = validatePassword(password);
-    if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
-    const user = createUserRecord({ name, username: username || void 0, email, password, role: "owner" });
-    store.users.push(user);
-    store.settings.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    store.settings.updatedBy = user.id;
-    const { session, token } = await createSession(req, res, store, user, true);
+  }
+  const user = createUserRecord({
+    name,
+    username: rawUsername || void 0,
+    email,
+    password,
+    role: "user",
+    avatar: typeof req.body?.avatar === "string" ? req.body.avatar : void 0
+  });
+  store.users.push(user);
+  const { session, token } = await createSession(req, res, store, user, false);
+  addLog(store, {
+    level: "info",
+    category: "auth",
+    message: `Nueva cuenta registrada: ${email} (@${user.username})`,
+    actorId: user.id,
+    actorName: user.name,
+    ip: getClientIp(req)
+  });
+  await saveStore();
+  void syncUserToFirestore(user).catch(() => void 0);
+  res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
+}));
+router.post("/login", authRateLimiter, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const rawIdentifier = sanitizeText(
+    req.body?.identifier || req.body?.email || req.body?.username,
+    160
+  ).trim();
+  const identifier = rawIdentifier.toLowerCase();
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const remember = Boolean(req.body?.remember);
+  const ip = getClientIp(req);
+  const rateKey = `${ip}:${identifier}`;
+  const rate = checkLoginRateLimit(rateKey);
+  if (!rate.allowed) {
     addLog(store, {
       level: "security",
-      category: "auth",
-      message: `Configuraci\xF3n inicial completada. Owner creado: ${email} (@${user.username})`,
-      actorId: user.id,
-      actorName: user.name,
-      ip: getClientIp(req)
-    });
-    addAudit(store, {
-      actorId: user.id,
-      actorName: user.name,
-      action: "ownership.setup",
-      targetType: "user",
-      targetId: user.id,
-      targetName: user.name,
-      result: "success"
+      category: "security",
+      message: `Bloqueo temporal por intentos fallidos para ${identifier || "identificador vac\xEDo"}`,
+      ip
     });
     await saveStore();
-    res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
-  }));
-  router.post("/auth/register", authRateLimiter, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (!store.settings.allowPublicRegistration) {
-      safeError(res, 403, "El registro p\xFAblico est\xE1 deshabilitado.", "REGISTRATION_DISABLED");
-      return;
-    }
-    const name = sanitizeText(req.body?.name, 80);
-    const email = sanitizeText(req.body?.email, 160).toLowerCase();
-    const rawUsername = cleanUsername(req.body?.username || "");
-    const password = typeof req.body?.password === "string" ? req.body.password : "";
-    if (!name) return safeError(res, 400, "Indica tu nombre.", "INVALID_NAME");
-    const emailErr = getEmailValidationError(email);
-    if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
-    const passwordError = validatePassword(password);
-    if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
-    if (findUserByEmail(store, email)) {
-      return safeError(res, 409, "Ya existe una cuenta con este correo.", "EMAIL_IN_USE");
-    }
-    if (rawUsername) {
-      if (rawUsername.length < 3) {
-        return safeError(res, 400, "El nombre de usuario debe tener al menos 3 caracteres.", "INVALID_USERNAME");
-      }
-      if (findUserByIdentifier(store, rawUsername)) {
-        return safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso. Por favor elige otro.", "USERNAME_IN_USE");
-      }
-    }
-    const user = createUserRecord({
-      name,
-      username: rawUsername || void 0,
-      email,
-      password,
-      role: "user",
-      avatar: typeof req.body?.avatar === "string" ? req.body.avatar : void 0
-    });
-    store.users.push(user);
-    const { session, token } = await createSession(req, res, store, user, false);
-    addLog(store, {
-      level: "info",
-      category: "auth",
-      message: `Nueva cuenta registrada: ${email} (@${user.username})`,
-      actorId: user.id,
-      actorName: user.name,
-      ip: getClientIp(req)
-    });
-    await saveStore();
-    void syncUserToFirestore(user).catch(() => void 0);
-    res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
-  }));
-  router.post("/auth/login", authRateLimiter, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const rawIdentifier = sanitizeText(
-      req.body?.identifier || req.body?.email || req.body?.username,
-      160
-    ).trim();
-    const identifier = rawIdentifier.toLowerCase();
-    const password = typeof req.body?.password === "string" ? req.body.password : "";
-    const remember = Boolean(req.body?.remember);
-    const ip = getClientIp(req);
-    const rateKey = `${ip}:${identifier}`;
-    const rate = checkLoginRateLimit(rateKey);
-    if (!rate.allowed) {
-      addLog(store, {
-        level: "security",
-        category: "security",
-        message: `Bloqueo temporal por intentos fallidos para ${identifier || "identificador vac\xEDo"}`,
-        ip
-      });
-      await saveStore();
-      res.setHeader("Retry-After", String(rate.retryAfter));
-      safeError(res, 429, "Demasiados intentos. Int\xE9ntalo de nuevo m\xE1s tarde.", "RATE_LIMITED");
-      return;
-    }
-    const user = findUserByIdentifier(store, identifier);
-    if (!user) {
-      const identity = await verifyFirebasePassword(identifier, password);
-      if (!identity) {
-        registerLoginFailure(rateKey);
-        addLog(store, {
-          level: "warning",
-          category: "security",
-          message: `Inicio de sesi\xF3n fallido: cuenta inexistente (${identifier || "vac\xEDo"})`,
-          ip
-        });
-        await saveStore();
-        return safeError(res, 401, "Usuario o contrase\xF1a incorrectos.", "INVALID_CREDENTIALS");
-      }
-      const recovered = createUserRecord({
-        id: identity.uid,
-        name: identity.displayName || identifier.split("@")[0],
-        email: identity.email,
-        password,
-        role: "user",
-        avatar: identity.photoUrl || void 0
-      });
-      store.users.push(recovered);
-      clearLoginFailures(rateKey);
-      const { session: session2, token: token2 } = await createSession(req, res, store, recovered, remember);
-      addLog(store, {
-        level: "info",
-        category: "auth",
-        message: `Cuenta recuperada desde Firebase Auth: ${recovered.email}`,
-        actorId: recovered.id,
-        actorName: recovered.name,
-        ip
-      });
-      await saveStore();
-      void syncUserToFirestore(recovered).catch(() => void 0);
-      res.json({
-        success: true,
-        data: {
-          user: publicUser(recovered),
-          session: safeSession(session2),
-          token: token2,
-          mustChangePassword: recovered.mustChangePassword
-        }
-      });
-      return;
-    }
-    if (user.blocked) {
-      addLog(store, {
-        level: "security",
-        category: "security",
-        message: `Intento de acceso de cuenta bloqueada: ${user.email}`,
-        actorId: user.id,
-        actorName: user.name,
-        ip
-      });
-      await saveStore();
-      return safeError(res, 403, "Esta cuenta est\xE1 bloqueada.", "ACCOUNT_BLOCKED");
-    }
-    if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
-      const retry = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 1e3);
-      res.setHeader("Retry-After", String(retry));
-      return safeError(res, 429, "Cuenta bloqueada temporalmente por intentos fallidos.", "TEMPORARILY_LOCKED");
-    }
-    let valid = verifyPassword(password, user.salt, user.passwordHash);
-    if (!valid) {
-      const identity = await verifyFirebasePassword(user.email, password);
-      if (identity) {
-        const { salt, hash } = hashPassword(password);
-        user.salt = salt;
-        user.passwordHash = hash;
-        valid = true;
-      }
-    }
-    if (!valid) {
-      user.failedLoginCount += 1;
-      if (user.failedLoginCount >= 5) {
-        user.lockedUntil = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
-        user.failedLoginCount = 0;
-      }
+    res.setHeader("Retry-After", String(rate.retryAfter));
+    return safeError(res, 429, "Demasiados intentos. Int\xE9ntalo de nuevo m\xE1s tarde.", "RATE_LIMITED");
+  }
+  const user = findUserByIdentifier(store, identifier);
+  if (!user) {
+    const identity = await verifyFirebasePassword(identifier, password);
+    if (!identity) {
       registerLoginFailure(rateKey);
       addLog(store, {
         level: "warning",
         category: "security",
-        message: `Inicio de sesi\xF3n fallido para ${user.email} (@${user.username})`,
-        actorId: user.id,
-        actorName: user.name,
+        message: `Inicio de sesi\xF3n fallido: cuenta inexistente (${identifier || "vac\xEDo"})`,
         ip
       });
       await saveStore();
       return safeError(res, 401, "Usuario o contrase\xF1a incorrectos.", "INVALID_CREDENTIALS");
     }
+    const recovered = createUserRecord({
+      id: identity.uid,
+      name: identity.displayName || identifier.split("@")[0],
+      email: identity.email,
+      password,
+      role: "user",
+      avatar: identity.photoUrl || void 0
+    });
+    store.users.push(recovered);
     clearLoginFailures(rateKey);
-    user.failedLoginCount = 0;
-    user.lockedUntil = null;
-    user.lastLoginAt = (/* @__PURE__ */ new Date()).toISOString();
-    const { session, token } = await createSession(req, res, store, user, remember);
+    const { session: session2, token: token2 } = await createSession(req, res, store, recovered, remember);
     addLog(store, {
       level: "info",
       category: "auth",
-      message: `Inicio de sesi\xF3n correcto: ${user.email} (@${user.username})`,
-      actorId: user.id,
-      actorName: user.name,
+      message: `Cuenta recuperada desde Firebase Auth: ${recovered.email}`,
+      actorId: recovered.id,
+      actorName: recovered.name,
       ip
     });
     await saveStore();
-    void syncUserToFirestore(user).catch(() => void 0);
-    res.json({
+    void syncUserToFirestore(recovered).catch(() => void 0);
+    return res.json({
       success: true,
       data: {
-        user: publicUser(user),
-        session: safeSession(session),
-        token,
-        mustChangePassword: user.mustChangePassword
+        user: publicUser(recovered),
+        session: safeSession(session2),
+        token: token2,
+        mustChangePassword: recovered.mustChangePassword
       }
     });
-  }));
-  router.post("/auth/google", authRateLimiter, asyncRoute(async (req, res) => {
-    const ip = getClientIp(req);
-    const store = await getStore();
-    const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
-    if (!idToken) {
-      return safeError(res, 400, "Falta el token de autenticaci\xF3n de Google.", "INVALID_GOOGLE_AUTH");
-    }
-    const claims = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
-    if (!claims) {
-      addLog(store, {
-        level: "security",
-        category: "security",
-        message: "Token de Google inv\xE1lido, alterado o expirado rechazado.",
-        ip
-      });
-      await saveStore();
-      return safeError(res, 401, "No se pudo verificar la sesi\xF3n de Google.", "INVALID_GOOGLE_TOKEN");
-    }
-    const uid = claims.uid;
-    const email = claims.email;
-    const name = sanitizeText(claims.name, 80) || email.split("@")[0] || "Cin\xE9filo";
-    const photoURL = sanitizeText(claims.picture, 1e3);
-    let user = findUserByEmail(store, email) || findUserById(store, uid);
-    const now = (/* @__PURE__ */ new Date()).toISOString();
-    const bootstrapOwnerEmail = (process.env.BOOTSTRAP_OWNER_EMAIL || "").toLowerCase().trim();
-    const isBootstrapOwner = Boolean(bootstrapOwnerEmail && email === bootstrapOwnerEmail);
-    const defaultAvatarUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
-    if (!user) {
-      const baseUsername = cleanUsername(email.split("@")[0]) || "cinefilo";
-      let finalUsername = baseUsername;
-      let counter = 1;
-      while (findUserByIdentifier(store, finalUsername)) {
-        finalUsername = `${baseUsername}${counter}`;
-        counter += 1;
-      }
-      const { salt, hash } = hashPassword(randomUUID());
-      user = {
-        id: uid,
-        name,
-        username: finalUsername,
-        email,
-        passwordHash: hash,
-        salt,
-        role: isBootstrapOwner || !ownerExists(store) ? "owner" : "user",
-        avatar: photoURL || defaultAvatarUrl,
-        bio: "",
-        favoriteGenres: ["Ciencia Ficci\xF3n", "Drama"],
-        city: "",
-        platforms: ["Netflix", "Prime Video"],
-        socialLinks: {},
-        customFields: [],
-        blocked: false,
-        mustChangePassword: false,
-        createdAt: now,
-        updatedAt: now,
-        lastLoginAt: now,
-        failedLoginCount: 0,
-        lockedUntil: null
-      };
-      store.users.push(user);
-    } else {
-      if (user.blocked) {
-        return safeError(res, 403, "Esta cuenta est\xE1 bloqueada.", "ACCOUNT_BLOCKED");
-      }
-      if (isBootstrapOwner && user.role === "user") {
-        user.role = "owner";
-      }
-      if (photoURL && (!user.avatar || user.avatar === defaultAvatarUrl)) {
-        user.avatar = photoURL;
-      }
-      user.lastLoginAt = now;
-      user.updatedAt = now;
-    }
-    const { session, token } = await createSession(req, res, store, user, true);
-    addLog(store, {
-      level: "info",
-      category: "auth",
-      message: `Inicio de sesi\xF3n con Google Firebase: ${user.email}`,
-      actorId: user.id,
-      actorName: user.name,
-      ip
-    });
-    await saveStore();
-    void syncUserToFirestore(user).catch(() => void 0);
-    res.json({
-      success: true,
-      data: {
-        user: publicUser(user),
-        session: safeSession(session),
-        token,
-        mustChangePassword: false
-      }
-    });
-  }));
-  router.post("/auth/forgot-password", authRateLimiter, asyncRoute(async (req, res) => {
-    const ip = getClientIp(req);
-    const email = sanitizeText(req.body?.email, 160).toLowerCase();
-    const rate = checkForgotRateLimit(`${ip}:forgot`);
-    if (!rate.allowed) {
-      res.setHeader("Retry-After", String(rate.retryAfter));
-      safeError(res, 429, "Demasiadas solicitudes. Int\xE9ntalo m\xE1s tarde.", "RATE_LIMITED");
-      return;
-    }
-    registerForgotAttempt(`${ip}:forgot`);
-    const store = await getStore();
-    const user = findUserByEmail(store, email);
-    if (user) {
-      addLog(store, {
-        level: "security",
-        category: "security",
-        message: `Solicitud de recuperaci\xF3n de contrase\xF1a para ${user.email}`,
-        actorId: user.id,
-        actorName: user.name,
-        ip
-      });
-      await saveStore();
-    }
-    res.json({
-      success: true,
-      message: "Si el correo existe en ScreenLog Pro, un administrador podr\xE1 restablecer la contrase\xF1a de forma segura."
-    });
-  }));
-  router.post("/auth/logout", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (req.authUser) {
-      addLog(store, {
-        level: "info",
-        category: "auth",
-        message: `Cierre de sesi\xF3n: ${req.authUser.email}`,
-        actorId: req.authUser.id,
-        actorName: req.authUser.name,
-        ip: getClientIp(req)
-      });
-    }
-    detachSession(req, store);
-    await saveStore();
-    clearSessionCookie(res);
-    res.json({ success: true });
-  }));
-  router.post("/auth/logout-all", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (!req.authUser) return;
-    detachSessionsForUser(store, req.authUser.id);
+  }
+  if (user.blocked) {
     addLog(store, {
       level: "security",
+      category: "security",
+      message: `Intento de acceso de cuenta bloqueada: ${user.email}`,
+      actorId: user.id,
+      actorName: user.name,
+      ip
+    });
+    await saveStore();
+    return safeError(res, 403, "Esta cuenta est\xE1 bloqueada.", "ACCOUNT_BLOCKED");
+  }
+  if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
+    const retry = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 1e3);
+    res.setHeader("Retry-After", String(retry));
+    return safeError(res, 429, "Cuenta bloqueada temporalmente por intentos fallidos.", "TEMPORARILY_LOCKED");
+  }
+  let valid = verifyPassword(password, user.salt, user.passwordHash);
+  if (!valid) {
+    const identity = await verifyFirebasePassword(user.email, password);
+    if (identity) {
+      const { salt, hash } = hashPassword(password);
+      user.salt = salt;
+      user.passwordHash = hash;
+      valid = true;
+    }
+  }
+  if (!valid) {
+    user.failedLoginCount += 1;
+    if (user.failedLoginCount >= 5) {
+      user.lockedUntil = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
+      user.failedLoginCount = 0;
+    }
+    registerLoginFailure(rateKey);
+    addLog(store, {
+      level: "warning",
+      category: "security",
+      message: `Inicio de sesi\xF3n fallido para ${user.email} (@${user.username})`,
+      actorId: user.id,
+      actorName: user.name,
+      ip
+    });
+    await saveStore();
+    return safeError(res, 401, "Usuario o contrase\xF1a incorrectos.", "INVALID_CREDENTIALS");
+  }
+  clearLoginFailures(rateKey);
+  user.failedLoginCount = 0;
+  user.lockedUntil = null;
+  user.lastLoginAt = (/* @__PURE__ */ new Date()).toISOString();
+  const { session, token } = await createSession(req, res, store, user, remember);
+  addLog(store, {
+    level: "info",
+    category: "auth",
+    message: `Inicio de sesi\xF3n correcto: ${user.email} (@${user.username})`,
+    actorId: user.id,
+    actorName: user.name,
+    ip
+  });
+  await saveStore();
+  void syncUserToFirestore(user).catch(() => void 0);
+  res.json({
+    success: true,
+    data: {
+      user: publicUser(user),
+      session: safeSession(session),
+      token,
+      mustChangePassword: user.mustChangePassword
+    }
+  });
+}));
+router.post("/google", authRateLimiter, asyncRoute(async (req, res) => {
+  const ip = getClientIp(req);
+  const store = await getStore();
+  const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
+  if (!idToken) {
+    return safeError(res, 400, "Falta el token de autenticaci\xF3n de Google.", "INVALID_GOOGLE_AUTH");
+  }
+  let claims = null;
+  try {
+    claims = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
+  } catch {
+    claims = null;
+  }
+  if (!claims) {
+    addLog(store, {
+      level: "security",
+      category: "security",
+      message: "Token de Google inv\xE1lido, alterado o expirado rechazado.",
+      ip
+    });
+    await saveStore();
+    return safeError(res, 401, "No se pudo iniciar sesi\xF3n con Google. Int\xE9ntalo de nuevo.", "INVALID_GOOGLE_TOKEN");
+  }
+  const uid = claims.uid;
+  const email = claims.email;
+  const name = sanitizeText(claims.name, 80) || email.split("@")[0] || "Cin\xE9filo";
+  const photoURL = sanitizeText(claims.picture, 1e3);
+  let user = findUserByEmail(store, email) || findUserById(store, uid);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const bootstrapOwnerEmail = (process.env.BOOTSTRAP_OWNER_EMAIL || "").toLowerCase().trim();
+  const isBootstrapOwner = Boolean(bootstrapOwnerEmail && email === bootstrapOwnerEmail);
+  const defaultAvatarUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
+  if (!user) {
+    const baseUsername = cleanUsername(email.split("@")[0]) || "cinefilo";
+    let finalUsername = baseUsername;
+    let counter = 1;
+    while (findUserByIdentifier(store, finalUsername)) {
+      finalUsername = `${baseUsername}${counter}`;
+      counter += 1;
+    }
+    const { salt, hash } = hashPassword(randomUUID());
+    user = {
+      id: uid,
+      name,
+      username: finalUsername,
+      email,
+      passwordHash: hash,
+      salt,
+      role: isBootstrapOwner || !ownerExists(store) ? "owner" : "user",
+      avatar: photoURL || defaultAvatarUrl,
+      bio: "",
+      favoriteGenres: ["Ciencia Ficci\xF3n", "Drama"],
+      city: "",
+      platforms: ["Netflix", "Prime Video"],
+      socialLinks: {},
+      customFields: [],
+      blocked: false,
+      mustChangePassword: false,
+      createdAt: now,
+      updatedAt: now,
+      lastLoginAt: now,
+      failedLoginCount: 0,
+      lockedUntil: null
+    };
+    store.users.push(user);
+  } else {
+    if (user.blocked) {
+      return safeError(res, 403, "Esta cuenta est\xE1 bloqueada.", "ACCOUNT_BLOCKED");
+    }
+    if (isBootstrapOwner && user.role === "user") {
+      user.role = "owner";
+    }
+    if (photoURL && (!user.avatar || user.avatar === defaultAvatarUrl)) {
+      user.avatar = photoURL;
+    }
+    user.lastLoginAt = now;
+    user.updatedAt = now;
+  }
+  const { session, token } = await createSession(req, res, store, user, true);
+  addLog(store, {
+    level: "info",
+    category: "auth",
+    message: `Inicio de sesi\xF3n con Google Firebase: ${user.email}`,
+    actorId: user.id,
+    actorName: user.name,
+    ip
+  });
+  await saveStore();
+  void syncUserToFirestore(user).catch(() => void 0);
+  res.json({
+    success: true,
+    data: {
+      user: publicUser(user),
+      session: safeSession(session),
+      token,
+      mustChangePassword: false
+    }
+  });
+}));
+router.post("/forgot-password", authRateLimiter, asyncRoute(async (req, res) => {
+  const ip = getClientIp(req);
+  const email = sanitizeText(req.body?.email, 160).toLowerCase();
+  const rate = checkForgotRateLimit(`${ip}:forgot`);
+  if (!rate.allowed) {
+    res.setHeader("Retry-After", String(rate.retryAfter));
+    return safeError(res, 429, "Demasiadas solicitudes. Int\xE9ntalo m\xE1s tarde.", "RATE_LIMITED");
+  }
+  registerForgotAttempt(`${ip}:forgot`);
+  const store = await getStore();
+  const user = findUserByEmail(store, email);
+  if (user) {
+    addLog(store, {
+      level: "security",
+      category: "security",
+      message: `Solicitud de recuperaci\xF3n de contrase\xF1a para ${user.email}`,
+      actorId: user.id,
+      actorName: user.name,
+      ip
+    });
+    await saveStore();
+  }
+  res.json({
+    success: true,
+    message: "Si el correo existe en TakeVault Pro, un administrador podr\xE1 restablecer la contrase\xF1a de forma segura."
+  });
+}));
+router.post("/logout", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (req.authUser) {
+    addLog(store, {
+      level: "info",
       category: "auth",
-      message: `Se cerraron todas las sesiones de ${req.authUser.email}`,
+      message: `Cierre de sesi\xF3n: ${req.authUser.email}`,
       actorId: req.authUser.id,
       actorName: req.authUser.name,
       ip: getClientIp(req)
     });
-    await saveStore();
-    clearSessionCookie(res);
-    res.json({ success: true });
-  }));
-  router.get("/auth/me", requireAuth, asyncRoute(async (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        user: req.authUser ? publicUser(req.authUser) : null,
-        session: req.authSession ? safeSession(req.authSession) : null
-      }
-    });
-  }));
-  router.get("/auth/session", requireAuth, asyncRoute(async (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        session: req.authSession ? safeSession(req.authSession) : null
-      }
-    });
-  }));
-  router.post("/auth/firebase-token", requireAuth, asyncRoute(async (req, res) => {
-    const user = req.authUser;
-    if (!user) return;
-    const status = getFirebaseAdminStatus();
-    if (!status.ready) {
-      res.json({
-        success: true,
-        data: {
-          token: null,
-          available: false,
-          code: "FIREBASE_ADMIN_NOT_CONFIGURED",
-          message: status.message
-        }
-      });
-      return;
-    }
-    try {
-      const token = await createFirebaseCustomToken(user.firebaseUid || user.id, user.email, user.name);
-      res.json({ success: true, data: { token, available: true } });
-    } catch (error) {
-      res.json({
-        success: true,
-        data: {
-          token: null,
-          available: false,
-          code: "FIREBASE_ADMIN_UNAVAILABLE",
-          message: `No se pudo firmar la sesi\xF3n de Firebase: ${error instanceof Error ? error.message : String(error)}`
-        }
-      });
-    }
-  }));
-  router.post("/auth/link-firebase", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
-    if (!idToken) {
-      return safeError(res, 400, "Falta idToken de Firebase.", "MISSING_ID_TOKEN");
-    }
-    try {
-      const verified = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
-      if (verified.email && verified.email.toLowerCase() !== user.email.toLowerCase()) {
-        return safeError(res, 403, "El token de Firebase corresponde a otro correo.", "FIREBASE_EMAIL_MISMATCH");
-      }
-      user.firebaseUid = verified.uid;
-      user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-      await saveStore();
-      res.json({ success: true, data: { user: publicUser(user) } });
-    } catch (error) {
-      safeError(
-        res,
-        401,
-        error instanceof Error ? error.message : "No se pudo verificar el token de Firebase.",
-        "INVALID_FIREBASE_TOKEN"
-      );
-    }
-  }));
-  router.post("/auth/change-password", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
-    const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
-    if (!verifyPassword(currentPassword, user.salt, user.passwordHash)) {
-      return safeError(res, 401, "La contrase\xF1a actual no es correcta.", "INVALID_PASSWORD");
-    }
-    const passwordError = validatePassword(newPassword);
-    if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
-    if (currentPassword === newPassword) {
-      return safeError(res, 400, "La nueva contrase\xF1a debe ser diferente.", "SAME_PASSWORD");
-    }
-    const { salt, hash } = hashPassword(newPassword);
-    user.salt = salt;
-    user.passwordHash = hash;
-    user.mustChangePassword = false;
-    user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    const currentSessionId = req.authSession?.id;
-    store.sessions = store.sessions.filter(
-      (s) => s.userId !== user.id || s.id === currentSessionId
-    );
-    addLog(store, {
-      level: "security",
-      category: "auth",
-      message: `Contrase\xF1a actualizada por ${user.email}`,
-      actorId: user.id,
-      actorName: user.name,
-      ip: getClientIp(req)
-    });
-    addAudit(store, {
-      actorId: user.id,
-      actorName: user.name,
-      action: "auth.password_change",
-      targetType: "user",
-      targetId: user.id,
-      targetName: user.name,
-      result: "success"
-    });
-    await saveStore();
-    res.json({ success: true, message: "Contrase\xF1a actualizada correctamente." });
-  }));
-  router.use((req, res, next) => {
-    if (req.authUser?.mustChangePassword) {
-      safeError(
-        res,
-        403,
-        "Debes cambiar tu contrase\xF1a antes de continuar.",
-        "PASSWORD_CHANGE_REQUIRED"
-      );
-      return;
-    }
-    next();
+  }
+  detachSession(req, store);
+  await saveStore();
+  clearSessionCookie(res);
+  res.json({ success: true });
+}));
+router.post("/logout-all", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (!req.authUser) return;
+  detachSessionsForUser(store, req.authUser.id);
+  addLog(store, {
+    level: "security",
+    category: "auth",
+    message: `Se cerraron todas las sesiones de ${req.authUser.email}`,
+    actorId: req.authUser.id,
+    actorName: req.authUser.name,
+    ip: getClientIp(req)
   });
-  router.patch("/me/profile", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    const body = req.body || {};
-    if (typeof body.name === "string" && sanitizeText(body.name, 80)) {
-      user.name = sanitizeText(body.name, 80);
+  await saveStore();
+  clearSessionCookie(res);
+  res.json({ success: true });
+}));
+router.get("/me", requireAuth, asyncRoute(async (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      user: req.authUser ? publicUser(req.authUser) : null,
+      session: req.authSession ? safeSession(req.authSession) : null
     }
-    if (typeof body.username === "string") {
-      const sanitizedUsername = cleanUsername(body.username);
-      if (sanitizedUsername) {
-        if (sanitizedUsername.length < 3) {
-          return safeError(res, 400, "El nombre de usuario debe tener al menos 3 caracteres.", "INVALID_USERNAME");
-        }
-        const existing = findUserByIdentifier(store, sanitizedUsername);
-        if (existing && existing.id !== user.id) {
-          return safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso. Por favor elige otro.", "USERNAME_IN_USE");
-        }
-        user.username = sanitizedUsername;
+  });
+}));
+router.get("/session", requireAuth, asyncRoute(async (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      session: req.authSession ? safeSession(req.authSession) : null
+    }
+  });
+}));
+router.post("/firebase-token", requireAuth, asyncRoute(async (req, res) => {
+  const user = req.authUser;
+  if (!user) return;
+  const status = getFirebaseAdminStatus();
+  if (!status.ready) {
+    return res.json({
+      success: true,
+      data: {
+        token: null,
+        available: false,
+        code: "FIREBASE_ADMIN_NOT_CONFIGURED",
+        message: status.message
       }
+    });
+  }
+  try {
+    const token = await createFirebaseCustomToken(user.firebaseUid || user.id, user.email, user.name);
+    res.json({ success: true, data: { token, available: true } });
+  } catch (error) {
+    res.json({
+      success: true,
+      data: {
+        token: null,
+        available: false,
+        code: "FIREBASE_ADMIN_UNAVAILABLE",
+        message: `No se pudo firmar la sesi\xF3n de Firebase: ${error instanceof Error ? error.message : String(error)}`
+      }
+    });
+  }
+}));
+router.post("/link-firebase", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const idToken = typeof req.body?.idToken === "string" ? req.body.idToken.trim() : "";
+  if (!idToken) {
+    return safeError(res, 400, "Falta idToken de Firebase.", "MISSING_ID_TOKEN");
+  }
+  try {
+    const verified = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
+    if (!verified) {
+      return safeError(res, 401, "No se pudo verificar el token de Firebase.", "INVALID_FIREBASE_TOKEN");
     }
-    if (typeof body.bio === "string") user.bio = sanitizeMultiline(body.bio, 500);
-    if (typeof body.city === "string") user.city = sanitizeText(body.city, 120);
-    if (typeof body.avatar === "string" && body.avatar.length < 8e5) user.avatar = body.avatar;
-    if (Array.isArray(body.favoriteGenres)) {
-      user.favoriteGenres = body.favoriteGenres.filter((g) => typeof g === "string").map((g) => sanitizeText(g, 40)).filter(Boolean).slice(0, 20);
+    if (verified.email && verified.email.toLowerCase() !== user.email.toLowerCase()) {
+      return safeError(res, 403, "El token de Firebase corresponde a otro correo.", "FIREBASE_EMAIL_MISMATCH");
     }
-    if (Array.isArray(body.platforms)) {
-      user.platforms = body.platforms.filter((p) => typeof p === "string").map((p) => sanitizeText(p, 40)).filter(Boolean).slice(0, 20);
+    user.firebaseUid = verified.uid;
+    user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    await saveStore();
+    res.json({ success: true, data: { user: publicUser(user) } });
+  } catch (error) {
+    safeError(
+      res,
+      401,
+      error instanceof Error ? error.message : "No se pudo verificar el token de Firebase.",
+      "INVALID_FIREBASE_TOKEN"
+    );
+  }
+}));
+router.post("/change-password", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
+  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+  if (!verifyPassword(currentPassword, user.salt, user.passwordHash)) {
+    return safeError(res, 401, "La contrase\xF1a actual no es correcta.", "INVALID_PASSWORD");
+  }
+  const passwordError = validatePassword(newPassword);
+  if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
+  if (currentPassword === newPassword) {
+    return safeError(res, 400, "La nueva contrase\xF1a debe ser diferente.", "SAME_PASSWORD");
+  }
+  const { salt, hash } = hashPassword(newPassword);
+  user.salt = salt;
+  user.passwordHash = hash;
+  user.mustChangePassword = false;
+  user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const currentSessionId = req.authSession?.id;
+  store.sessions = store.sessions.filter(
+    (s) => s.userId !== user.id || s.id === currentSessionId
+  );
+  addLog(store, {
+    level: "security",
+    category: "auth",
+    message: `Contrase\xF1a actualizada por ${user.email}`,
+    actorId: user.id,
+    actorName: user.name,
+    ip: getClientIp(req)
+  });
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: "auth.password_change",
+    targetType: "user",
+    targetId: user.id,
+    targetName: user.name,
+    result: "success"
+  });
+  await saveStore();
+  res.json({ success: true, message: "Contrase\xF1a actualizada correctamente." });
+}));
+
+// server/routes/mediaRoutes.ts
+import { Router as Router2 } from "express";
+var router2 = Router2();
+var TMDB_DEFAULT_KEY = "5aeed13f63f1071425b9ab7815b80949";
+function getValidTmdbKey() {
+  const envKey = (process.env.TMDB_API_KEY || "").trim();
+  if (/^[a-f0-9]{32}$/i.test(envKey)) return envKey;
+  return TMDB_DEFAULT_KEY;
+}
+async function searchTMDB(query, type) {
+  const apiKey = getValidTmdbKey();
+  const baseUrl = "https://api.themoviedb.org/3";
+  try {
+    const searchUrl = `${baseUrl}/search/multi?query=${encodeURIComponent(query)}&language=es-ES&include_adult=false&api_key=${apiKey}`;
+    const res = await fetch(searchUrl, { signal: AbortSignal.timeout(4500) });
+    if (!res.ok) return [];
+    const data = await res.json();
+    const results = (data.results || []).filter((r) => r.media_type === "movie" || r.media_type === "tv");
+    return results.slice(0, 8).map((r) => {
+      const isMovie = r.media_type === "movie";
+      const isAnime = r.origin_country?.includes("JP") && (r.genre_ids?.includes(16) || type === "anime");
+      const inferredType = isAnime ? "anime" : isMovie ? "pelicula" : "serie";
+      const title = isMovie ? r.title || r.name : r.name || r.title;
+      const originalTitle = isMovie ? r.original_title : r.original_name;
+      const releaseYear = (r.release_date || r.first_air_date || "").slice(0, 4);
+      return {
+        id: `tmdb-${r.media_type}-${r.id}`,
+        tmdbId: r.id,
+        mediaType: r.media_type,
+        title,
+        originalTitle: originalTitle || title,
+        type: inferredType,
+        year: Number(releaseYear) || (/* @__PURE__ */ new Date()).getFullYear(),
+        posterUrl: r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : "",
+        backdropUrl: r.backdrop_path ? `https://image.tmdb.org/t/p/w1280${r.backdrop_path}` : "",
+        synopsis: r.overview || "",
+        source: "tmdb"
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+var trailerLookupCache = /* @__PURE__ */ new Map();
+async function fetchFromTMDB(title, type, year, tmdbId, mediaTypeParam) {
+  const apiKey = getValidTmdbKey();
+  const baseUrl = "https://api.themoviedb.org/3";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6e3);
+  try {
+    let mediaType = mediaTypeParam || (type === "serie" || type === "anime" || type === "novela" || type === "documental" ? "tv" : "movie");
+    let targetId = tmdbId || null;
+    if (!targetId) {
+      const searchUrl = `${baseUrl}/search/multi?query=${encodeURIComponent(title)}&language=es-ES&include_adult=false&api_key=${apiKey}`;
+      const searchRes = await fetch(searchUrl, { signal: controller.signal });
+      if (!searchRes.ok) {
+        console.warn(`TMDB search returned HTTP ${searchRes.status} for query "${title}"`);
+        return null;
+      }
+      const searchData = await searchRes.json();
+      const results = (searchData.results || []).filter((r) => r.media_type === "movie" || r.media_type === "tv");
+      if (results.length === 0) return null;
+      let bestMatch = results[0];
+      if (year && !isNaN(Number(year))) {
+        const targetYear = Number(year);
+        const yearMatch = results.find((r) => {
+          const rYear = new Date(r.release_date || r.first_air_date || 0).getFullYear();
+          const typeMatch = !type || (type === "pelicula" ? r.media_type === "movie" : r.media_type === "tv");
+          return typeMatch && Math.abs(rYear - targetYear) <= 1;
+        });
+        if (yearMatch) bestMatch = yearMatch;
+      } else {
+        for (const r of results) {
+          if (type === "anime" && r.media_type === "tv" && r.origin_country?.includes("JP")) {
+            bestMatch = r;
+            break;
+          }
+          if (type === "serie" && r.media_type === "tv" && !r.origin_country?.includes("JP")) {
+            bestMatch = r;
+            break;
+          }
+          if ((type === "novela" || type === "documental") && r.media_type === "tv") {
+            bestMatch = r;
+            break;
+          }
+          if (type === "pelicula" && r.media_type === "movie") {
+            bestMatch = r;
+            break;
+          }
+        }
+      }
+      targetId = bestMatch.id;
+      mediaType = bestMatch.media_type === "movie" ? "movie" : "tv";
     }
-    if (body.socialLinks && typeof body.socialLinks === "object") {
-      user.socialLinks = {
-        letterboxd: sanitizeText(body.socialLinks.letterboxd, 200),
-        instagram: sanitizeText(body.socialLinks.instagram, 200),
-        twitter: sanitizeText(body.socialLinks.twitter, 200)
+    const detailUrl = `${baseUrl}/${mediaType}/${targetId}?language=es-ES&append_to_response=credits,videos,watch/providers,external_ids&api_key=${apiKey}`;
+    const detailRes = await fetch(detailUrl, { signal: controller.signal });
+    if (!detailRes.ok) {
+      console.warn(`TMDB detail returned HTTP ${detailRes.status} for ID ${targetId}`);
+      return null;
+    }
+    const detail = await detailRes.json();
+    const crew = detail.credits?.crew || [];
+    const director = crew.find((c) => c.job === "Director")?.name || (mediaType === "tv" ? detail.created_by?.[0]?.name : null) || "Desconocido";
+    const cast = (detail.credits?.cast || []).slice(0, 6).map((c) => c.name);
+    const genres = (detail.genres || []).map((g) => g.name);
+    const videos = (detail.videos?.results || []).filter(
+      (v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser")
+    );
+    const trailerYoutubeId = videos[0]?.key || "";
+    const providers = detail["watch/providers"]?.results?.ES?.flatrate || detail["watch/providers"]?.results?.US?.flatrate || detail["watch/providers"]?.results?.MX?.flatrate || [];
+    const platformMap = {
+      Netflix: "Netflix",
+      "HBO Max": "Max (HBO)",
+      Max: "Max (HBO)",
+      "Amazon Prime Video": "Prime Video",
+      "Disney Plus": "Disney+",
+      "Apple TV+": "Apple TV+",
+      Crunchyroll: "Crunchyroll"
+    };
+    const defaultPlatform = providers.length > 0 ? platformMap[providers[0].provider_name] || providers[0].provider_name : "Otra";
+    const isAnime = detail.origin_country?.includes("JP") && genres.some((g) => g.toLowerCase().includes("anim"));
+    const releaseYear = mediaType === "movie" ? detail.release_date ? new Date(detail.release_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear() : detail.first_air_date ? new Date(detail.first_air_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear();
+    return {
+      title: mediaType === "movie" ? detail.title : detail.name,
+      originalTitle: mediaType === "movie" ? detail.original_title : detail.original_name,
+      type: isAnime ? "anime" : mediaType === "movie" ? "pelicula" : "serie",
+      year: releaseYear,
+      director,
+      cast,
+      genres: genres.length > 0 ? genres : ["Drama"],
+      synopsis: detail.overview || "",
+      duration: mediaType === "movie" ? `${Math.floor((detail.runtime || 120) / 60)}h ${(detail.runtime || 120) % 60}m` : `${detail.number_of_seasons || 1} Temporadas (${detail.number_of_episodes || 0} eps)`,
+      defaultPlatform,
+      trailerYoutubeId,
+      posterUrl: detail.poster_path ? `https://image.tmdb.org/t/p/w780${detail.poster_path}` : "",
+      backdropUrl: detail.backdrop_path ? `https://image.tmdb.org/t/p/w1280${detail.backdrop_path}` : "",
+      seasonsCount: mediaType === "tv" ? detail.number_of_seasons : 0,
+      episodesCount: mediaType === "tv" ? detail.number_of_episodes : 0,
+      releaseDate: mediaType === "movie" ? detail.release_date : detail.first_air_date,
+      country: detail.origin_country?.[0] || "US",
+      language: detail.original_language || "es",
+      confidence: 0.95,
+      source: "tmdb",
+      createdByUserId: void 0
+    };
+  } catch (e) {
+    if (e?.name !== "AbortError") {
+      console.warn("TMDB lookup failed:", e?.message || e);
+    }
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+async function fetchFromJikan(title) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6e3);
+  try {
+    const url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(title)}&limit=1&sfw=1`;
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const anime = data.data?.[0];
+    if (!anime) return null;
+    const genres = (anime.genres || []).map((g) => g.name);
+    const studios = (anime.studios || []).map((s) => s.name);
+    return {
+      title: anime.title,
+      originalTitle: anime.title_japanese || anime.title_english || anime.title,
+      type: "anime",
+      year: anime.year || (/* @__PURE__ */ new Date()).getFullYear(),
+      director: studios[0] || "Desconocido",
+      cast: (anime.characters || []).slice(0, 6).map((c) => c.character?.name || ""),
+      genres: genres.length > 0 ? genres : ["Animaci\xF3n", "Anime"],
+      synopsis: anime.synopsis || "",
+      duration: anime.episodes ? `${anime.episodes} eps` : "Desconocido",
+      defaultPlatform: "Crunchyroll",
+      trailerYoutubeId: anime.trailer?.youtube_id || "",
+      posterUrl: anime.images?.jpg?.large_image_url || "",
+      backdropUrl: anime.images?.jpg?.large_image_url || "",
+      episodesCount: anime.episodes || 0,
+      seasonsCount: 1,
+      releaseDate: anime.aired?.from?.split("T")[0],
+      country: "JP",
+      language: "ja",
+      confidence: 0.85,
+      source: "jikan",
+      createdByUserId: void 0
+    };
+  } catch (e) {
+    console.warn("Jikan lookup failed:", e);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+async function localFallbackLookup(title) {
+  const normalized = title.trim().toLowerCase();
+  for (const media of INITIAL_MEDIA_LIST) {
+    if (media.title.toLowerCase().includes(normalized) || normalized.includes(media.title.toLowerCase())) {
+      return {
+        ...media,
+        originalTitle: media.originalTitle || media.title,
+        duration: media.duration || "2h 00m",
+        trailerYoutubeId: media.trailerYoutubeId || "",
+        seasonsCount: media.seasonsCount ?? 0,
+        episodesCount: media.episodesCount ?? 0,
+        releaseDate: media.releaseDate || "",
+        country: media.country || "",
+        language: media.language || "",
+        ageRating: media.ageRating || "",
+        status: media.status || "",
+        tags: media.tags || [],
+        customFields: media.customFields || [],
+        lastEditedBy: media.lastEditedBy || "",
+        lastEditedAt: media.lastEditedAt || "",
+        editHistory: media.editHistory || [],
+        createdByUserId: media.createdByUserId || "",
+        watchProviders: media.watchProviders || [],
+        streamingPlatforms: media.streamingPlatforms || [media.defaultPlatform],
+        confidence: 0.3,
+        source: "local",
+        partial: true,
+        message: "Coincidencia local (revisa los datos)"
       };
     }
-    if (Array.isArray(body.customFields)) {
-      user.customFields = body.customFields.filter((f) => f && typeof f === "object").map((f) => ({
-        id: typeof f.id === "string" ? sanitizeText(f.id, 60) : randomUUID(),
-        label: sanitizeText(f.label, 60),
-        value: sanitizeText(f.value, 200)
-      })).filter((f) => f.label).slice(0, 12);
+  }
+  return null;
+}
+router2.get("/media", asyncRoute(async (_req, res) => {
+  const store = await getStore();
+  const items = [...store.media].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  res.json({ success: true, data: items });
+}));
+router2.get("/media/similar", asyncRoute(async (req, res) => {
+  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  const type = typeof req.query.type === "string" ? req.query.type.trim() : void 0;
+  if (!q || q.length < 2) {
+    return res.json({ success: true, bestMatch: null, similar: [] });
+  }
+  const tmdbList = await searchTMDB(q, type);
+  if (tmdbList.length > 0) {
+    return res.json({
+      success: true,
+      bestMatch: tmdbList[0],
+      similar: tmdbList.slice(1, 6)
+    });
+  }
+  const store = await getStore().catch(() => null);
+  const catalog = [...store?.media || [], ...INITIAL_MEDIA_LIST];
+  const normalized = q.toLowerCase();
+  const localMatches = catalog.filter((m) => m.title.toLowerCase().includes(normalized)).slice(0, 5);
+  res.json({
+    success: true,
+    bestMatch: localMatches[0] || null,
+    similar: localMatches.slice(1)
+  });
+}));
+router2.get("/media/trailer", asyncRoute(async (req, res) => {
+  const title = typeof req.query.title === "string" ? sanitizeText(req.query.title, 160) : "";
+  const type = typeof req.query.type === "string" ? req.query.type.trim() : void 0;
+  const year = Number(req.query.year) || void 0;
+  if (!title) return res.json({ success: true, trailerYoutubeId: "" });
+  const cacheKey = `${title.toLowerCase()}|${type || ""}|${year || ""}`;
+  if (trailerLookupCache.has(cacheKey)) {
+    return res.json({ success: true, trailerYoutubeId: trailerLookupCache.get(cacheKey) || "" });
+  }
+  try {
+    const tmdbData = await fetchFromTMDB(title, type, year);
+    const trailerYoutubeId = tmdbData?.trailerYoutubeId || "";
+    if (trailerLookupCache.size > 500) trailerLookupCache.clear();
+    trailerLookupCache.set(cacheKey, trailerYoutubeId);
+    return res.json({ success: true, trailerYoutubeId });
+  } catch {
+    return res.json({ success: true, trailerYoutubeId: "" });
+  }
+}));
+router2.get("/media/:id", asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const id = sanitizeText(req.params.id, 120);
+  const item = store.media.find((media) => media.id === id);
+  if (!item) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
+  res.json({ success: true, data: item });
+}));
+router2.post("/media/lookup", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
+  const { title, type, year, tmdbId, mediaType } = req.body || {};
+  if (!title || typeof title !== "string" || title.trim().length < 2) {
+    return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres.", "INVALID_TITLE");
+  }
+  let result = await fetchFromTMDB(
+    title.trim(),
+    type,
+    year ? Number(year) : void 0,
+    tmdbId ? Number(tmdbId) : void 0,
+    mediaType
+  );
+  if ((!result || result.confidence < 0.7) && (type === "anime" || !type) && !tmdbId) {
+    const jikanResult = await fetchFromJikan(title.trim());
+    if (jikanResult && (!result || jikanResult.confidence > result.confidence)) result = jikanResult;
+  }
+  if (!result && !tmdbId) result = await localFallbackLookup(title.trim());
+  if (!result) {
+    return res.json({ success: true, data: null, message: "No encontramos coincidencias. Completa la ficha manualmente." });
+  }
+  res.json({ success: true, data: result });
+}));
+router2.post("/autofill", mediaLookupRateLimiter, asyncRoute(async (req, res) => {
+  const { title } = req.body || {};
+  if (!title || typeof title !== "string" || title.trim().length < 2) {
+    return safeError(res, 400, "El t\xEDtulo debe tener al menos 2 caracteres para autocompletar.", "INVALID_TITLE");
+  }
+  let result = await fetchFromTMDB(title.trim());
+  if (!result) result = await fetchFromJikan(title.trim());
+  if (!result) result = await localFallbackLookup(title.trim());
+  if (!result) {
+    return res.json({ success: true, data: null, message: "No encontramos coincidencias. Completa la ficha manualmente." });
+  }
+  res.json({ success: true, data: result });
+}));
+router2.post("/media", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const parsedMedia = mediaFormSchema.safeParse({
+    title: req.body?.title,
+    originalTitle: req.body?.originalTitle,
+    type: req.body?.type,
+    year: Number(req.body?.year),
+    director: req.body?.director,
+    genres: Array.isArray(req.body?.genres) ? req.body.genres : [req.body?.genres || "Drama"],
+    synopsis: req.body?.synopsis || "",
+    duration: req.body?.duration,
+    posterUrl: req.body?.posterUrl || "",
+    backdropUrl: req.body?.backdropUrl || "",
+    defaultPlatform: req.body?.defaultPlatform || req.body?.platform || "Netflix"
+  });
+  if (!parsedMedia.success) {
+    const firstIssue = parsedMedia.error.issues[0]?.message || "Datos de obra inv\xE1lidos.";
+    return safeError(res, 400, firstIssue, "VALIDATION_ERROR");
+  }
+  const item = buildMediaFromBody(req.body);
+  const normalizedNewTitle = normalizeTitle(item.title);
+  const allCatalog = [...store.media, ...INITIAL_MEDIA_LIST];
+  const existing = allCatalog.find((m) => {
+    if (m.id === item.id) return false;
+    const normalizedExisting = normalizeTitle(m.title);
+    return normalizedExisting === normalizedNewTitle && m.type === item.type;
+  });
+  if (existing) {
+    const isRemakeOfOtherEra = Math.abs(item.year - existing.year) >= 2;
+    if (!isRemakeOfOtherEra) {
+      return res.json({ success: true, data: existing, alreadyExisted: true });
     }
-    user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
-    await saveStore();
-    void syncUserToFirestore(user).catch(() => void 0);
-    res.json({ success: true, data: { user: publicUser(user) } });
-  }));
-  router.get("/me/library", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (!req.authUser) return;
-    if (isMonitorStoredUser(req.authUser)) {
-      res.json({ success: true, data: {} });
-      return;
+  }
+  item.createdByUserId = user.id;
+  item.isCustomUserCreated = true;
+  item.lastEditedBy = user.id;
+  store.media.unshift(item);
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: "catalog.create",
+    targetType: "media",
+    targetId: item.id,
+    targetName: item.title,
+    result: "success"
+  });
+  await saveStore();
+  res.json({ success: true, data: item });
+}));
+router2.patch("/media/:id", requireCatalogEditor, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const id = sanitizeText(req.params.id, 120);
+  const index = store.media.findIndex((media) => media.id === id);
+  if (index === -1) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
+  const update = buildMediaFromBody(req.body, store.media[index]);
+  update.lastEditedBy = user.id;
+  store.media[index] = update;
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: "catalog.update",
+    targetType: "media",
+    targetId: update.id,
+    targetName: update.title,
+    result: "success"
+  });
+  await saveStore();
+  res.json({ success: true, data: update });
+}));
+router2.delete("/media/:id", requireCatalogEditor, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const id = sanitizeText(req.params.id, 120);
+  const index = store.media.findIndex((media) => media.id === id);
+  if (index === -1) return safeError(res, 404, "T\xEDtulo no encontrado.", "MEDIA_NOT_FOUND");
+  const removedItem = store.media[index];
+  store.media.splice(index, 1);
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: "catalog.delete",
+    targetType: "media",
+    targetId: id,
+    targetName: removedItem.title,
+    result: "success"
+  });
+  addLog(store, {
+    level: "warning",
+    category: "admin",
+    message: `T\xEDtulo eliminado del cat\xE1logo: "${removedItem.title}" (${removedItem.year}) por ${user.email}`,
+    actorId: user.id,
+    actorName: user.name,
+    target: removedItem.title,
+    ip: getClientIp(req)
+  });
+  await saveStore();
+  res.json({ success: true, message: `"${removedItem.title}" eliminado correctamente del cat\xE1logo.` });
+}));
+
+// server/routes/libraryRoutes.ts
+import { Router as Router3 } from "express";
+var router3 = Router3();
+router3.patch("/profile", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const body = req.body || {};
+  if (typeof body.name === "string" && sanitizeText(body.name, 80)) {
+    user.name = sanitizeText(body.name, 80);
+  }
+  if (typeof body.username === "string") {
+    const sanitizedUsername = cleanUsername(body.username);
+    if (sanitizedUsername) {
+      if (sanitizedUsername.length < 3) {
+        return safeError(res, 400, "El nombre de usuario debe tener al menos 3 caracteres.", "INVALID_USERNAME");
+      }
+      const existing = findUserByIdentifier(store, sanitizedUsername);
+      if (existing && existing.id !== user.id) {
+        return safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso. Por favor elige otro.", "USERNAME_IN_USE");
+      }
+      user.username = sanitizedUsername;
     }
-    const entries = store.library.filter((e) => e.userId === req.authUser?.id);
-    const reviews = {};
-    for (const entry of entries) {
-      reviews[entry.mediaId] = { ...entry.review, hidden: entry.hidden };
-    }
-    res.json({ success: true, data: reviews });
-  }));
-  router.put("/me/library/:mediaId", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    const user = req.authUser;
-    if (!user) return;
-    if (isMonitorStoredUser(user)) {
-      return safeError(
-        res,
-        403,
-        "Daemon opera como Superusuario de Monitoreo y Soporte; no administra lista personal.",
-        "MONITOR_ACCOUNT_NO_LIBRARY"
-      );
-    }
-    const mediaId = sanitizeText(req.params.mediaId, 120);
-    if (!mediaId) return safeError(res, 400, "T\xEDtulo no v\xE1lido.", "INVALID_MEDIA");
-    const body = req.body?.review || req.body || {};
-    const statuses = ["pendiente", "en_proceso", "terminada"];
-    const status = statuses.includes(body.status) ? body.status : "pendiente";
-    const stars = Math.max(0, Math.min(5, Number(body.stars) || 0));
-    const rewatchOptions = ["si_totalmente", "quizas", "no_suficiente", "jamas"];
-    const wouldRewatch = rewatchOptions.includes(body.wouldRewatch) ? body.wouldRewatch : "quizas";
-    const review = {
-      mediaId,
-      status,
-      stars,
-      year: Number(body.year) || (/* @__PURE__ */ new Date()).getFullYear(),
-      genres: Array.isArray(body.genres) ? body.genres.filter((g) => typeof g === "string").map((g) => sanitizeText(g, 40)).slice(0, 12) : [],
-      evaluation: sanitizeText(body.evaluation, 80),
-      critique: sanitizeMultiline(body.critique, 4e3),
-      director: sanitizeText(body.director, 120),
-      watchedDate: sanitizeText(body.watchedDate, 20),
-      platform: sanitizeText(body.platform, 80),
-      wouldRewatch,
-      favoriteMoment: sanitizeText(body.favoriteMoment, 500),
-      scriptRating: body.scriptRating ? Math.max(1, Math.min(10, Number(body.scriptRating))) : void 0,
-      actingRating: body.actingRating ? Math.max(1, Math.min(10, Number(body.actingRating))) : void 0,
-      directionRating: body.directionRating ? Math.max(1, Math.min(10, Number(body.directionRating))) : void 0,
-      soundtrackRating: body.soundtrackRating ? Math.max(1, Math.min(10, Number(body.soundtrackRating))) : void 0,
-      cinematographyRating: body.cinematographyRating ? Math.max(1, Math.min(10, Number(body.cinematographyRating))) : void 0,
-      pacingRating: body.pacingRating ? Math.max(1, Math.min(10, Number(body.pacingRating))) : void 0,
-      emotionalImpact: body.emotionalImpact ? Math.max(1, Math.min(10, Number(body.emotionalImpact))) : void 0,
-      shortVerdict: sanitizeText(body.shortVerdict, 300),
-      favoriteCharacter: sanitizeText(body.favoriteCharacter, 120),
-      quote: sanitizeText(body.quote, 300),
-      recommendation: ["si", "quizas", "no"].includes(body.recommendation) ? body.recommendation : "si",
-      moodRecommendation: sanitizeText(body.moodRecommendation, 100),
-      tags: Array.isArray(body.tags) ? body.tags.filter((t) => typeof t === "string").map((t) => sanitizeText(t, 50)).slice(0, 15) : [],
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  }
+  if (typeof body.bio === "string") user.bio = sanitizeMultiline(body.bio, 500);
+  if (typeof body.city === "string") user.city = sanitizeText(body.city, 120);
+  if (typeof body.avatar === "string" && body.avatar.length < 8e5) user.avatar = body.avatar;
+  if (Array.isArray(body.favoriteGenres)) {
+    user.favoriteGenres = body.favoriteGenres.filter((g) => typeof g === "string").map((g) => sanitizeText(g, 40)).filter(Boolean).slice(0, 20);
+  }
+  if (Array.isArray(body.platforms)) {
+    user.platforms = body.platforms.filter((p) => typeof p === "string").map((p) => sanitizeText(p, 40)).filter(Boolean).slice(0, 20);
+  }
+  if (body.socialLinks && typeof body.socialLinks === "object") {
+    user.socialLinks = {
+      letterboxd: sanitizeText(body.socialLinks.letterboxd, 200),
+      instagram: sanitizeText(body.socialLinks.instagram, 200),
+      twitter: sanitizeText(body.socialLinks.twitter, 200)
     };
-    const existing = store.library.find((e) => e.userId === user.id && e.mediaId === mediaId);
-    if (existing) {
-      existing.review = review;
-      existing.updatedAt = review.updatedAt;
-      existing.hidden = false;
-    } else {
-      store.library.push({
-        id: randomUUID(),
-        userId: user.id,
-        mediaId,
-        review,
-        hidden: false,
-        updatedAt: review.updatedAt
-      });
-    }
-    await saveStore();
-    res.json({ success: true, data: review });
-  }));
-  router.delete("/me/library/:mediaId", requireAuth, asyncRoute(async (req, res) => {
-    const store = await getStore();
-    if (!req.authUser) return;
-    const mediaId = sanitizeText(req.params.mediaId, 120);
-    store.library = store.library.filter(
-      (e) => !(e.userId === req.authUser?.id && e.mediaId === mediaId)
+  }
+  if (Array.isArray(body.customFields)) {
+    user.customFields = body.customFields.filter((f) => Boolean(f && typeof f === "object")).map((f) => ({
+      id: typeof f.id === "string" ? sanitizeText(f.id, 60) : randomUUID(),
+      label: sanitizeText(f.label, 60),
+      value: sanitizeText(f.value, 200)
+    })).filter((f) => f.label).slice(0, 12);
+  }
+  user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  await saveStore();
+  void syncUserToFirestore(user).catch(() => void 0);
+  res.json({ success: true, data: { user: publicUser(user) } });
+}));
+router3.get("/library", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (!req.authUser) return;
+  if (isMonitorStoredUser(req.authUser)) {
+    return res.json({ success: true, data: {} });
+  }
+  const entries = store.library.filter((e) => e.userId === req.authUser?.id);
+  const reviews = {};
+  for (const entry of entries) {
+    reviews[entry.mediaId] = { ...entry.review, hidden: entry.hidden };
+  }
+  res.json({ success: true, data: reviews });
+}));
+router3.put("/library/:mediaId", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  if (isMonitorStoredUser(user)) {
+    return safeError(
+      res,
+      403,
+      "Daemon opera como Superusuario de Monitoreo y Soporte; no administra lista personal.",
+      "MONITOR_ACCOUNT_NO_LIBRARY"
     );
-    await saveStore();
-    res.json({ success: true });
-  }));
-  router.get("/community/reviews", asyncRoute(async (req, res) => {
+  }
+  const mediaId = sanitizeText(req.params.mediaId, 120);
+  if (!mediaId) return safeError(res, 400, "T\xEDtulo no v\xE1lido.", "INVALID_MEDIA");
+  const body = req.body?.review || req.body || {};
+  const statuses = ["pendiente", "en_proceso", "terminada"];
+  const status = statuses.includes(body.status) ? body.status : "pendiente";
+  const stars = Math.max(0, Math.min(5, Number(body.stars) || 0));
+  const rewatchOptions = ["si_totalmente", "quizas", "no_suficiente", "jamas"];
+  const wouldRewatch = rewatchOptions.includes(body.wouldRewatch) ? body.wouldRewatch : "quizas";
+  const review = {
+    mediaId,
+    status,
+    stars,
+    year: Number(body.year) || (/* @__PURE__ */ new Date()).getFullYear(),
+    genres: Array.isArray(body.genres) ? body.genres.filter((g) => typeof g === "string").map((g) => sanitizeText(g, 40)).slice(0, 12) : [],
+    evaluation: sanitizeText(body.evaluation, 80),
+    critique: sanitizeMultiline(body.critique, 4e3),
+    director: sanitizeText(body.director, 120),
+    watchedDate: sanitizeText(body.watchedDate, 20),
+    platform: sanitizeText(body.platform, 80),
+    wouldRewatch,
+    favoriteMoment: sanitizeText(body.favoriteMoment, 500),
+    scriptRating: body.scriptRating ? Math.max(1, Math.min(10, Number(body.scriptRating))) : void 0,
+    actingRating: body.actingRating ? Math.max(1, Math.min(10, Number(body.actingRating))) : void 0,
+    directionRating: body.directionRating ? Math.max(1, Math.min(10, Number(body.directionRating))) : void 0,
+    soundtrackRating: body.soundtrackRating ? Math.max(1, Math.min(10, Number(body.soundtrackRating))) : void 0,
+    cinematographyRating: body.cinematographyRating ? Math.max(1, Math.min(10, Number(body.cinematographyRating))) : void 0,
+    pacingRating: body.pacingRating ? Math.max(1, Math.min(10, Number(body.pacingRating))) : void 0,
+    emotionalImpact: body.emotionalImpact ? Math.max(1, Math.min(10, Number(body.emotionalImpact))) : void 0,
+    shortVerdict: sanitizeText(body.shortVerdict, 300),
+    favoriteCharacter: sanitizeText(body.favoriteCharacter, 120),
+    quote: sanitizeText(body.quote, 300),
+    recommendation: ["si", "quizas", "no"].includes(body.recommendation) ? body.recommendation : "si",
+    moodRecommendation: sanitizeText(body.moodRecommendation, 100),
+    tags: Array.isArray(body.tags) ? body.tags.filter((t) => typeof t === "string").map((t) => sanitizeText(t, 50)).slice(0, 15) : [],
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  const existing = store.library.find((e) => e.userId === user.id && e.mediaId === mediaId);
+  if (existing) {
+    existing.review = review;
+    existing.updatedAt = review.updatedAt;
+    existing.hidden = false;
+  } else {
+    store.library.push({
+      id: randomUUID(),
+      userId: user.id,
+      mediaId,
+      review,
+      hidden: false,
+      updatedAt: review.updatedAt
+    });
+  }
+  await saveStore();
+  res.json({ success: true, data: review });
+}));
+router3.delete("/library/:mediaId", requireAuth, asyncRoute(async (req, res) => {
+  const store = await getStore();
+  if (!req.authUser) return;
+  const mediaId = sanitizeText(req.params.mediaId, 120);
+  store.library = store.library.filter(
+    (e) => !(e.userId === req.authUser?.id && e.mediaId === mediaId)
+  );
+  await saveStore();
+  res.json({ success: true });
+}));
+
+// server/routes/communityRoutes.ts
+import { Router as Router4 } from "express";
+var router4 = Router4();
+router4.get(
+  "/reviews",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const mediaId = sanitizeText(req.query.mediaId, 120);
     const items = store.reviews.filter((r) => !r.hidden && !r.deleted && (!mediaId || r.mediaId === mediaId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 500).map((r) => ({
@@ -4720,19 +4356,35 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       likes: r.likes
     }));
     res.json({ success: true, data: items });
-  }));
-  router.post("/community/reviews", requireAuth, asyncRoute(async (req, res) => {
+  })
+);
+router4.post(
+  "/reviews",
+  requireAuth,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const user = req.authUser;
     if (!user) return;
     if (!store.settings.communityCommentsEnabled) {
-      return safeError(res, 403, "Los comentarios de la comunidad est\xE1n desactivados.", "COMMENTS_DISABLED");
+      safeError(
+        res,
+        403,
+        "Los comentarios de la comunidad est\xE1n desactivados.",
+        "COMMENTS_DISABLED"
+      );
+      return;
     }
     const mediaId = sanitizeText(req.body?.mediaId, 120);
     const comment = sanitizeMultiline(req.body?.comment, 2e3);
     const rating = Math.max(1, Math.min(5, Math.round(Number(req.body?.rating) || 5)));
-    if (!mediaId) return safeError(res, 400, "T\xEDtulo no v\xE1lido.", "INVALID_MEDIA");
-    if (!comment) return safeError(res, 400, "Escribe un comentario.", "INVALID_COMMENT");
+    if (!mediaId) {
+      safeError(res, 400, "T\xEDtulo no v\xE1lido.", "INVALID_MEDIA");
+      return;
+    }
+    if (!comment) {
+      safeError(res, 400, "Escribe un comentario.", "INVALID_COMMENT");
+      return;
+    }
     const record = {
       id: randomUUID(),
       mediaId,
@@ -4763,13 +4415,20 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         likes: 0
       }
     });
-  }));
-  router.post("/community/reviews/:id/like", requireAuth, asyncRoute(async (req, res) => {
+  })
+);
+router4.post(
+  "/reviews/:id/like",
+  requireAuth,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const user = req.authUser;
     if (!user) return;
     const review = store.reviews.find((r) => r.id === req.params.id && !r.deleted);
-    if (!review) return safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+    if (!review) {
+      safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+      return;
+    }
     const index = review.likedBy.indexOf(user.id);
     let liked;
     if (index >= 0) {
@@ -4782,12 +4441,180 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     review.likes = review.likedBy.length;
     await saveStore();
     res.json({ success: true, data: { liked, likes: review.likes } });
-  }));
-  router.get("/community/stats", asyncRoute(async (_req, res) => {
+  })
+);
+router4.get(
+  "/stats",
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     res.json({ success: true, data: buildStats(store) });
-  }));
-  router.get("/settings/public", asyncRoute(async (_req, res) => {
+  })
+);
+
+// server/routes/testimonialRoutes.ts
+import { Router as Router5 } from "express";
+var router5 = Router5();
+router5.get(
+  "/",
+  asyncRoute(async (_req, res) => {
+    const store = await getStore();
+    const items = [...store.testimonials].sort(
+      (a, b) => b.likes - a.likes || b.createdAt.localeCompare(a.createdAt)
+    );
+    res.json({ success: true, data: items });
+  })
+);
+router5.post(
+  "/",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const store = await getStore();
+    const user = req.authUser;
+    if (!user) return;
+    const content = sanitizeMultiline(req.body?.content, 1200);
+    if (!content) {
+      safeError(res, 400, "Escribe tu opini\xF3n.", "INVALID_CONTENT");
+      return;
+    }
+    const rating = Number(req.body?.rating);
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      safeError(res, 400, "Selecciona una calificaci\xF3n de 1 a 5.", "INVALID_RATING");
+      return;
+    }
+    const testimonial = {
+      id: randomUUID(),
+      userId: user.id,
+      userName: user.name,
+      userAvatar: user.avatar,
+      userRole: user.role,
+      rating: Math.round(rating),
+      highlightFeature: sanitizeText(req.body?.highlightFeature, 100) || "General",
+      content,
+      dateStr: "Hoy",
+      likes: 0,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    store.testimonials.unshift(testimonial);
+    if (store.testimonials.length > 500) store.testimonials.length = 500;
+    await saveStore();
+    res.json({ success: true, data: testimonial });
+  })
+);
+
+// server/routes/contactRoutes.ts
+import { Router as Router6 } from "express";
+var router6 = Router6();
+router6.post(
+  "/",
+  asyncRoute(async (req, res) => {
+    const store = await getStore();
+    const name = sanitizeText(req.body?.name, 100);
+    const email = sanitizeText(req.body?.email, 160).toLowerCase();
+    const category = sanitizeText(req.body?.category, 60) || "Soporte T\xE9cnico";
+    const subject = sanitizeText(req.body?.subject, 160);
+    const message = sanitizeMultiline(req.body?.message, 4e3);
+    if (!name || !message) {
+      safeError(res, 400, "Nombre y mensaje son obligatorios.", "INVALID_TICKET");
+      return;
+    }
+    const emailValidationError = getEmailValidationError(email);
+    if (emailValidationError) {
+      safeError(res, 400, emailValidationError, "INVALID_EMAIL");
+      return;
+    }
+    const rawPriority = sanitizeText(req.body?.priority, 20);
+    const priority = rawPriority === "baja" || rawPriority === "alta" ? rawPriority : req.body?.urgency === "alta" ? "alta" : "media";
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const ticket = {
+      id: sanitizeText(req.body?.id, 100) || `tkt_${randomUUID().slice(0, 12)}`,
+      ticketCode: `TV-${Math.floor(1e4 + Math.random() * 9e4)}`,
+      userId: req.authUser?.id || null,
+      name,
+      email,
+      category,
+      subject: subject || "Consulta general",
+      message,
+      urgency: priority === "alta" ? "alta" : "normal",
+      priority,
+      status: "abierto",
+      createdAt: now,
+      updatedAt: now
+    };
+    store.tickets.unshift(ticket);
+    if (store.tickets.length > 1e3) store.tickets.length = 1e3;
+    await saveStore();
+    res.json({ success: true, data: ticket });
+  })
+);
+router6.get(
+  "/",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const store = await getStore();
+    const user = req.authUser;
+    if (!user) return;
+    const isStaff = user.role === "owner" || user.role === "admin" || isMonitorStoredUser(user);
+    const items = store.tickets.filter((t) => isStaff || t.userId === user.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    res.json({ success: true, data: items });
+  })
+);
+router6.get(
+  "/:id",
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const store = await getStore();
+    const user = req.authUser;
+    if (!user) return;
+    const ticket = store.tickets.find((t) => t.id === req.params.id);
+    if (!ticket) {
+      safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+      return;
+    }
+    const isStaff = user.role === "owner" || user.role === "admin" || isMonitorStoredUser(user);
+    if (!isStaff && ticket.userId !== user.id) {
+      safeError(res, 403, "No tienes permiso para ver este ticket.", "FORBIDDEN");
+      return;
+    }
+    res.json({ success: true, data: ticket });
+  })
+);
+router6.patch(
+  "/:id",
+  staffOnly,
+  asyncRoute(async (req, res) => {
+    const store = await getStore();
+    const actor = req.authUser;
+    if (!actor) return;
+    const ticket = store.tickets.find((t) => t.id === req.params.id);
+    if (!ticket) {
+      safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+      return;
+    }
+    const validStatuses = ["abierto", "en_revision", "resuelto", "cerrado"];
+    const validPriorities = ["baja", "media", "alta"];
+    if (validStatuses.includes(req.body?.status)) {
+      ticket.status = req.body.status;
+    }
+    if (validPriorities.includes(req.body?.priority)) {
+      ticket.priority = req.body.priority;
+      ticket.urgency = req.body.priority === "alta" ? "alta" : "normal";
+    }
+    if (typeof req.body?.adminNote === "string") {
+      ticket.adminNote = sanitizeMultiline(req.body.adminNote, 2e3);
+    }
+    ticket.resolvedBy = sanitizeText(req.body?.resolvedBy, 128) || actor.name;
+    ticket.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    await saveStore();
+    res.json({ success: true, data: ticket });
+  })
+);
+
+// server/routes/settingsRoutes.ts
+import { Router as Router7 } from "express";
+var router7 = Router7();
+router7.get(
+  "/public",
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     res.json({
       success: true,
@@ -4803,8 +4630,16 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         monitorModeEnforced: store.settings.monitorModeEnforced
       }
     });
-  }));
-  router.get("/admin/users", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+
+// server/routes/adminRoutes.ts
+import { Router as Router8 } from "express";
+var router8 = Router8();
+router8.get(
+  "/users",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const search = sanitizeText(req.query.search, 100).toLowerCase();
     const roleFilter = sanitizeText(req.query.role, 20);
@@ -4826,13 +4661,16 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         }
         const name = cloud.displayName || email.split("@")[0] || "Cin\xE9filo";
         const createdAt = cloud.createdAt || (/* @__PURE__ */ new Date()).toISOString();
+        const usernameBase = name.toLowerCase().replace(/[^a-z0-9._-]/g, "") || email.split("@")[0];
+        const username = usernameBase.slice(0, 30);
+        const defaultAvatar = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
         const newRow = {
           id: cloud.uid,
           name,
-          username: name.toLowerCase().replace(/[^a-z0-9._-]/g, "") || email.split("@")[0],
+          username,
           email: cloud.email,
           role: "user",
-          avatar: cloud.photoURL || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
+          avatar: cloud.photoURL || defaultAvatar,
           bio: "",
           favoriteGenres: cloud.favoriteGenres,
           city: "",
@@ -4862,8 +4700,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       return true;
     }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     res.json({ success: true, data: items });
-  }));
-  router.post("/admin/users", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/users",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -4874,16 +4716,27 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     const requestedRole = sanitizeText(req.body?.role, 20);
     const role = requestedRole === "admin" && actor.role === "owner" ? "admin" : "user";
     const firebaseUid = sanitizeText(req.body?.firebaseUid, 128) || null;
-    if (!name) return safeError(res, 400, "Indica el nombre del usuario.", "INVALID_NAME");
+    if (!name) {
+      safeError(res, 400, "Indica el nombre del usuario.", "INVALID_NAME");
+      return;
+    }
     const emailErr = getEmailValidationError(email);
-    if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
+    if (emailErr) {
+      safeError(res, 400, emailErr, "INVALID_EMAIL");
+      return;
+    }
     const passwordError = validatePassword(password);
-    if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
+    if (passwordError) {
+      safeError(res, 400, passwordError, "INVALID_PASSWORD");
+      return;
+    }
     if (findUserByEmail(store, email)) {
-      return safeError(res, 409, "Ya existe un usuario con este correo.", "EMAIL_IN_USE");
+      safeError(res, 409, "Ya existe un usuario con este correo.", "EMAIL_IN_USE");
+      return;
     }
     if (rawUsername && findUserByIdentifier(store, rawUsername)) {
-      return safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso.", "USERNAME_IN_USE");
+      safeError(res, 409, "Este nombre de usuario ya est\xE1 en uso.", "USERNAME_IN_USE");
+      return;
     }
     const user = createUserRecord({
       id: firebaseUid || void 0,
@@ -4916,12 +4769,17 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     await saveStore();
     void syncUserToFirestore(user).catch(() => void 0);
     res.json({ success: true, data: publicUser(user) });
-  }));
-  router.post("/admin/sync-users", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/sync-users",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const incoming = Array.isArray(req.body?.users) ? req.body.users : [];
     if (incoming.length === 0) {
-      return safeError(res, 400, "No se recibieron usuarios para sincronizar.", "EMPTY_SYNC");
+      safeError(res, 400, "No se recibieron usuarios para sincronizar.", "EMPTY_SYNC");
+      return;
     }
     const takenUsernames = new Set(store.users.map((u) => (u.username || "").toLowerCase()));
     const uniqueUsername = (base) => {
@@ -4990,7 +4848,6 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         name,
         username: uniqueUsername(name || email.split("@")[0]),
         email,
-        // Contraseña vacía: se valida contra Firebase Auth al entrar.
         passwordHash: "",
         salt: "",
         role: "user",
@@ -5024,15 +4881,23 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       success: true,
       data: { created, updated, skipped, total: store.users.length }
     });
-  }));
-  router.post("/admin/users/:id/block", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/users/:id/block",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     const target = findUserById(store, req.params.id);
     if (!actor) return;
-    if (!target) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+    if (!target) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
     if (!canManageTarget(actor, target)) {
-      return safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      return;
     }
     target.blocked = true;
     target.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -5057,15 +4922,23 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: publicUser(target) });
-  }));
-  router.post("/admin/users/:id/unblock", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/users/:id/unblock",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     const target = findUserById(store, req.params.id);
     if (!actor) return;
-    if (!target) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+    if (!target) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
     if (!canManageTarget(actor, target)) {
-      return safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      return;
     }
     target.blocked = false;
     target.failedLoginCount = 0;
@@ -5091,15 +4964,23 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: publicUser(target) });
-  }));
-  router.post("/admin/users/:id/reset-password", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/users/:id/reset-password",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     const target = findUserById(store, req.params.id);
     if (!actor) return;
-    if (!target) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+    if (!target) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
     if (!canManageTarget(actor, target)) {
-      return safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      return;
     }
     const temporaryPassword = generateTemporaryPassword();
     const { salt, hash } = hashPassword(temporaryPassword);
@@ -5135,15 +5016,23 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       data: { user: publicUser(target), temporaryPassword },
       message: "Contrase\xF1a temporal generada. Mu\xE9strala al usuario por un canal seguro."
     });
-  }));
-  router.post("/admin/users/:id/force-logout", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/users/:id/force-logout",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     const target = findUserById(store, req.params.id);
     if (!actor) return;
-    if (!target) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+    if (!target) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
     if (!canManageTarget(actor, target)) {
-      return safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      safeError(res, 403, "No puedes gestionar este usuario.", "FORBIDDEN");
+      return;
     }
     detachSessionsForUser(store, target.id);
     addLog(store, {
@@ -5166,8 +5055,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true });
-  }));
-  router.get("/admin/moderation", staffOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router8.get(
+  "/moderation",
+  staffOnly,
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     const comments = store.reviews.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => ({
       id: r.id,
@@ -5203,8 +5096,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       };
     });
     res.json({ success: true, data: [...comments, ...reviews] });
-  }));
-  router.post("/admin/moderation/:id/hide", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/moderation/:id/hide",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5212,7 +5109,10 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     const reason = sanitizeText(req.body?.reason, 300);
     if (type === "review") {
       const entry = store.library.find((e) => e.id === req.params.id);
-      if (!entry) return safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+      if (!entry) {
+        safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+        return;
+      }
       entry.hidden = true;
       entry.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       addAudit(store, {
@@ -5234,10 +5134,14 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         ip: getClientIp(req)
       });
       await saveStore();
-      return res.json({ success: true });
+      res.json({ success: true });
+      return;
     }
     const review = store.reviews.find((r) => r.id === req.params.id);
-    if (!review) return safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+    if (!review) {
+      safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+      return;
+    }
     review.hidden = true;
     review.moderatedBy = actor.id;
     review.moderationReason = reason;
@@ -5261,15 +5165,22 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true });
-  }));
-  router.post("/admin/moderation/:id/unhide", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/moderation/:id/unhide",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
     const type = sanitizeText(req.body?.type, 20) || "comment";
     if (type === "review") {
       const entry = store.library.find((e) => e.id === req.params.id);
-      if (!entry) return safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+      if (!entry) {
+        safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+        return;
+      }
       entry.hidden = false;
       entry.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       addAudit(store, {
@@ -5282,10 +5193,14 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         result: "success"
       });
       await saveStore();
-      return res.json({ success: true });
+      res.json({ success: true });
+      return;
     }
     const review = store.reviews.find((r) => r.id === req.params.id);
-    if (!review) return safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+    if (!review) {
+      safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+      return;
+    }
     review.hidden = false;
     review.moderatedBy = void 0;
     review.moderationReason = void 0;
@@ -5300,8 +5215,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true });
-  }));
-  router.delete("/admin/moderation/:id", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.delete(
+  "/moderation/:id",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5309,7 +5228,10 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     const reason = sanitizeText(req.body?.reason, 300);
     if (type === "review") {
       const entry = store.library.find((e) => e.id === req.params.id);
-      if (!entry) return safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+      if (!entry) {
+        safeError(res, 404, "Rese\xF1a no encontrada.", "NOT_FOUND");
+        return;
+      }
       entry.review = { ...entry.review, critique: "" };
       entry.hidden = true;
       entry.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -5324,10 +5246,14 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         details: reason || void 0
       });
       await saveStore();
-      return res.json({ success: true });
+      res.json({ success: true });
+      return;
     }
     const review = store.reviews.find((r) => r.id === req.params.id);
-    if (!review) return safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+    if (!review) {
+      safeError(res, 404, "Comentario no encontrado.", "NOT_FOUND");
+      return;
+    }
     review.deleted = true;
     review.hidden = true;
     review.moderatedBy = actor.id;
@@ -5352,23 +5278,39 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true });
-  }));
-  router.get("/admin/settings", staffOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router8.get(
+  "/settings",
+  staffOnly,
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     res.json({ success: true, data: store.settings });
-  }));
-  router.put("/admin/settings", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.put(
+  "/settings",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
     const body = req.body || {};
     const settings = store.settings;
-    if (typeof body.portalName === "string") settings.portalName = sanitizeText(body.portalName, 80) || settings.portalName;
+    if (typeof body.portalName === "string") {
+      settings.portalName = sanitizeText(body.portalName, 80) || settings.portalName;
+    }
     if (typeof body.tagline === "string") settings.tagline = sanitizeText(body.tagline, 160);
     if (typeof body.logoUrl === "string") settings.logoUrl = sanitizeText(body.logoUrl, 300);
-    if (typeof body.communityCommentsEnabled === "boolean") settings.communityCommentsEnabled = body.communityCommentsEnabled;
-    if (typeof body.allowPublicRegistration === "boolean") settings.allowPublicRegistration = body.allowPublicRegistration;
-    if (typeof body.monitorModeEnforced === "boolean") settings.monitorModeEnforced = body.monitorModeEnforced;
+    if (typeof body.communityCommentsEnabled === "boolean") {
+      settings.communityCommentsEnabled = body.communityCommentsEnabled;
+    }
+    if (typeof body.allowPublicRegistration === "boolean") {
+      settings.allowPublicRegistration = body.allowPublicRegistration;
+    }
+    if (typeof body.monitorModeEnforced === "boolean") {
+      settings.monitorModeEnforced = body.monitorModeEnforced;
+    }
     if (body.modules && typeof body.modules === "object") {
       settings.modules = mergePortalModules({ ...settings.modules, ...body.modules });
     }
@@ -5398,8 +5340,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: settings });
-  }));
-  router.get("/admin/tickets", staffOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router8.get(
+  "/tickets",
+  staffOnly,
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     const tickets = store.tickets.map((t) => ({
       id: t.id,
@@ -5419,13 +5365,20 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       source: "server"
     }));
     res.json({ success: true, data: tickets });
-  }));
-  router.patch("/admin/tickets/:id", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.patch(
+  "/tickets/:id",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
     const ticket = store.tickets.find((t) => t.id === req.params.id);
-    if (!ticket) return safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+    if (!ticket) {
+      safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+      return;
+    }
     const validStatuses = ["abierto", "en_revision", "resuelto", "cerrado"];
     const validPriorities = ["baja", "media", "alta"];
     if (validStatuses.includes(req.body?.status)) {
@@ -5452,24 +5405,31 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: ticket });
-  }));
-  router.delete("/admin/tickets/:id", staffOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.delete(
+  "/tickets/:id",
+  staffOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const before = store.tickets.length;
     store.tickets = store.tickets.filter((t) => t.id !== req.params.id);
     if (store.tickets.length === before) {
-      return safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+      safeError(res, 404, "Ticket no encontrado.", "NOT_FOUND");
+      return;
     }
     await saveStore();
     res.json({ success: true });
-  }));
-  router.post("/admin/cleanup-monitor-library", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router8.post(
+  "/cleanup-monitor-library",
+  ownerOnly,
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
-    const monitorIds = new Set(
-      store.users.filter((u) => isMonitorStoredUser(u)).map((u) => u.id)
-    );
+    const monitorIds = new Set(store.users.filter((u) => isMonitorStoredUser(u)).map((u) => u.id));
     const before = store.library.length;
     store.library = store.library.filter((entry) => !monitorIds.has(entry.userId));
     const removedCount = before - store.library.length;
@@ -5483,15 +5443,37 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: { removedCount } });
-  }));
-  router.get("/admin/history", staffOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router8.get(
+  "/history",
+  staffOnly,
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     const items = store.audit.filter(
       (a) => a.action.startsWith("moderation.") || a.action.startsWith("user.")
     );
     res.json({ success: true, data: items.slice(0, 500) });
-  }));
-  router.get("/owner/billing", ownerOnly, asyncRoute(async (_req, res) => {
+  })
+);
+
+// server/routes/ownerRoutes.ts
+import dns from "node:dns/promises";
+import { Router as Router9 } from "express";
+var router9 = Router9();
+router9.use(ownerOnly);
+var credentialFields = [
+  "stripeSecretKey",
+  "stripeWebhookSecret",
+  "smtpHost",
+  "smtpPort",
+  "smtpUser",
+  "smtpPassword",
+  "emailFrom"
+];
+router9.get(
+  "/billing",
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     const stripeSecret = await decryptSecret(store.secrets.stripeSecretKey || "");
     res.json({
@@ -5503,8 +5485,11 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         webhookConfigured: Boolean(await decryptSecret(store.secrets.stripeWebhookSecret || ""))
       }
     });
-  }));
-  router.put("/owner/billing", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.put(
+  "/billing",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5533,17 +5518,11 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: store.billing });
-  }));
-  const credentialFields = [
-    "stripeSecretKey",
-    "stripeWebhookSecret",
-    "smtpHost",
-    "smtpPort",
-    "smtpUser",
-    "smtpPassword",
-    "emailFrom"
-  ];
-  router.get("/owner/credentials", ownerOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router9.get(
+  "/credentials",
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
     const result = {};
     for (const field of credentialFields) {
@@ -5551,8 +5530,11 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       result[field] = { configured: Boolean(value), masked: value ? maskSecret(value) : "" };
     }
     res.json({ success: true, data: result });
-  }));
-  router.put("/owner/credentials", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.put(
+  "/credentials",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5584,48 +5566,75 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, message: "Credenciales guardadas de forma cifrada." });
-  }));
-  router.post("/owner/credentials/test", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.post(
+  "/credentials/test",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const provider = sanitizeText(req.body?.provider, 20);
     if (provider === "stripe") {
       const secret = await decryptSecret(store.secrets.stripeSecretKey || "");
-      if (!secret) return safeError(res, 400, "Stripe no est\xE1 configurado.", "NOT_CONFIGURED");
+      if (!secret) {
+        safeError(res, 400, "Stripe no est\xE1 configurado.", "NOT_CONFIGURED");
+        return;
+      }
       const valid = /^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(secret);
-      return res.json({
+      res.json({
         success: true,
-        data: { ok: valid, message: valid ? "Clave de Stripe con formato v\xE1lido." : "La clave de Stripe no tiene un formato v\xE1lido." }
+        data: {
+          ok: valid,
+          message: valid ? "Clave de Stripe con formato v\xE1lido." : "La clave de Stripe no tiene un formato v\xE1lido."
+        }
       });
+      return;
     }
     if (provider === "smtp") {
       const host = await decryptSecret(store.secrets.smtpHost || "");
       const user = await decryptSecret(store.secrets.smtpUser || "");
       const password = await decryptSecret(store.secrets.smtpPassword || "");
       if (!host || !user || !password) {
-        return safeError(res, 400, "La configuraci\xF3n SMTP est\xE1 incompleta.", "NOT_CONFIGURED");
+        safeError(res, 400, "La configuraci\xF3n SMTP est\xE1 incompleta.", "NOT_CONFIGURED");
+        return;
       }
       try {
         await dns.lookup(host);
-        return res.json({ success: true, data: { ok: true, message: `Host SMTP resuelto correctamente (${host}).` } });
+        res.json({
+          success: true,
+          data: { ok: true, message: `Host SMTP resuelto correctamente (${host}).` }
+        });
       } catch {
-        return res.json({ success: true, data: { ok: false, message: "No se pudo resolver el host SMTP." } });
+        res.json({ success: true, data: { ok: false, message: "No se pudo resolver el host SMTP." } });
       }
+      return;
     }
-    return safeError(res, 400, "Proveedor no soportado.", "INVALID_PROVIDER");
-  }));
-  router.get("/owner/logs", ownerOnly, asyncRoute(async (req, res) => {
+    safeError(res, 400, "Proveedor no soportado.", "INVALID_PROVIDER");
+  })
+);
+router9.get(
+  "/logs",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const category = sanitizeText(req.query.category, 30);
     const level = sanitizeText(req.query.level, 20);
     const items = store.logs.filter((l) => (!category || l.category === category) && (!level || l.level === level)).slice(0, 500);
     res.json({ success: true, data: items });
-  }));
-  router.get("/owner/admins", ownerOnly, asyncRoute(async (_req, res) => {
+  })
+);
+router9.get(
+  "/admins",
+  asyncRoute(async (_req, res) => {
     const store = await getStore();
-    const admins = store.users.filter((u) => u.role === "admin").map((u) => ({ ...publicUser(u), sessionsCount: store.sessions.filter((s) => s.userId === u.id).length }));
+    const admins = store.users.filter((u) => u.role === "admin").map((u) => ({
+      ...publicUser(u),
+      sessionsCount: store.sessions.filter((s) => s.userId === u.id).length
+    }));
     res.json({ success: true, data: admins });
-  }));
-  router.post("/owner/admins", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.post(
+  "/admins",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5634,13 +5643,23 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
       const name = sanitizeText(req.body?.name, 80);
       const email2 = sanitizeText(req.body?.email, 160).toLowerCase();
       const password = typeof req.body?.password === "string" ? req.body.password : "";
-      if (!name) return safeError(res, 400, "Indica el nombre del administrador.", "INVALID_NAME");
+      if (!name) {
+        safeError(res, 400, "Indica el nombre del administrador.", "INVALID_NAME");
+        return;
+      }
       const emailErr = getEmailValidationError(email2);
-      if (emailErr) return safeError(res, 400, emailErr, "INVALID_EMAIL");
+      if (emailErr) {
+        safeError(res, 400, emailErr, "INVALID_EMAIL");
+        return;
+      }
       const passwordError = validatePassword(password);
-      if (passwordError) return safeError(res, 400, passwordError, "INVALID_PASSWORD");
+      if (passwordError) {
+        safeError(res, 400, passwordError, "INVALID_PASSWORD");
+        return;
+      }
       if (findUserByEmail(store, email2)) {
-        return safeError(res, 409, "Ya existe una cuenta con este correo.", "EMAIL_IN_USE");
+        safeError(res, 409, "Ya existe una cuenta con este correo.", "EMAIL_IN_USE");
+        return;
       }
       const user2 = createUserRecord({ name, email: email2, password, role: "admin" });
       store.users.push(user2);
@@ -5663,12 +5682,19 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         result: "success"
       });
       await saveStore();
-      return res.json({ success: true, data: publicUser(user2) });
+      res.json({ success: true, data: publicUser(user2) });
+      return;
     }
     const email = sanitizeText(req.body?.email, 160).toLowerCase();
     const user = findUserByEmail(store, email);
-    if (!user) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
-    if (user.role === "owner") return safeError(res, 400, "El propietario no puede ser promovido.", "INVALID_TARGET");
+    if (!user) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
+    if (user.role === "owner") {
+      safeError(res, 400, "El propietario no puede ser promovido.", "INVALID_TARGET");
+      return;
+    }
     user.role = "admin";
     user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
     addLog(store, {
@@ -5691,15 +5717,22 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: publicUser(user) });
-  }));
-  router.delete("/owner/admins/:id", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.delete(
+  "/admins/:id",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
     const target = findUserById(store, req.params.id);
-    if (!target) return safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+    if (!target) {
+      safeError(res, 404, "Usuario no encontrado.", "NOT_FOUND");
+      return;
+    }
     if (target.role !== "admin") {
-      return safeError(res, 400, "El usuario no es administrador.", "INVALID_TARGET");
+      safeError(res, 400, "El usuario no es administrador.", "INVALID_TARGET");
+      return;
     }
     target.role = "user";
     target.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -5723,8 +5756,11 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: publicUser(target) });
-  }));
-  router.post("/owner/transfer-ownership", ownerOnly, asyncRoute(async (req, res) => {
+  })
+);
+router9.post(
+  "/transfer-ownership",
+  asyncRoute(async (req, res) => {
     const store = await getStore();
     const actor = req.authUser;
     if (!actor) return;
@@ -5734,11 +5770,18 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     const confirmation = sanitizeText(req.body?.confirmation, 60);
     const doubleConfirm = Boolean(req.body?.doubleConfirm);
     const target = targetId ? findUserById(store, targetId) : findUserByEmail(store, email);
-    if (!target) return safeError(res, 404, "Usuario destino no encontrado.", "NOT_FOUND");
-    if (target.id === actor.id) {
-      return safeError(res, 400, "No puedes transferir la propiedad a ti mismo.", "INVALID_TARGET");
+    if (!target) {
+      safeError(res, 404, "Usuario destino no encontrado.", "NOT_FOUND");
+      return;
     }
-    if (target.blocked) return safeError(res, 400, "El usuario destino est\xE1 bloqueado.", "INVALID_TARGET");
+    if (target.id === actor.id) {
+      safeError(res, 400, "No puedes transferir la propiedad a ti mismo.", "INVALID_TARGET");
+      return;
+    }
+    if (target.blocked) {
+      safeError(res, 400, "El usuario destino est\xE1 bloqueado.", "INVALID_TARGET");
+      return;
+    }
     if (!verifyPassword(password, actor.salt, actor.passwordHash)) {
       addLog(store, {
         level: "security",
@@ -5749,10 +5792,12 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
         ip: getClientIp(req)
       });
       await saveStore();
-      return safeError(res, 401, "La contrase\xF1a actual no es correcta.", "INVALID_PASSWORD");
+      safeError(res, 401, "La contrase\xF1a actual no es correcta.", "INVALID_PASSWORD");
+      return;
     }
     if (confirmation !== "TRANSFERIR PROPIEDAD" || !doubleConfirm) {
-      return safeError(res, 400, "Debes confirmar la transferencia por doble v\xEDa.", "CONFIRMATION_REQUIRED");
+      safeError(res, 400, "Debes confirmar la transferencia por doble v\xEDa.", "CONFIRMATION_REQUIRED");
+      return;
     }
     target.role = "owner";
     target.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -5778,20 +5823,319 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
     });
     await saveStore();
     res.json({ success: true, data: { user: publicUser(actor), newOwner: publicUser(target) } });
-  }));
-  return router;
+  })
+);
+
+// server/routes/aiRoutes.ts
+import { Router as Router10 } from "express";
+var router10 = Router10();
+router10.post("/assistant", aiRateLimiter, asyncRoute(async (req, res) => {
+  const { message, history = [], context = {} } = req.body || {};
+  if (!message || typeof message !== "string") {
+    return safeError(res, 400, "Mensaje requerido.", "INVALID_MESSAGE");
+  }
+  const geminiApiKey = process.env.GEMINI_API_KEY;
+  if (!geminiApiKey) {
+    return res.json({
+      success: true,
+      reply: "El asistente IA no est\xE1 configurado (falta GEMINI_API_KEY). Puedo ayudarte con informaci\xF3n b\xE1sica sobre la app."
+    });
+  }
+  try {
+    const { GoogleGenAI } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+    const systemInstruction = `Eres "ScreenLog AI", el asistente oficial de TakeVault Pro. Ayuda a los usuarios a navegar la app, usar sus funciones y dar recomendaciones cin\xE9filas.
+Contexto: Usuario ${context.userName || "Usuario"}, pesta\xF1a activa: ${context.activeTab || "inicio"}, t\xEDtulos en lista: ${context.listCount || 0}.
+Responde en espa\xF1ol, tono amable y cin\xE9filo.`;
+    const contents = [
+      ...history.slice(-6).map((h) => ({
+        role: h.role === "assistant" ? "model" : "user",
+        parts: [{ text: String(h.text || h.content || "") }]
+      })),
+      { role: "user", parts: [{ text: message }] }
+    ];
+    const geminiResponse = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents,
+      config: { systemInstruction, temperature: 0.7 }
+    });
+    const replyText = geminiResponse.text || "";
+    if (replyText.trim()) return res.json({ success: true, reply: replyText });
+  } catch (e) {
+    console.warn("Gemini assistant error:", e);
+  }
+  const q = message.toLowerCase();
+  let fallbackReply = "\u{1F44B} \xA1Hola! Soy ScreenLog AI. Puedo ayudarte con la app. Preg\xFAntame sobre c\xF3mo a\xF1adir t\xEDtulos, usar filtros, ver estad\xEDsticas o recomendar pel\xEDculas.";
+  if (q.includes("lista") || q.includes("agregar") || q.includes("a\xF1adir")) {
+    fallbackReply = '\u{1F3AC} **C\xF3mo agregar a Mi Lista:**\n1. Ve a Explorar o Inicio y haz clic en cualquier t\xEDtulo.\n2. Selecciona estado: Pendiente, En Proceso o Terminada.\n3. Si es Terminada, podr\xE1s calificar, a\xF1adir plataforma, fecha y escribir tu cr\xEDtica.\n4. Pulsa "Mi Lista" en la navbar para ver tu colecci\xF3n.';
+  } else if (q.includes("filtro") || q.includes("catalogo") || q.includes("a\xF1o") || q.includes("g\xE9nero")) {
+    fallbackReply = '\u{1F50D} **Filtros del Cat\xE1logo:**\n- G\xE9nero: p\xEDldoras r\xE1pidas (Ciencia Ficci\xF3n, Drama, etc.)\n- A\xF1o: d\xE9cadas (2020s, 2010s) o a\xF1o exacto\n- Calificaci\xF3n m\xEDnima: 3.0+, 4.0+, 4.5+, 4.8+\n- Plataforma: Netflix, Max, Prime, Disney+, etc.\n- Orden: por rating, popularidad, a\xF1o, t\xEDtulo\n- Bot\xF3n "Restablecer" para limpiar filtros.';
+  } else if (q.includes("estad\xEDstica") || q.includes("gr\xE1fico")) {
+    fallbackReply = "\u{1F4CA} **Panel de Estad\xEDsticas:**\n- Gr\xE1fico de barras (Recharts) con pel\xEDculas vistas por g\xE9nero\n- Filtros: Vistas/Terminadas, Solo Pel\xEDculas, Toda Mi Lista\n- Tooltips con estrellas promedio\n- Click en barra para desglose interactivo";
+  } else if (q.includes("recomiend") || q.includes("qu\xE9 ver")) {
+    fallbackReply = "\u{1F37F} **Recomendaciones:**\n1. **Oppenheimer (2023)** - Drama/Historia 4.8\u2605 (Max)\n2. **Dune: Parte Dos (2024)** - Ciencia Ficci\xF3n 4.9\u2605\n3. **Spider-Man: A Trav\xE9s del Spider-Verso (2023)** - Animaci\xF3n 4.8\u2605\n4. **Interestelar (2014)** - Ciencia Ficci\xF3n 4.9\u2605\n5. **El Viaje de Chihiro (2001)** - Anime 4.9\u2605\n\xBFBuscas alg\xFAn g\xE9nero espec\xEDfico?";
+  }
+  res.json({ success: true, reply: fallbackReply });
+}));
+router10.post("/recommendations", aiRateLimiter, asyncRoute(async (req, res) => {
+  const {
+    image,
+    visualPreset,
+    vibe,
+    mediaType = "all",
+    platform = "all",
+    userFavorites = [],
+    queryText = ""
+  } = req.body || {};
+  const geminiApiKey = process.env.GEMINI_API_KEY;
+  const findInCatalog = (title) => {
+    const norm = normalizeTitle(title);
+    return INITIAL_MEDIA_LIST.find(
+      (m) => normalizeTitle(m.title) === norm || normalizeTitle(m.originalTitle || "") === norm
+    );
+  };
+  if (geminiApiKey) {
+    try {
+      const { GoogleGenAI } = await import("@google/genai");
+      const ai = new GoogleGenAI({ apiKey: geminiApiKey });
+      const systemInstruction = `Eres "CineMatch AI", el motor de recomendaci\xF3n visual y cin\xE9fila de TakeVault.
+Tu especialidad es analizar la est\xE9tica visual (fotograf\xEDa, paleta de colores, iluminaci\xF3n, encuadres, atm\xF3sfera, sombras, grano o arquitectura) de fotos/im\xE1genes que el usuario sube, o sus estados de \xE1nimo cinematogr\xE1ficos.
+Debes devolver SIEMPRE un JSON v\xE1lido con la siguiente estructura:
+{
+  "aestheticAnalysis": {
+    "title": "Nombre evocador del estilo visual o vibra (ej: 'Claroscuro Ne\xF3n & Soledad Urbana')",
+    "palette": ["#hex1", "#hex2", "#hex3", "#hex4"],
+    "summary": "Explicaci\xF3n de 2-3 frases analizando la est\xE9tica de la imagen/vibra detectada.",
+    "keywords": ["Palabra1", "Palabra2", "Palabra3", "Palabra4"]
+  },
+  "recommendations": [
+    {
+      "title": "T\xEDtulo en espa\xF1ol o internacional conocido",
+      "originalTitle": "T\xEDtulo original",
+      "year": 2023,
+      "type": "pelicula",
+      "director": "Nombre del director/creador",
+      "genres": ["G\xE9nero 1", "G\xE9nero 2"],
+      "synopsis": "Breve sinopsis atrapante de 2 l\xEDneas.",
+      "defaultPlatform": "Netflix",
+      "matchPercentage": 97,
+      "matchReason": "Explicaci\xF3n de por qu\xE9 coincide con la paleta, atm\xF3sfera o foto analizada.",
+      "vibeTag": "Tag breve (ej: 'Paleta Ne\xF3n & Lluvia')"
+    }
+  ]
 }
-function requireCatalogEditor(req, res, next) {
-  const user = req.authUser;
-  if (!user) {
-    safeError(res, 401, "Debes iniciar sesi\xF3n para continuar.", "UNAUTHENTICATED");
-    return;
+Recomienda entre 4 y 6 obras que encajen con precisi\xF3n visual y tem\xE1tica. Si se solicit\xF3 filtrar por tipo (ej: solo pel\xEDculas o anime), resp\xE9talo.`;
+      const parts = [];
+      if (typeof image === "string" && image.length > 50) {
+        const match = image.match(/^data:([^;]+);base64,(.+)$/);
+        const mimeType = match ? match[1] : "image/jpeg";
+        const base64Data = match ? match[2] : image;
+        parts.push({
+          inlineData: {
+            mimeType,
+            data: base64Data
+          }
+        });
+      }
+      const promptText = `Analiza la imagen adjunta o las preferencias del usuario:
+- Preset visual: ${visualPreset || "Ninguno"}
+- Estado de \xE1nimo / Vibe: ${vibe || "Ninguno"}
+- Tipo de medio preferido: ${mediaType || "todos"}
+- Plataforma preferida: ${platform || "cualquiera"}
+- Favoritos del usuario: ${Array.isArray(userFavorites) ? userFavorites.join(", ") : "Ninguno"}
+- Nota / Petici\xF3n del usuario: ${queryText || "Ninguna"}
+
+Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr\xE1ficas en formato JSON puro.`;
+      parts.push({ text: promptText });
+      const geminiRes = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: [{ role: "user", parts }],
+        config: {
+          systemInstruction,
+          temperature: 0.7,
+          responseMimeType: "application/json"
+        }
+      });
+      const rawText = geminiRes.text || "";
+      const cleanedText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
+      const parsed = JSON.parse(cleanedText);
+      if (parsed && Array.isArray(parsed.recommendations) && parsed.recommendations.length > 0) {
+        const enriched = await Promise.all(
+          parsed.recommendations.map(async (rec, idx) => {
+            const catMatch = findInCatalog(rec.title);
+            if (catMatch) {
+              return {
+                id: catMatch.id,
+                title: catMatch.title,
+                originalTitle: catMatch.originalTitle || rec.originalTitle,
+                type: catMatch.type,
+                year: catMatch.year,
+                director: catMatch.director,
+                genres: catMatch.genres,
+                synopsis: catMatch.synopsis || rec.synopsis,
+                duration: catMatch.duration,
+                posterUrl: catMatch.posterUrl,
+                backdropUrl: catMatch.backdropUrl,
+                trailerYoutubeId: catMatch.trailerYoutubeId || "",
+                defaultPlatform: catMatch.defaultPlatform || rec.defaultPlatform || "Netflix",
+                communityRating: catMatch.communityRating || 4.7,
+                matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
+                matchReason: rec.matchReason || "Gran afinidad visual con la est\xE9tica analizada.",
+                vibeTag: rec.vibeTag || "Afinidad Cinematogr\xE1fica"
+              };
+            }
+            try {
+              const tmdbData = await fetchFromTMDB(rec.title, rec.type, rec.year);
+              if (tmdbData) {
+                return {
+                  id: `cinematch-${Date.now()}-${idx}`,
+                  title: tmdbData.title,
+                  originalTitle: tmdbData.originalTitle || rec.originalTitle,
+                  type: tmdbData.type,
+                  year: tmdbData.year,
+                  director: tmdbData.director || rec.director,
+                  genres: tmdbData.genres,
+                  synopsis: tmdbData.synopsis || rec.synopsis,
+                  duration: tmdbData.duration,
+                  posterUrl: tmdbData.posterUrl,
+                  backdropUrl: tmdbData.backdropUrl,
+                  trailerYoutubeId: tmdbData.trailerYoutubeId || "",
+                  defaultPlatform: tmdbData.defaultPlatform || rec.defaultPlatform || "Netflix",
+                  communityRating: 4.5,
+                  matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
+                  matchReason: rec.matchReason || "Coincidencia con la atm\xF3sfera detectada.",
+                  vibeTag: rec.vibeTag || "Match Visual"
+                };
+              }
+            } catch {
+            }
+            return {
+              id: `cinematch-${Date.now()}-${idx}`,
+              title: rec.title,
+              originalTitle: rec.originalTitle,
+              type: rec.type || "pelicula",
+              year: rec.year || 2023,
+              director: rec.director || "Director de cine",
+              genres: rec.genres || ["Drama"],
+              synopsis: rec.synopsis || "Obra cinematogr\xE1fica recomendada por su direcci\xF3n visual.",
+              posterUrl: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
+              backdropUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80",
+              trailerYoutubeId: "",
+              defaultPlatform: rec.defaultPlatform || "Netflix",
+              communityRating: 4.6,
+              matchPercentage: rec.matchPercentage || Math.max(90, 98 - idx * 2),
+              matchReason: rec.matchReason || "Armon\xEDa est\xE9tica con tu selecci\xF3n.",
+              vibeTag: rec.vibeTag || "Est\xE9tica Visual"
+            };
+          })
+        );
+        return res.json({
+          success: true,
+          mode: image ? "visual" : visualPreset ? "preset" : vibe ? "vibe" : "favorites",
+          aestheticAnalysis: parsed.aestheticAnalysis || {
+            title: "An\xE1lisis Visual CineMatch",
+            palette: ["#E11D48", "#FB7185", "#F59E0B", "#0F172A"],
+            summary: "Se detect\xF3 una composici\xF3n cinematogr\xE1fica de alto impacto con contrastes definidos.",
+            keywords: ["Cinematogr\xE1fico", "Atm\xF3sfera", "Color", "Emoci\xF3n"]
+          },
+          recommendations: enriched
+        });
+      }
+    } catch (err) {
+      console.warn("Gemini recommendation error (falling back to curated engine):", err);
+    }
   }
-  if (user.role !== "owner" && user.role !== "admin") {
-    safeError(res, 403, "No tienes permisos para editar el cat\xE1logo.", "FORBIDDEN");
-    return;
-  }
-  next();
+  const result = getCuratedRecommendations({
+    image,
+    visualPreset,
+    vibe,
+    mediaType,
+    platform,
+    userFavorites,
+    queryText
+  });
+  res.json(result);
+}));
+
+// server/routes/index.ts
+function createApiRouter() {
+  const router11 = Router11();
+  router11.use(resolveSession);
+  router11.use(globalRateLimiter);
+  router11.use((req, res, next) => {
+    if (!isOriginAllowed(req)) {
+      safeError(res, 403, "Origen de la petici\xF3n no permitido.", "INVALID_ORIGIN");
+      return;
+    }
+    next();
+  });
+  router11.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok", uptime: process.uptime(), timestamp: (/* @__PURE__ */ new Date()).toISOString() });
+  });
+  router11.get(
+    "/db-status",
+    asyncRoute(async (_req, res) => {
+      const store = await getStore();
+      let firestore = null;
+      try {
+        const db = getFirebaseFirestore();
+        if (db) {
+          const [users, catalog, reviews, serverUsers] = await Promise.all([
+            db.collection("users").count().get(),
+            db.collection("catalog_media").count().get(),
+            db.collection("community_reviews").count().get(),
+            db.collection("server_users").count().get()
+          ]);
+          firestore = {
+            users: users.data().count,
+            catalogMedia: catalog.data().count,
+            reviews: reviews.data().count,
+            serverUsers: serverUsers.data().count
+          };
+        } else {
+          firestore = {
+            serverAccess: "browser-only",
+            status: "Firebase Admin no configurado en el servidor; Firestore funciona directamente desde el navegador."
+          };
+        }
+      } catch (error) {
+        if (isFirebaseIamError(error)) {
+          markFirebaseAdminUnavailable();
+        }
+        firestore = {
+          serverAccess: "denied",
+          message: "El hosting no tiene credenciales de Firestore, as\xED que el respaldo del servidor queda desactivado. La app no se ve afectada: los usuarios, el cat\xE1logo y las rese\xF1as se leen desde Firestore en el navegador.",
+          detail: error instanceof Error ? error.message : String(error)
+        };
+      }
+      res.json({
+        success: true,
+        database: "Almacenamiento JSON del servidor",
+        counts: {
+          users: store.users.length,
+          media: store.media.length,
+          myListEntries: store.library.length,
+          reviews: store.reviews.filter((review) => !review.deleted).length,
+          testimonials: store.testimonials.length,
+          tickets: store.tickets.length
+        },
+        firestore
+      });
+    })
+  );
+  router11.use("/auth", router);
+  router11.use(router2);
+  router11.use(router10);
+  router11.use("/ai", router10);
+  router11.use("/testimonials", router5);
+  router11.use("/contact", router6);
+  router11.use("/settings", router7);
+  router11.use(enforcePasswordChanged);
+  router11.use("/me", router3);
+  router11.use("/community", router4);
+  router11.use("/admin", router8);
+  router11.use("/owner", router9);
+  return router11;
 }
 
 // server.ts

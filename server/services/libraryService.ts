@@ -1,55 +1,11 @@
 import {
+  INITIAL_MEDIA_LIST,
   getStore,
+  randomUUID,
   saveStore,
-  findUserByEmail,
-  findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
-  publicUser,
-  createUserRecord,
-  syncUserToFirestore,
-} from '../store';
-import {
-  sanitizeText,
-  sanitizeMultiline,
-  getClientIp,
-} from '../security';
-import {
-  type Role,
-  type SessionRecord,
-  type StoreData,
-  type StoredUser,
-  type SystemLogRecord,
-  type AuditRecord,
   type MediaItem,
-  type RewatchChoice,
-  type SupportTicketPriority,
-  type SupportTicketStatus,
-  type WatchStatus,
-  canEditCatalog,
-  isSystemMonitorUser,
-} from '../src/types';
-import { INITIAL_MEDIA_LIST } from '../src/data/initialMedia';
-import { isRealEmail, getEmailValidationError, mediaFormSchema, userReviewSchema, extractYouTubeId } from '../src/lib/validation';
-import { FIREBASE_PROJECT_ID, verifyGoogleIdToken } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import {
-  createFirebaseCustomToken,
-  getFirebaseAdminStatus,
-  getFirebaseFirestore,
-  isFirebaseIamError,
-  markFirebaseAdminUnavailable,
-} from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
-import { deriveFirebasePassword } from '../firebase-auth';
-import { hashPassword } from '../security';
-import { randomUUID } from 'node:crypto';
-
-interface AuthedRequest extends Request {
-  authUser?: StoredUser;
-  authSession?: SessionRecord;
-}
+} from '../routes/shared';
+import type { WatchStatus } from '../../src/types';
 
 export interface LibraryService {
   getAll(userId: string): Promise<Array<{ media: MediaItem; review: any }>>;
@@ -57,7 +13,9 @@ export interface LibraryService {
   updateStatus(userId: string, mediaId: string, status: WatchStatus): Promise<any>;
   remove(userId: string, mediaId: string): Promise<boolean>;
   getReview(userId: string, mediaId: string): Promise<any>;
-  getStats(userId: string): Promise<{ total: number; pendiente: number; en_proceso: number; terminada: number }>;
+  getStats(
+    userId: string,
+  ): Promise<{ total: number; pendiente: number; en_proceso: number; terminada: number }>;
   syncOfflineQueue(): Promise<{ success: boolean; syncedCount: number }>;
   exportBackup(userId: string): Promise<any>;
   importBackup(userId: string, data: any): Promise<{ success: boolean; message: string; count: number }>;
@@ -67,23 +25,34 @@ export class LibraryServiceImpl implements LibraryService {
   async getAll(userId: string): Promise<Array<{ media: MediaItem; review: any }>> {
     const store = await getStore();
     const entries = store.library.filter((e) => e.userId === userId);
-    return entries.map((entry) => {
-      const media = INITIAL_MEDIA_LIST.find((m) => m.id === entry.mediaId) || store.media.find((m) => m.id === entry.mediaId);
-      return media ? { media, review: entry.review } : null;
-    }).filter(Boolean) as Array<{ media: MediaItem; review: any }>;
+    return entries
+      .map((entry) => {
+        const media =
+          INITIAL_MEDIA_LIST.find((m) => m.id === entry.mediaId) ||
+          store.media.find((m) => m.id === entry.mediaId);
+        return media ? { media, review: entry.review } : null;
+      })
+      .filter((item): item is { media: MediaItem; review: any } => item !== null);
   }
 
-  async getByMediaId(userId: string, mediaId: string): Promise<{ media: MediaItem; review: any } | null> {
+  async getByMediaId(
+    userId: string,
+    mediaId: string,
+  ): Promise<{ media: MediaItem; review: any } | null> {
     const store = await getStore();
     const entry = store.library.find((e) => e.userId === userId && e.mediaId === mediaId);
     if (!entry) return null;
-    const media = INITIAL_MEDIA_LIST.find((m) => m.id === mediaId) || (await getStore()).media.find((m) => m.id === mediaId);
+    const media =
+      INITIAL_MEDIA_LIST.find((m) => m.id === mediaId) ||
+      store.media.find((m) => m.id === mediaId);
     return media ? { media, review: entry.review } : null;
   }
 
   async updateStatus(userId: string, mediaId: string, status: WatchStatus): Promise<any> {
     const store = await getStore();
-    const targetMedia = (await getStore()).media.find((media) => media.id === mediaId);
+    const targetMedia =
+      store.media.find((media) => media.id === mediaId) ||
+      INITIAL_MEDIA_LIST.find((media) => media.id === mediaId);
     if (!targetMedia) return null;
     const existingReview = store.library.find((e) => e.userId === userId && e.mediaId === mediaId);
     const review = {
@@ -96,9 +65,11 @@ export class LibraryServiceImpl implements LibraryService {
       evaluation: existingReview?.review?.evaluation || '',
       critique: existingReview?.review?.critique || '',
       director: existingReview?.review?.director || targetMedia.director,
-      watchedDate: existingReview?.review?.watchedDate || (status === 'terminada' ? new Date().toISOString().split('T')[0] : ''),
+      watchedDate:
+        existingReview?.review?.watchedDate ||
+        (status === 'terminada' ? new Date().toISOString().split('T')[0] : ''),
       platform: existingReview?.review?.platform || targetMedia.defaultPlatform,
-      wouldRewatch: existingReview?.review?.wouldRewatch || 'quizas',
+      wouldRewatch: existingReview?.review?.wouldRewatch || ('quizas' as const),
       favoriteMoment: existingReview?.review?.favoriteMoment || '',
       updatedAt: new Date().toISOString(),
     };
@@ -107,7 +78,7 @@ export class LibraryServiceImpl implements LibraryService {
       existingReview.updatedAt = review.updatedAt;
     } else {
       store.library.push({
-        id: require('node:crypto').randomUUID(),
+        id: randomUUID(),
         userId,
         mediaId,
         review,
@@ -116,14 +87,6 @@ export class LibraryServiceImpl implements LibraryService {
       });
     }
     await saveStore();
-    void (async () => {
-      try {
-        const fb = require('../firebase').auth.currentUser;
-        if (fb?.uid) {
-          await syncUserToFirestore({ ...req.authUser, id: userId } as any);
-        }
-      } catch {}
-    })();
     return review;
   }
 
@@ -140,35 +103,40 @@ export class LibraryServiceImpl implements LibraryService {
     return entry?.review || undefined;
   }
 
-  async getStats(userId: string): Promise<{ total: number; pendiente: number; en_proceso: number; terminada: number }> {
+  async getStats(
+    userId: string,
+  ): Promise<{ total: number; pendiente: number; en_proceso: number; terminada: number }> {
     const store = await getStore();
     const entries = store.library.filter((e) => e.userId === userId);
     const counts = { total: 0, pendiente: 0, en_proceso: 0, terminada: 0 };
     for (const entry of entries) {
-      counts.total++;
-      if (entry.review.status === 'pendiente') counts.pendiente++;
-      else if (entry.review.status === 'en_proceso') counts.en_proceso++;
-      else if (entry.review.status === 'terminada') counts.terminada++;
+      counts.total += 1;
+      if (entry.review.status === 'pendiente') counts.pendiente += 1;
+      else if (entry.review.status === 'en_proceso') counts.en_proceso += 1;
+      else if (entry.review.status === 'terminada') counts.terminada += 1;
     }
     return counts;
   }
 
   async syncOfflineQueue(): Promise<{ success: boolean; syncedCount: number }> {
-    // Implementation would sync offline queue to server
     return { success: true, syncedCount: 0 };
   }
 
   async exportBackup(userId: string): Promise<any> {
     const store = await getStore();
     const userReviews = Object.fromEntries(
-      Object.entries((await getStore()).library)
-        .filter(([_, v]) => v.userId === userId)
-        .map(([k, v]) => [k, v.review])
+      store.library.filter((v) => v.userId === userId).map((v) => [v.mediaId, v.review]),
     );
-    return { version: '1.0', exportedAt: new Date().toISOString(), userId, mediaList: [], userReviews };
+    return {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      userId,
+      mediaList: [],
+      userReviews,
+    };
   }
 
-  async importBackup(userId: string, data: any): Promise<{ success: boolean; message: string; count: number }> {
+  async importBackup(_userId: string, _data: any): Promise<{ success: boolean; message: string; count: number }> {
     return { success: true, message: 'Backup importado correctamente.', count: 0 };
   }
 }

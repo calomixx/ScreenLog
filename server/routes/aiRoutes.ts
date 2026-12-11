@@ -1,76 +1,49 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import {
-  resolveSession,
-  getStore,
-  saveStore,
-  findUserByEmail,
-  findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
-  publicUser,
-  createUserRecord,
-  syncUserToFirestore,
+  type AuthedRequest,
+  INITIAL_MEDIA_LIST,
+  aiRateLimiter,
   asyncRoute,
+  getCuratedRecommendations,
+  normalizeTitle,
   safeError,
-  safeSession,
-  setSessionCookie,
-  clearSessionCookie,
-  createSession,
-  detachSession,
-  detachSessionsForUser,
-  canManageTarget,
-  addLog,
-  addAudit,
-  validateEmail,
-  validatePassword,
-  cleanUsername,
-  sanitizeText,
-  hashPassword,
-  getClientIp,
 } from './shared';
-import { getCuratedRecommendations, type CineMatchRequest } from '../cinematch';
-import { isRealEmail, getEmailValidationError, mediaFormSchema, userReviewSchema, extractYouTubeId } from '../src/lib/validation';
-import { FIREBASE_PROJECT_ID, verifyGoogleIdToken } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import {
-  createFirebaseCustomToken,
-  getFirebaseAdminStatus,
-  getFirebaseFirestore,
-  isFirebaseIamError,
-  markFirebaseAdminUnavailable,
-} from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
+import { fetchFromTMDB } from './mediaRoutes';
 
 const router = Router();
-router.use(resolveSession);
 
-router.post('/assistant', aiRateLimiter, async (req, res) => {
-  const { message, history = [], context = {} } = req.body;
+router.post('/assistant', aiRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const { message, history = [], context = {} } = req.body || {};
   if (!message || typeof message !== 'string') {
-    return res.status(400).json({ success: false, error: 'Mensaje requerido.', code: 'INVALID_MESSAGE' });
+    return safeError(res, 400, 'Mensaje requerido.', 'INVALID_MESSAGE');
   }
 
   const geminiApiKey = process.env.GEMINI_API_KEY;
   if (!geminiApiKey) {
-    return res.json({ success: true, reply: 'El asistente IA no está configurado (falta GEMINI_API_KEY). Puedo ayudarte con información básica sobre la app.' });
+    return res.json({
+      success: true,
+      reply: 'El asistente IA no está configurado (falta GEMINI_API_KEY). Puedo ayudarte con información básica sobre la app.',
+    });
   }
 
   try {
     const { GoogleGenAI } = await import('@google/genai');
     const ai = new GoogleGenAI({ apiKey: geminiApiKey });
 
-    const systemInstruction = `Eres "ScreenLog AI", el asistente oficial de ScreenLog Pro. Ayuda a los usuarios a navegar la app, usar sus funciones y dar recomendaciones cinéfilas.
+    const systemInstruction = `Eres "ScreenLog AI", el asistente oficial de TakeVault Pro. Ayuda a los usuarios a navegar la app, usar sus funciones y dar recomendaciones cinéfilas.
 Contexto: Usuario ${context.userName || 'Usuario'}, pestaña activa: ${context.activeTab || 'inicio'}, títulos en lista: ${context.listCount || 0}.
 Responde en español, tono amable y cinéfilo.`;
 
     const contents = [
-      ...history.slice(-6).map((h: any) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(h.text || h.content || '') }] })),
+      ...history.slice(-6).map((h: any) => ({
+        role: h.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: String(h.text || h.content || '') }],
+      })),
       { role: 'user', parts: [{ text: message }] },
     ];
 
     const geminiResponse = await ai.models.generateContent({
-      model: 'gemini-1.5-flash',
+      model: 'gemini-2.5-flash',
       contents,
       config: { systemInstruction, temperature: 0.7 },
     });
@@ -82,22 +55,27 @@ Responde en español, tono amable y cinéfilo.`;
   }
 
   const q = message.toLowerCase();
-  let fallbackReply = '👋 ¡Hola! Soy ScreenLog AI. Puedo ayudarte con la app. Pregúntame sobre cómo añadir títulos, usar filtros, ver estadísticas o recomendar películas.';
+  let fallbackReply =
+    '👋 ¡Hola! Soy ScreenLog AI. Puedo ayudarte con la app. Pregúntame sobre cómo añadir títulos, usar filtros, ver estadísticas o recomendar películas.';
 
   if (q.includes('lista') || q.includes('agregar') || q.includes('añadir')) {
-    fallbackReply = '🎬 **Cómo agregar a Mi Lista:**\n1. Ve a Explorar o Inicio y haz clic en cualquier título.\n2. Selecciona estado: Pendiente, En Proceso o Terminada.\n3. Si es Terminada, podrás calificar, añadir plataforma, fecha y escribir tu crítica.\n4. Pulsa "Mi Lista" en la navbar para ver tu colección.';
+    fallbackReply =
+      '🎬 **Cómo agregar a Mi Lista:**\n1. Ve a Explorar o Inicio y haz clic en cualquier título.\n2. Selecciona estado: Pendiente, En Proceso o Terminada.\n3. Si es Terminada, podrás calificar, añadir plataforma, fecha y escribir tu crítica.\n4. Pulsa "Mi Lista" en la navbar para ver tu colección.';
   } else if (q.includes('filtro') || q.includes('catalogo') || q.includes('año') || q.includes('género')) {
-    fallbackReply = '🔍 **Filtros del Catálogo:**\n- Género: píldoras rápidas (Ciencia Ficción, Drama, etc.)\n- Año: décadas (2020s, 2010s) o año exacto\n- Calificación mínima: 3.0+, 4.0+, 4.5+, 4.8+\n- Plataforma: Netflix, Max, Prime, Disney+, etc.\n- Orden: por rating, popularidad, año, título\n- Botón "Restablecer" para limpiar filtros.';
+    fallbackReply =
+      '🔍 **Filtros del Catálogo:**\n- Género: píldoras rápidas (Ciencia Ficción, Drama, etc.)\n- Año: décadas (2020s, 2010s) o año exacto\n- Calificación mínima: 3.0+, 4.0+, 4.5+, 4.8+\n- Plataforma: Netflix, Max, Prime, Disney+, etc.\n- Orden: por rating, popularidad, año, título\n- Botón "Restablecer" para limpiar filtros.';
   } else if (q.includes('estadística') || q.includes('gráfico')) {
-    fallbackReply = '📊 **Panel de Estadísticas:**\n- Gráfico de barras (Recharts) con películas vistas por género\n- Filtros: Vistas/Terminadas, Solo Películas, Toda Mi Lista\n- Tooltips con estrellas promedio\n- Click en barra para desglose interactivo';
+    fallbackReply =
+      '📊 **Panel de Estadísticas:**\n- Gráfico de barras (Recharts) con películas vistas por género\n- Filtros: Vistas/Terminadas, Solo Películas, Toda Mi Lista\n- Tooltips con estrellas promedio\n- Click en barra para desglose interactivo';
   } else if (q.includes('recomiend') || q.includes('qué ver')) {
-    fallbackReply = '🍿 **Recomendaciones:**\n1. **Oppenheimer (2023)** - Drama/Historia 4.8★ (Max)\n2. **Dune: Parte Dos (2024)** - Ciencia Ficción 4.9★\n3. **Spider-Man: A Través del Spider-Verso (2023)** - Animación 4.8★\n4. **Interestelar (2014)** - Ciencia Ficción 4.9★\n5. **El Viaje de Chihiro (2001)** - Anime 4.9★\n¿Buscas algún género específico?';
+    fallbackReply =
+      '🍿 **Recomendaciones:**\n1. **Oppenheimer (2023)** - Drama/Historia 4.8★ (Max)\n2. **Dune: Parte Dos (2024)** - Ciencia Ficción 4.9★\n3. **Spider-Man: A Través del Spider-Verso (2023)** - Animación 4.8★\n4. **Interestelar (2014)** - Ciencia Ficción 4.9★\n5. **El Viaje de Chihiro (2001)** - Anime 4.9★\n¿Buscas algún género específico?';
   }
 
   res.json({ success: true, reply: fallbackReply });
-});
+}));
 
-router.post('/recommendations', aiRateLimiter, async (req, res) => {
+router.post('/recommendations', aiRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const {
     image,
     visualPreset,
@@ -112,7 +90,9 @@ router.post('/recommendations', aiRateLimiter, async (req, res) => {
 
   const findInCatalog = (title: string) => {
     const norm = normalizeTitle(title);
-    return INITIAL_MEDIA_LIST.find((m) => normalizeTitle(m.title) === norm || normalizeTitle(m.originalTitle || '') === norm);
+    return INITIAL_MEDIA_LIST.find(
+      (m) => normalizeTitle(m.title) === norm || normalizeTitle(m.originalTitle || '') === norm,
+    );
   };
 
   if (geminiApiKey) {
@@ -120,7 +100,7 @@ router.post('/recommendations', aiRateLimiter, async (req, res) => {
       const { GoogleGenAI } = await import('@google/genai');
       const ai = new GoogleGenAI({ apiKey: geminiApiKey });
 
-      const systemInstruction = `Eres "CineMatch AI", el motor de recomendación visual y cinéfila de ScreenLog.
+      const systemInstruction = `Eres "CineMatch AI", el motor de recomendación visual y cinéfila de TakeVault.
 Tu especialidad es analizar la estética visual (fotografía, paleta de colores, iluminación, encuadres, atmósfera, sombras, grano o arquitectura) de fotos/imágenes que el usuario sube, o sus estados de ánimo cinematográficos.
 Debes devolver SIEMPRE un JSON válido con la siguiente estructura:
 {
@@ -174,7 +154,7 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
       parts.push({ text: promptText });
 
       const geminiRes = await ai.models.generateContent({
-        model: 'gemini-1.5-flash',
+        model: 'gemini-2.5-flash',
         contents: [{ role: 'user', parts }],
         config: {
           systemInstruction,
@@ -256,12 +236,12 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
               matchReason: rec.matchReason || 'Armonía estética con tu selección.',
               vibeTag: rec.vibeTag || 'Estética Visual',
             };
-          })
+          }),
         );
 
         return res.json({
           success: true,
-          mode: image ? 'visual' : (visualPreset ? 'preset' : (vibe ? 'vibe' : 'favorites')),
+          mode: image ? 'visual' : visualPreset ? 'preset' : vibe ? 'vibe' : 'favorites',
           aestheticAnalysis: parsed.aestheticAnalysis || {
             title: 'Análisis Visual CineMatch',
             palette: ['#E11D48', '#FB7185', '#F59E0B', '#0F172A'],
@@ -270,34 +250,23 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
           },
           recommendations: enriched,
         });
-      } catch (err) {
-        console.warn('Gemini recommendation error (falling back to curated engine):', err);
       }
     } catch (err) {
       console.warn('Gemini recommendation error (falling back to curated engine):', err);
-      const result = getCuratedRecommendations({
-        image,
-        visualPreset,
-        vibe,
-        mediaType,
-        platform,
-        userFavorites,
-        queryText,
-      });
-      return res.json(result);
     }
+  }
 
-    const result = getCuratedRecommendations({
-      image,
-      visualPreset,
-      vibe,
-      mediaType,
-      platform,
-      userFavorites,
-      queryText,
-    });
-
-    res.json(result);
+  const result = getCuratedRecommendations({
+    image,
+    visualPreset,
+    vibe,
+    mediaType,
+    platform,
+    userFavorites,
+    queryText,
   });
+
+  res.json(result);
+}));
 
 export { router as aiRoutes };

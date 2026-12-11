@@ -1,4 +1,4 @@
-import { Router, type NextFunction, type Request, type Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
 import {
@@ -43,14 +43,16 @@ import {
   mergePortalModules,
   mergeRatingBoxes,
   type MediaItem,
-  type RewatchChoice,
-  type SupportTicketPriority,
-  type SupportTicketStatus,
-  type WatchStatus,
-} from '../src/types';
-import { INITIAL_MEDIA_LIST } from '../src/data/initialMedia';
+} from '../../src/types';
+import { INITIAL_MEDIA_LIST } from '../../src/data/initialMedia';
 import { getCuratedRecommendations, type CineMatchRequest } from '../cinematch';
-import { isRealEmail, getEmailValidationError, mediaFormSchema, userReviewSchema, extractYouTubeId } from '../src/lib/validation';
+import {
+  isRealEmail,
+  getEmailValidationError,
+  mediaFormSchema,
+  userReviewSchema,
+  extractYouTubeId,
+} from '../../src/lib/validation';
 import { FIREBASE_PROJECT_ID, verifyGoogleIdToken } from '../firebase-auth';
 import { verifyFirebasePassword } from '../firebase-rest-auth';
 import {
@@ -62,10 +64,70 @@ import {
 } from '../firebase-admin';
 import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
 
-interface AuthedRequest extends Request {
+export interface AuthedRequest extends Request {
   authUser?: StoredUser;
   authSession?: SessionRecord;
+  authToken?: string;
 }
+
+export {
+  getStore,
+  saveStore,
+  findUserByEmail,
+  findUserByIdentifier,
+  findUserById,
+  isMonitorStoredUser,
+  ownerExists,
+  publicUser,
+  type Role,
+  type SessionRecord,
+  type StoreData,
+  type StoredUser,
+  type SystemLogRecord,
+  type AuditRecord,
+  checkForgotRateLimit,
+  checkLoginRateLimit,
+  clearLoginFailures,
+  decryptSecret,
+  encryptSecret,
+  generateSessionToken,
+  generateTemporaryPassword,
+  getClientIp,
+  hashPassword,
+  hashToken,
+  isOriginAllowed,
+  maskSecret,
+  parseCookies,
+  parseUserAgent,
+  redactSecrets,
+  registerForgotAttempt,
+  registerLoginFailure,
+  sanitizeMultiline,
+  sanitizeText,
+  verifyPassword,
+  mergePortalModules,
+  mergeRatingBoxes,
+  type MediaItem,
+  INITIAL_MEDIA_LIST,
+  getCuratedRecommendations,
+  type CineMatchRequest,
+  isRealEmail,
+  getEmailValidationError,
+  mediaFormSchema,
+  userReviewSchema,
+  extractYouTubeId,
+  FIREBASE_PROJECT_ID,
+  verifyGoogleIdToken,
+  verifyFirebasePassword,
+  createFirebaseCustomToken,
+  getFirebaseAdminStatus,
+  getFirebaseFirestore,
+  isFirebaseIamError,
+  markFirebaseAdminUnavailable,
+  listFirestoreUsers,
+  syncUserToFirestore,
+  randomUUID,
+};
 
 const SESSION_COOKIE = 'sl_session';
 const SESSION_DAYS_REMEMBER = 30;
@@ -73,13 +135,65 @@ const SESSION_DAYS_DEFAULT = 7;
 const BCRYPT_MAX_PASSWORD = 200;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
-function asyncRoute(handler: (req: AuthedRequest, res: Response, next: NextFunction) => Promise<unknown>) {
+export function asyncRoute(
+  handler: (req: AuthedRequest, res: Response, next: NextFunction) => Promise<unknown>,
+) {
   return (req: AuthedRequest, res: Response, next: NextFunction) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };
 }
 
-function setSessionCookie(res: Response, token: string, remember: boolean): void {
+export function safeError(res: Response, status: number, message: string, code?: string): void {
+  res.status(status).json({ success: false, error: message, code });
+}
+
+export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  if (!req.authUser) {
+    safeError(res, 401, 'Debes iniciar sesión para continuar.', 'UNAUTHENTICATED');
+    return;
+  }
+  next();
+}
+
+export function requireRole(...roles: Role[]) {
+  return (req: AuthedRequest, res: Response, next: NextFunction): void => {
+    if (!req.authUser) {
+      safeError(res, 401, 'Debes iniciar sesión para continuar.', 'UNAUTHENTICATED');
+      return;
+    }
+    if (!roles.includes(req.authUser.role)) {
+      safeError(res, 403, 'No tienes permisos para realizar esta acción.', 'FORBIDDEN');
+      return;
+    }
+    next();
+  };
+}
+
+export const ownerOnly = requireRole('owner');
+export const staffOnly = requireRole('owner', 'admin');
+
+export function requireCatalogEditor(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const user = req.authUser;
+  if (!user) {
+    safeError(res, 401, 'Debes iniciar sesión para continuar.', 'UNAUTHENTICATED');
+    return;
+  }
+  if (user.role !== 'owner' && user.role !== 'admin') {
+    safeError(res, 403, 'No tienes permisos para editar el catálogo.', 'FORBIDDEN');
+    return;
+  }
+  next();
+}
+
+export function enforcePasswordChanged(req: AuthedRequest, res: Response, next: NextFunction): void {
+  if (req.authUser?.mustChangePassword) {
+    safeError(res, 403, 'Debes cambiar tu contraseña antes de continuar.', 'PASSWORD_CHANGE_REQUIRED');
+    return;
+  }
+  next();
+}
+
+export function setSessionCookie(res: Response, token: string, remember: boolean): void {
   const maxAge = (remember ? SESSION_DAYS_REMEMBER : SESSION_DAYS_DEFAULT) * 24 * 60 * 60 * 1000;
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -90,7 +204,7 @@ function setSessionCookie(res: Response, token: string, remember: boolean): void
   });
 }
 
-function clearSessionCookie(res: Response): void {
+export function clearSessionCookie(res: Response): void {
   res.clearCookie(SESSION_COOKIE, {
     httpOnly: true,
     secure: IS_PRODUCTION,
@@ -99,7 +213,7 @@ function clearSessionCookie(res: Response): void {
   });
 }
 
-function safeSession(session: SessionRecord) {
+export function safeSession(session: SessionRecord) {
   const { browser, os } = parseUserAgent(session.userAgent);
   return {
     id: session.id,
@@ -117,7 +231,7 @@ function isSessionExpired(session: SessionRecord): boolean {
   return Date.now() > expiresAt;
 }
 
-function addLog(
+export function addLog(
   store: StoreData,
   entry: Omit<SystemLogRecord, 'id' | 'createdAt'> & { message: string },
 ): void {
@@ -130,7 +244,7 @@ function addLog(
   if (store.logs.length > 2000) store.logs.length = 2000;
 }
 
-function addAudit(
+export function addAudit(
   store: StoreData,
   entry: Omit<AuditRecord, 'id' | 'createdAt'>,
 ): void {
@@ -142,11 +256,11 @@ function addAudit(
   if (store.audit.length > 2000) store.audit.length = 2000;
 }
 
-function validateEmail(email: string): boolean {
+export function validateEmail(email: string): boolean {
   return isRealEmail(email).isValid;
 }
 
-function validatePassword(password: string): string | null {
+export function validatePassword(password: string): string | null {
   if (typeof password !== 'string' || password.length < 8) {
     return 'La contraseña debe tener al menos 8 caracteres.';
   }
@@ -156,7 +270,7 @@ function validatePassword(password: string): string | null {
   return null;
 }
 
-function cleanUsername(raw: string): string {
+export function cleanUsername(raw: string): string {
   return (raw || '')
     .trim()
     .toLowerCase()
@@ -165,7 +279,7 @@ function cleanUsername(raw: string): string {
     .slice(0, 30);
 }
 
-function createUserRecord(input: {
+export function createUserRecord(input: {
   name: string;
   username?: string;
   email: string;
@@ -207,7 +321,7 @@ function createUserRecord(input: {
   };
 }
 
-async function createSession(
+export async function createSession(
   req: AuthedRequest,
   res: Response,
   store: StoreData,
@@ -234,28 +348,24 @@ async function createSession(
   return { session, token };
 }
 
-function detachSessionsForUser(store: StoreData, userId: string): void {
+export function detachSessionsForUser(store: StoreData, userId: string): void {
   store.sessions = store.sessions.filter((s) => s.userId !== userId);
 }
 
-function detachSession(req: AuthedRequest, store: StoreData): void {
+export function detachSession(req: AuthedRequest, store: StoreData): void {
   if (req.authSession) {
     store.sessions = store.sessions.filter((s) => s.id !== req.authSession?.id);
   }
 }
 
-function canManageTarget(actor: StoredUser, target: StoredUser): boolean {
+export function canManageTarget(actor: StoredUser, target: StoredUser): boolean {
   if (target.role === 'owner') return false;
   if (actor.role === 'owner') return true;
   if (actor.role === 'admin') return target.role === 'user';
   return false;
 }
 
-function safeError(res: Response, status: number, message: string, code?: string): void {
-  res.status(status).json({ success: false, error: message, code });
-}
-
-function buildStats(store: StoreData) {
+export function buildStats(store: StoreData) {
   const stats: Record<string, { total: number; votes: number; addedToList: number }> = {};
   const ensure = (id: string) => {
     if (!stats[id]) stats[id] = { total: 0, votes: 0, addedToList: 0 };
@@ -287,7 +397,7 @@ function buildStats(store: StoreData) {
   );
 }
 
-function normalizeTitle(t: string): string {
+export function normalizeTitle(t: string): string {
   return (t || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -296,41 +406,7 @@ function normalizeTitle(t: string): string {
     .trim();
 }
 
-function isVersionOrRemake(title1: string, year1: number, title2: string, year2: number): boolean {
-  if (Math.abs(year1 - year2) >= 2) {
-    return true;
-  }
-  const variantKeywords = [
-    'remake',
-    'version extendida',
-    'versión extendida',
-    'extended',
-    'director\'s cut',
-    'directors cut',
-    'corte del director',
-    'montaje del director',
-    'edicion especial',
-    'edición especial',
-    'special edition',
-    'reboot',
-    'remaster',
-    'remastered',
-    'remasterizada',
-    'live action',
-    'live-action',
-    'ova',
-    'uncut',
-    'sin censura',
-    'definitiva',
-    'definitive',
-    'final cut',
-  ];
-  const t1 = (title1 || '').toLowerCase();
-  const t2 = (title2 || '').toLowerCase();
-  return variantKeywords.some((kw) => t1.includes(kw) || t2.includes(kw));
-}
-
-function buildMediaFromBody(body: any, existing?: MediaItem): MediaItem {
+export function buildMediaFromBody(body: any, existing?: MediaItem): MediaItem {
   const mediaTypes = ['pelicula', 'serie', 'anime', 'documental', 'novela'];
   const type = mediaTypes.includes(body.type) ? body.type : existing?.type || 'pelicula';
   const genres = Array.isArray(body.genres)
@@ -451,7 +527,7 @@ export const resolveSession = asyncRoute(async (req: AuthedRequest, res: Respons
   session.lastActivityAt = new Date().toISOString();
   req.authUser = user;
   req.authSession = session;
-  (req as any).authToken = token;
+  req.authToken = token;
   if (Date.now() - lastSessionPersist > 60000) {
     lastSessionPersist = Date.now();
     saveStore().catch(() => undefined);
@@ -466,7 +542,7 @@ export const globalRateLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, error: 'Demasiadas peticiones. Intenta de nuevo en un minuto.', code: 'RATE_LIMITED' },
   keyGenerator: (req) => getClientIp(req),
-  skip: (req) => req.path === '/healthz' || req.path === '/api/health',
+  skip: (req) => req.path === '/healthz' || req.path === '/api/health' || req.path === '/health',
 });
 
 export const aiRateLimiter = rateLimit({

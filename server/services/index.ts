@@ -1,17 +1,7 @@
-export { authService, authServiceInstance } from './authService';
-export { mediaService, mediaServiceInstance } from './mediaService';
-export { libraryService, libraryServiceInstance } from './libraryService';
-export { communityService, communityServiceInstance } from './communityService';
-export { adminService, adminServiceInstance } from './adminService';
-export { ownerService, ownerServiceInstance } from './ownerService';
-export { aiService, aiServiceInstance } from './aiService';
-
-export type {
-  AuthService,
-  MediaService,
-  LibraryService,
-  CommunityService,
-  AdminService,
-  OwnerService,
-  AIService,
-} from './authService'; // re-export types from first file
+export { authService, authServiceInstance, type AuthService } from './authService';
+export { mediaService, mediaServiceInstance, type MediaService } from './mediaService';
+export { libraryService, libraryServiceInstance, type LibraryService } from './libraryService';
+export { communityService, communityServiceInstance, type CommunityService } from './communityService';
+export { adminService, adminServiceInstance, type AdminService } from './adminService';
+export { ownerService, ownerServiceInstance, type OwnerService } from './ownerService';
+export { aiService, aiServiceInstance, type AIService } from './aiService';

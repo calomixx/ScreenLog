@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import http from 'http';
 import express from 'express';
-import { createApiRouter } from './server/routes';
+import { createApiRouter } from './server/routes/index';
 import { syncRateLimitsFromStore } from './server/security';
 import { getStore } from './server/store';
 

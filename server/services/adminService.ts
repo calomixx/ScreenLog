@@ -1,59 +1,33 @@
 import {
-  getStore,
-  saveStore,
+  addAudit,
+  addLog,
+  cleanUsername,
+  createUserRecord,
   findUserByEmail,
   findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
+  getEmailValidationError,
+  getStore,
+  listFirestoreUsers,
   publicUser,
-  createUserRecord,
-  syncUserToFirestore,
-} from '../store';
-import {
+  randomUUID,
   sanitizeText,
-  sanitizeMultiline,
-  getClientIp,
-} from '../security';
-import {
+  saveStore,
+  syncUserToFirestore,
+  validatePassword,
   type Role,
-  type SessionRecord,
-  type StoreData,
-  type StoredUser,
-  type SystemLogRecord,
-  type AuditRecord,
-  type MediaItem,
-  type RewatchChoice,
-  type SupportTicketPriority,
-  type SupportTicketStatus,
-  type WatchStatus,
-  canEditCatalog,
-  isSystemMonitorUser,
-} from '../src/types';
-import { INITIAL_MEDIA_LIST } from '../src/data/initialMedia';
-import { isRealEmail, getEmailValidationError, mediaFormSchema, userReviewSchema, extractYouTubeId } from '../src/lib/validation';
-import { FIREBASE_PROJECT_ID, verifyGoogleIdToken } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import {
-  createFirebaseCustomToken,
-  getFirebaseAdminStatus,
-  getFirebaseFirestore,
-  isFirebaseIamError,
-  markFirebaseAdminUnavailable,
-} from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
-import { deriveFirebasePassword } from '../firebase-auth';
-import { hashPassword } from '../security';
-import { randomUUID } from 'node:crypto';
-
-interface AuthedRequest extends Request {
-  authUser?: StoredUser;
-  authSession?: SessionRecord;
-}
+} from '../routes/shared';
 
 export interface AdminService {
   getUsers(search?: string, roleFilter?: string, statusFilter?: string): Promise<any[]>;
-  createUser(data: { name: string; email: string; password: string; username?: string; role?: Role; firebaseUid?: string }): Promise<any>;
+  createUser(data: {
+    name: string;
+    email: string;
+    password: string;
+    username?: string;
+    role?: Role;
+    firebaseUid?: string;
+    avatar?: string;
+  }): Promise<any>;
   syncUsers(users: any[]): Promise<{ imported: number; skipped: number }>;
   getSettings(): Promise<any>;
   updateSettings(data: any): Promise<any>;
@@ -67,17 +41,15 @@ export interface AdminService {
 export class AdminServiceImpl implements AdminService {
   async getUsers(search?: string, roleFilter?: string, statusFilter?: string): Promise<any[]> {
     const store = await getStore();
-    const searchTerm = search?.toLowerCase() || '';
+    const searchTerm = (search || '').toLowerCase();
     const roleFilterTerm = roleFilter || '';
     const statusFilterTerm = statusFilter || '';
 
-    const rows = await Promise.all(store.users.map(async (u) => {
-      const sessionsCount = store.sessions.filter((s: any) => s.userId === u.id).length;
-      return {
-        ...u,
-        sessionsCount,
-        firebaseUid: u.firebaseUid || null,
-      };
+    type AdminUserRow = ReturnType<typeof publicUser> & { sessionsCount: number };
+
+    const rows: AdminUserRow[] = store.users.map((u) => ({
+      ...publicUser(u),
+      sessionsCount: store.sessions.filter((s) => s.userId === u.id).length,
     }));
 
     try {
@@ -95,8 +67,9 @@ export class AdminServiceImpl implements AdminService {
         const createdAt = cloud.createdAt || new Date().toISOString();
         const usernameBase = name.toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'usuario';
         const username = usernameBase.slice(0, 30);
-        const defaultAvatar = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80';
-        const newRow = {
+        const defaultAvatar =
+          'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80';
+        const newRow: AdminUserRow = {
           id: cloud.uid,
           name,
           username,
@@ -125,22 +98,30 @@ export class AdminServiceImpl implements AdminService {
       console.warn('El panel seguirá mostrando solo las cuentas del servidor:', error);
     }
 
-    const items = rows
+    return rows
       .filter((u) => {
-        if (search && !`${u.name} ${u.email}`.toLowerCase().includes(search)) return false;
-        if (roleFilter && u.role !== roleFilter) return false;
-        if (statusFilter === 'blocked' && !u.blocked) return false;
-        if (statusFilter === 'active' && u.blocked) return false;
+        if (searchTerm && !`${u.name} ${u.email}`.toLowerCase().includes(searchTerm)) return false;
+        if (roleFilterTerm && u.role !== roleFilterTerm) return false;
+        if (statusFilterTerm === 'blocked' && !u.blocked) return false;
+        if (statusFilterTerm === 'active' && u.blocked) return false;
         return true;
       })
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return items;
   }
 
-  async createUser(data: { name: string; email: string; password: string; username?: string; role?: string; firebaseUid?: string }): Promise<any> {
+  async createUser(data: {
+    name: string;
+    email: string;
+    password: string;
+    username?: string;
+    role?: Role;
+    firebaseUid?: string;
+    avatar?: string;
+  }): Promise<any> {
     const store = await getStore();
-    const actor = { id: 'admin', name: 'Admin', email: 'admin@takevault.app', role: 'owner' } as any;
-    const { name, email, password, username, role = 'user', firebaseUid } = data;
+    const actor = { id: 'admin', name: 'Admin' };
+    const { name, email, password, username, role = 'user', firebaseUid, avatar } = data;
+    const rawUsername = cleanUsername(username || '');
 
     if (!name) throw new Error('Indica el nombre del usuario.');
     const emailErr = getEmailValidationError(email);
@@ -149,33 +130,65 @@ export class AdminServiceImpl implements AdminService {
     if (passwordError) throw new Error(passwordError);
 
     if (findUserByEmail(store, email)) throw new Error('Ya existe un usuario con este correo.');
-    if (rawUsername && findUserByIdentifier(store, rawUsername)) throw new Error('Este nombre de usuario ya está en uso.');
+    if (rawUsername && findUserByIdentifier(store, rawUsername)) {
+      throw new Error('Este nombre de usuario ya está en uso.');
+    }
 
-    const user = createUserRecord({ name, username: rawUsername || undefined, email, password, role, avatar: data.avatar });
-    if (data.firebaseUid) user.firebaseUid = data.firebaseUid;
+    const user = createUserRecord({
+      name,
+      username: rawUsername || undefined,
+      email,
+      password,
+      role,
+      avatar,
+    });
+    if (firebaseUid) user.firebaseUid = firebaseUid;
     store.users.push(user);
 
-    addLog(store, { level: 'info', category: 'admin', message: `Usuario creado desde consola admin: ${email} (rol: ${role})`, actorId: actor.id, actorName: actor.name, target: email, ip: 'admin' });
-    addAudit(store, { actorId: actor.id, actorName: actor.name, action: 'user.create', targetType: 'user', targetId: user.id, targetName: user.name, result: 'success' });
+    addLog(store, {
+      level: 'info',
+      category: 'admin',
+      message: `Usuario creado desde consola admin: ${email} (rol: ${role})`,
+      actorId: actor.id,
+      actorName: actor.name,
+      target: email,
+      ip: 'admin',
+    });
+    addAudit(store, {
+      actorId: actor.id,
+      actorName: actor.name,
+      action: 'user.create',
+      targetType: 'user',
+      targetId: user.id,
+      targetName: user.name,
+      result: 'success',
+    });
     await saveStore();
     void syncUserToFirestore(user).catch(() => undefined);
-    return { success: true, data: user };
+    return { success: true, data: publicUser(user) };
   }
 
   async syncUsers(users: any[]): Promise<{ imported: number; skipped: number }> {
     const store = await getStore();
-    let imported = 0, skipped = 0;
+    let imported = 0;
     for (const inc of users) {
-      if (!inc || !inc.email) { continue; }
+      if (!inc || !inc.email) continue;
       const email = String(inc.email).trim().toLowerCase();
-      if (findUserByEmail(store, email)) { continue; }
-      const name = sanitizeText(inc.name, 80) || inc.email.split('@')[0] || 'Cinéfilo';
-      const username = cleanUsername(inc.username || inc.name || inc.email.split('@')[0] || 'usuario');
-      const password = inc.password || require('node:crypto').randomUUID();
-      const user = createUserRecord({ name, username, email, password, role: 'user', avatar: inc.avatar });
-      if (inc.firebaseUid) user.firebaseUid = inc.firebaseUid;
+      if (findUserByEmail(store, email)) continue;
+      const name = sanitizeText(inc.name, 80) || email.split('@')[0] || 'Cinéfilo';
+      const username = cleanUsername(inc.username || name || 'usuario');
+      const password = inc.password || randomUUID();
+      const user = createUserRecord({
+        name,
+        username,
+        email,
+        password,
+        role: 'user',
+        avatar: inc.avatar,
+      });
+      if (inc.firebaseUid) user.firebaseUid = sanitizeText(inc.firebaseUid, 128);
       store.users.push(user);
-      imported++;
+      imported += 1;
     }
     await saveStore();
     return { imported, skipped: users.length - imported };
@@ -200,10 +213,14 @@ export class AdminServiceImpl implements AdminService {
     let tickets = store.tickets;
     if (search) {
       const searchTerm = search.toLowerCase();
-      tickets = tickets.filter(t => t.subject.toLowerCase().includes(searchTerm) || t.senderEmail.toLowerCase().includes(searchTerm));
+      tickets = tickets.filter(
+        (t) =>
+          t.subject.toLowerCase().includes(searchTerm) ||
+          t.email.toLowerCase().includes(searchTerm),
+      );
     }
-    if (statusFilter) tickets = tickets.filter(t => t.status === statusFilter);
-    return tickets.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (statusFilter) tickets = tickets.filter((t) => t.status === statusFilter);
+    return [...tickets].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   async updateTicket(id: string, data: any): Promise<any> {
@@ -231,17 +248,25 @@ export class AdminServiceImpl implements AdminService {
   async getLogs(search?: string, level?: string, category?: string): Promise<any[]> {
     const store = await getStore();
     let logs = store.logs;
-    if (search) logs = logs.filter(l => l.message.toLowerCase().includes(search.toLowerCase()));
-    if (level) logs = logs.filter(l => l.level === level);
-    if (category) logs = logs.filter(l => l.category === category);
+    if (search) logs = logs.filter((l) => l.message.toLowerCase().includes(search.toLowerCase()));
+    if (level) logs = logs.filter((l) => l.level === level);
+    if (category) logs = logs.filter((l) => l.category === category);
     return logs.slice(0, 500);
   }
 
   async getAudit(search?: string, action?: string): Promise<any[]> {
     const store = await getStore();
     let audit = store.audit;
-    if (search) audit = audit.filter(a => a.message?.toLowerCase().includes(search.toLowerCase()));
-    if (action) audit = audit.filter(a => a.action === action);
+    if (search) {
+      const term = search.toLowerCase();
+      audit = audit.filter(
+        (a) =>
+          (a.details || '').toLowerCase().includes(term) ||
+          a.action.toLowerCase().includes(term) ||
+          (a.targetName || '').toLowerCase().includes(term),
+      );
+    }
+    if (action) audit = audit.filter((a) => a.action === action);
     return audit.slice(0, 500);
   }
 }

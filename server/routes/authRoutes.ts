@@ -1,49 +1,49 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import {
-  authRateLimiter,
-  resolveSession,
-  getStore,
-  saveStore,
-  findUserByEmail,
-  findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
-  publicUser,
-  createUserRecord,
-  syncUserToFirestore,
+  type AuthedRequest,
+  FIREBASE_PROJECT_ID,
+  addAudit,
+  addLog,
   asyncRoute,
-  safeError,
-  safeSession,
-  setSessionCookie,
+  authRateLimiter,
+  checkForgotRateLimit,
+  checkLoginRateLimit,
+  cleanUsername,
+  clearLoginFailures,
   clearSessionCookie,
+  createFirebaseCustomToken,
   createSession,
+  createUserRecord,
   detachSession,
   detachSessionsForUser,
-  canManageTarget,
-  addLog,
-  addAudit,
-  validateEmail,
-  validatePassword,
-  cleanUsername,
-  sanitizeText,
-  hashPassword,
+  findUserByEmail,
+  findUserById,
+  findUserByIdentifier,
   getClientIp,
+  getEmailValidationError,
+  getFirebaseAdminStatus,
+  getStore,
+  hashPassword,
+  ownerExists,
+  publicUser,
+  randomUUID,
+  registerForgotAttempt,
+  registerLoginFailure,
+  requireAuth,
+  safeError,
+  safeSession,
+  sanitizeText,
+  saveStore,
+  syncUserToFirestore,
+  validatePassword,
+  verifyFirebasePassword,
+  verifyGoogleIdToken,
+  verifyPassword,
 } from './shared';
-import { verifyGoogleIdToken, FIREBASE_PROJECT_ID } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import { createFirebaseCustomToken, getFirebaseAdminStatus } from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
-
-interface AuthedRequest extends Request {
-  authUser?: any;
-  authSession?: any;
-}
 
 const router = Router();
-router.use(resolveSession);
 
-router.get('/status', async (req, res) => {
+router.get('/status', asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   res.json({
     success: true,
@@ -51,7 +51,7 @@ router.get('/status', async (req, res) => {
       needsSetup: !ownerExists(store),
       user: req.authUser ? publicUser(req.authUser) : null,
       session: req.authSession ? safeSession(req.authSession) : null,
-      token: (req as any).authToken || null,
+      token: req.authToken || null,
       settings: {
         portalName: store.settings.portalName,
         tagline: store.settings.tagline,
@@ -65,22 +65,22 @@ router.get('/status', async (req, res) => {
       },
     },
   });
-});
+}));
 
-router.post('/setup', authRateLimiter, async (req, res) => {
+router.post('/setup', authRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   if (ownerExists(store)) {
-    return res.status(409).json({ success: false, error: 'La plataforma ya tiene un propietario configurado.', code: 'SETUP_COMPLETED' });
+    return safeError(res, 409, 'La plataforma ya tiene un propietario configurado.', 'SETUP_COMPLETED');
   }
   const name = sanitizeText(req.body?.name, 80);
   const email = sanitizeText(req.body?.email, 160).toLowerCase();
   const username = cleanUsername(req.body?.username || '');
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  if (!name) return res.status(400).json({ success: false, error: 'Indica tu nombre.', code: 'INVALID_NAME' });
+  if (!name) return safeError(res, 400, 'Indica tu nombre.', 'INVALID_NAME');
   const emailErr = getEmailValidationError(email);
-  if (emailErr) return res.status(400).json({ success: false, error: emailErr, code: 'INVALID_EMAIL' });
+  if (emailErr) return safeError(res, 400, emailErr, 'INVALID_EMAIL');
   const passwordError = validatePassword(password);
-  if (passwordError) return res.status(400).json({ success: false, error: passwordError, code: 'INVALID_PASSWORD' });
+  if (passwordError) return safeError(res, 400, passwordError, 'INVALID_PASSWORD');
 
   const user = createUserRecord({ name, username: username || undefined, email, password, role: 'owner' });
   store.users.push(user);
@@ -106,31 +106,31 @@ router.post('/setup', authRateLimiter, async (req, res) => {
   });
   await saveStore();
   res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
-});
+}));
 
-router.post('/register', authRateLimiter, async (req, res) => {
+router.post('/register', authRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   if (!store.settings.allowPublicRegistration) {
-    return res.status(403).json({ success: false, error: 'El registro público está deshabilitado.', code: 'REGISTRATION_DISABLED' });
+    return safeError(res, 403, 'El registro público está deshabilitado.', 'REGISTRATION_DISABLED');
   }
   const name = sanitizeText(req.body?.name, 80);
   const email = sanitizeText(req.body?.email, 160).toLowerCase();
   const rawUsername = cleanUsername(req.body?.username || '');
   const password = typeof req.body?.password === 'string' ? req.body.password : '';
-  if (!name) return res.status(400).json({ success: false, error: 'Indica tu nombre.', code: 'INVALID_NAME' });
+  if (!name) return safeError(res, 400, 'Indica tu nombre.', 'INVALID_NAME');
   const emailErr = getEmailValidationError(email);
-  if (emailErr) return res.status(400).json({ success: false, error: emailErr, code: 'INVALID_EMAIL' });
+  if (emailErr) return safeError(res, 400, emailErr, 'INVALID_EMAIL');
   const passwordError = validatePassword(password);
-  if (passwordError) return res.status(400).json({ success: false, error: passwordError, code: 'INVALID_PASSWORD' });
+  if (passwordError) return safeError(res, 400, passwordError, 'INVALID_PASSWORD');
   if (findUserByEmail(store, email)) {
-    return res.status(409).json({ success: false, error: 'Ya existe una cuenta con este correo.', code: 'EMAIL_IN_USE' });
+    return safeError(res, 409, 'Ya existe una cuenta con este correo.', 'EMAIL_IN_USE');
   }
   if (rawUsername) {
     if (rawUsername.length < 3) {
-      return res.status(400).json({ success: false, error: 'El nombre de usuario debe tener al menos 3 caracteres.', code: 'INVALID_USERNAME' });
+      return safeError(res, 400, 'El nombre de usuario debe tener al menos 3 caracteres.', 'INVALID_USERNAME');
     }
     if (findUserByIdentifier(store, rawUsername)) {
-      return res.status(409).json({ success: false, error: 'Este nombre de usuario ya está en uso. Por favor elige otro.', code: 'USERNAME_IN_USE' });
+      return safeError(res, 409, 'Este nombre de usuario ya está en uso. Por favor elige otro.', 'USERNAME_IN_USE');
     }
   }
   const user = createUserRecord({
@@ -154,9 +154,9 @@ router.post('/register', authRateLimiter, async (req, res) => {
   await saveStore();
   void syncUserToFirestore(user).catch(() => undefined);
   res.json({ success: true, data: { user: publicUser(user), session: safeSession(session), token } });
-});
+}));
 
-router.post('/login', authRateLimiter, async (req, res) => {
+router.post('/login', authRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const rawIdentifier = sanitizeText(
     req.body?.identifier || req.body?.email || req.body?.username,
@@ -178,7 +178,7 @@ router.post('/login', authRateLimiter, async (req, res) => {
     });
     await saveStore();
     res.setHeader('Retry-After', String(rate.retryAfter));
-    return res.status(429).json({ success: false, error: 'Demasiados intentos. Inténtalo de nuevo más tarde.', code: 'RATE_LIMITED' });
+    return safeError(res, 429, 'Demasiados intentos. Inténtalo de nuevo más tarde.', 'RATE_LIMITED');
   }
 
   const user = findUserByIdentifier(store, identifier);
@@ -193,7 +193,7 @@ router.post('/login', authRateLimiter, async (req, res) => {
         ip,
       });
       await saveStore();
-      return res.status(401).json({ success: false, error: 'Usuario o contraseña incorrectos.', code: 'INVALID_CREDENTIALS' });
+      return safeError(res, 401, 'Usuario o contraseña incorrectos.', 'INVALID_CREDENTIALS');
     }
 
     const recovered = createUserRecord({
@@ -237,12 +237,12 @@ router.post('/login', authRateLimiter, async (req, res) => {
       ip,
     });
     await saveStore();
-    return res.status(403).json({ success: false, error: 'Esta cuenta está bloqueada.', code: 'ACCOUNT_BLOCKED' });
+    return safeError(res, 403, 'Esta cuenta está bloqueada.', 'ACCOUNT_BLOCKED');
   }
   if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
     const retry = Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 1000);
     res.setHeader('Retry-After', String(retry));
-    return res.status(429).json({ success: false, error: 'Cuenta bloqueada temporalmente por intentos fallidos.', code: 'TEMPORARILY_LOCKED' });
+    return safeError(res, 429, 'Cuenta bloqueada temporalmente por intentos fallidos.', 'TEMPORARILY_LOCKED');
   }
 
   let valid = verifyPassword(password, user.salt, user.passwordHash);
@@ -271,7 +271,7 @@ router.post('/login', authRateLimiter, async (req, res) => {
       ip,
     });
     await saveStore();
-    return res.status(401).json({ success: false, error: 'Usuario o contraseña incorrectos.', code: 'INVALID_CREDENTIALS' });
+    return safeError(res, 401, 'Usuario o contraseña incorrectos.', 'INVALID_CREDENTIALS');
   }
 
   clearLoginFailures(rateKey);
@@ -298,18 +298,24 @@ router.post('/login', authRateLimiter, async (req, res) => {
       mustChangePassword: user.mustChangePassword,
     },
   });
-});
+}));
 
-router.post('/google', authRateLimiter, async (req, res) => {
+router.post('/google', authRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const ip = getClientIp(req);
   const store = await getStore();
   const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
 
   if (!idToken) {
-    return res.status(400).json({ success: false, error: 'Falta el token de autenticación de Google.', code: 'INVALID_GOOGLE_AUTH' });
+    return safeError(res, 400, 'Falta el token de autenticación de Google.', 'INVALID_GOOGLE_AUTH');
   }
 
-  const claims = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
+  let claims: Awaited<ReturnType<typeof verifyGoogleIdToken>> | null = null;
+  try {
+    claims = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
+  } catch {
+    claims = null;
+  }
+
   if (!claims) {
     addLog(store, {
       level: 'security',
@@ -318,7 +324,7 @@ router.post('/google', authRateLimiter, async (req, res) => {
       ip,
     });
     await saveStore();
-    return res.status(401).json({ success: false, error: 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.', code: 'INVALID_GOOGLE_TOKEN' });
+    return safeError(res, 401, 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.', 'INVALID_GOOGLE_TOKEN');
   }
 
   const uid = claims.uid;
@@ -367,7 +373,7 @@ router.post('/google', authRateLimiter, async (req, res) => {
     store.users.push(user);
   } else {
     if (user.blocked) {
-      return res.status(403).json({ success: false, error: 'Esta cuenta está bloqueada.', code: 'ACCOUNT_BLOCKED' });
+      return safeError(res, 403, 'Esta cuenta está bloqueada.', 'ACCOUNT_BLOCKED');
     }
     if (isBootstrapOwner && user.role === 'user') {
       user.role = 'owner';
@@ -400,9 +406,37 @@ router.post('/google', authRateLimiter, async (req, res) => {
       mustChangePassword: false,
     },
   });
-});
+}));
 
-router.post('/logout', async (req, res) => {
+router.post('/forgot-password', authRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const ip = getClientIp(req);
+  const email = sanitizeText(req.body?.email, 160).toLowerCase();
+  const rate = checkForgotRateLimit(`${ip}:forgot`);
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfter));
+    return safeError(res, 429, 'Demasiadas solicitudes. Inténtalo más tarde.', 'RATE_LIMITED');
+  }
+  registerForgotAttempt(`${ip}:forgot`);
+  const store = await getStore();
+  const user = findUserByEmail(store, email);
+  if (user) {
+    addLog(store, {
+      level: 'security',
+      category: 'security',
+      message: `Solicitud de recuperación de contraseña para ${user.email}`,
+      actorId: user.id,
+      actorName: user.name,
+      ip,
+    });
+    await saveStore();
+  }
+  res.json({
+    success: true,
+    message: 'Si el correo existe en TakeVault Pro, un administrador podrá restablecer la contraseña de forma segura.',
+  });
+}));
+
+router.post('/logout', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   if (req.authUser) {
     addLog(store, {
@@ -418,9 +452,9 @@ router.post('/logout', async (req, res) => {
   await saveStore();
   clearSessionCookie(res);
   res.json({ success: true });
-});
+}));
 
-router.post('/logout-all', async (req, res) => {
+router.post('/logout-all', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   if (!req.authUser) return;
   detachSessionsForUser(store, req.authUser.id);
@@ -435,9 +469,9 @@ router.post('/logout-all', async (req, res) => {
   await saveStore();
   clearSessionCookie(res);
   res.json({ success: true });
-});
+}));
 
-router.get('/me', async (req, res) => {
+router.get('/me', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   res.json({
     success: true,
     data: {
@@ -445,18 +479,18 @@ router.get('/me', async (req, res) => {
       session: req.authSession ? safeSession(req.authSession) : null,
     },
   });
-});
+}));
 
-router.get('/session', async (req, res) => {
+router.get('/session', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   res.json({
     success: true,
     data: {
       session: req.authSession ? safeSession(req.authSession) : null,
     },
   });
-});
+}));
 
-router.post('/firebase-token', async (req, res) => {
+router.post('/firebase-token', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const user = req.authUser;
   if (!user) return;
 
@@ -487,47 +521,51 @@ router.post('/firebase-token', async (req, res) => {
       },
     });
   }
-});
+}));
 
-router.post('/link-firebase', async (req, res) => {
+router.post('/link-firebase', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const user = req.authUser;
   if (!user) return;
   const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
   if (!idToken) {
-    return res.status(400).json({ success: false, error: 'Falta idToken de Firebase.', code: 'MISSING_ID_TOKEN' });
+    return safeError(res, 400, 'Falta idToken de Firebase.', 'MISSING_ID_TOKEN');
   }
   try {
     const verified = await verifyGoogleIdToken(idToken, FIREBASE_PROJECT_ID);
+    if (!verified) {
+      return safeError(res, 401, 'No se pudo verificar el token de Firebase.', 'INVALID_FIREBASE_TOKEN');
+    }
     if (verified.email && verified.email.toLowerCase() !== user.email.toLowerCase()) {
-      return res.status(403).json({ success: false, error: 'El token de Firebase corresponde a otro correo.', code: 'FIREBASE_EMAIL_MISMATCH' });
+      return safeError(res, 403, 'El token de Firebase corresponde a otro correo.', 'FIREBASE_EMAIL_MISMATCH');
     }
     user.firebaseUid = verified.uid;
     user.updatedAt = new Date().toISOString();
     await saveStore();
     res.json({ success: true, data: { user: publicUser(user) } });
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      error: error instanceof Error ? error.message : 'No se pudo verificar el token de Firebase.',
-      code: 'INVALID_FIREBASE_TOKEN',
-    });
+    safeError(
+      res,
+      401,
+      error instanceof Error ? error.message : 'No se pudo verificar el token de Firebase.',
+      'INVALID_FIREBASE_TOKEN',
+    );
   }
-});
+}));
 
-router.post('/change-password', async (req, res) => {
+router.post('/change-password', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const user = req.authUser;
   if (!user) return;
   const currentPassword = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
   const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
   if (!verifyPassword(currentPassword, user.salt, user.passwordHash)) {
-    return res.status(401).json({ success: false, error: 'La contraseña actual no es correcta.', code: 'INVALID_PASSWORD' });
+    return safeError(res, 401, 'La contraseña actual no es correcta.', 'INVALID_PASSWORD');
   }
   const passwordError = validatePassword(newPassword);
-  if (passwordError) return res.status(400).json({ success: false, error: passwordError, code: 'INVALID_PASSWORD' });
+  if (passwordError) return safeError(res, 400, passwordError, 'INVALID_PASSWORD');
   if (currentPassword === newPassword) {
-    return res.status(400).json({ success: false, error: 'La nueva contraseña debe ser diferente.', code: 'SAME_PASSWORD' });
+    return safeError(res, 400, 'La nueva contraseña debe ser diferente.', 'SAME_PASSWORD');
   }
   const { salt, hash } = hashPassword(newPassword);
   user.salt = salt;
@@ -536,7 +574,7 @@ router.post('/change-password', async (req, res) => {
   user.updatedAt = new Date().toISOString();
   const currentSessionId = req.authSession?.id;
   store.sessions = store.sessions.filter(
-    (s: any) => s.userId !== user.id || s.id === currentSessionId,
+    (s) => s.userId !== user.id || s.id === currentSessionId,
   );
   addLog(store, {
     level: 'security',
@@ -557,6 +595,6 @@ router.post('/change-password', async (req, res) => {
   });
   await saveStore();
   res.json({ success: true, message: 'Contraseña actualizada correctamente.' });
-});
+}));
 
 export { router as authRoutes };

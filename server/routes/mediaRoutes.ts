@@ -1,47 +1,24 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import {
-  mediaLookupRateLimiter,
-  resolveSession,
-  getStore,
-  saveStore,
-  findUserByEmail,
-  findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
-  publicUser,
-  createUserRecord,
-  syncUserToFirestore,
-  asyncRoute,
-  safeError,
-  safeSession,
-  setSessionCookie,
-  clearSessionCookie,
-  createSession,
-  detachSession,
-  detachSessionsForUser,
-  canManageTarget,
-  addLog,
+  type AuthedRequest,
+  INITIAL_MEDIA_LIST,
   addAudit,
-  validateEmail,
-  validatePassword,
-  cleanUsername,
-  sanitizeText,
-  hashPassword,
+  addLog,
+  asyncRoute,
+  buildMediaFromBody,
   getClientIp,
+  getStore,
+  mediaFormSchema,
+  mediaLookupRateLimiter,
+  normalizeTitle,
+  requireAuth,
+  requireCatalogEditor,
+  safeError,
+  sanitizeText,
+  saveStore,
 } from './shared';
-import { verifyGoogleIdToken, FIREBASE_PROJECT_ID } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import { createFirebaseCustomToken, getFirebaseAdminStatus } from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
-
-interface AuthedRequest extends Request {
-  authUser?: any;
-  authSession?: any;
-}
 
 const router = Router();
-router.use(resolveSession);
 
 const TMDB_DEFAULT_KEY = '5aeed13f63f1071425b9ab7815b80949';
 
@@ -90,7 +67,7 @@ async function searchTMDB(query: string, type?: string): Promise<any[]> {
 
 const trailerLookupCache = new Map<string, string>();
 
-async function fetchFromTMDB(
+export async function fetchFromTMDB(
   title: string,
   type?: string,
   year?: number,
@@ -103,7 +80,8 @@ async function fetchFromTMDB(
   const timeout = setTimeout(() => controller.abort(), 6000);
 
   try {
-    let mediaType: 'movie' | 'tv' = mediaTypeParam || (type === 'serie' || type === 'anime' || type === 'novela' || type === 'documental' ? 'tv' : 'movie');
+    let mediaType: 'movie' | 'tv' =
+      mediaTypeParam || (type === 'serie' || type === 'anime' || type === 'novela' || type === 'documental' ? 'tv' : 'movie');
     let targetId: number | string | null = tmdbId || null;
 
     if (!targetId) {
@@ -129,10 +107,22 @@ async function fetchFromTMDB(
         if (yearMatch) bestMatch = yearMatch;
       } else {
         for (const r of results) {
-          if (type === 'anime' && r.media_type === 'tv' && r.origin_country?.includes('JP')) { bestMatch = r; break; }
-          if (type === 'serie' && r.media_type === 'tv' && !r.origin_country?.includes('JP')) { bestMatch = r; break; }
-          if ((type === 'novela' || type === 'documental') && r.media_type === 'tv') { bestMatch = r; break; }
-          if (type === 'pelicula' && r.media_type === 'movie') { bestMatch = r; break; }
+          if (type === 'anime' && r.media_type === 'tv' && r.origin_country?.includes('JP')) {
+            bestMatch = r;
+            break;
+          }
+          if (type === 'serie' && r.media_type === 'tv' && !r.origin_country?.includes('JP')) {
+            bestMatch = r;
+            break;
+          }
+          if ((type === 'novela' || type === 'documental') && r.media_type === 'tv') {
+            bestMatch = r;
+            break;
+          }
+          if (type === 'pelicula' && r.media_type === 'movie') {
+            bestMatch = r;
+            break;
+          }
         }
       }
 
@@ -149,39 +139,57 @@ async function fetchFromTMDB(
     const detail = await detailRes.json();
 
     const crew = detail.credits?.crew || [];
-    const director = crew.find((c: any) => c.job === 'Director')?.name ||
-      (mediaType === 'tv' ? detail.created_by?.[0]?.name : null) || 'Desconocido';
+    const director =
+      crew.find((c: any) => c.job === 'Director')?.name ||
+      (mediaType === 'tv' ? detail.created_by?.[0]?.name : null) ||
+      'Desconocido';
     const cast = (detail.credits?.cast || []).slice(0, 6).map((c: any) => c.name);
     const genres = (detail.genres || []).map((g: any) => g.name);
-    const videos = (detail.videos?.results || []).filter((v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
+    const videos = (detail.videos?.results || []).filter(
+      (v: any) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'),
+    );
     const trailerYoutubeId = videos[0]?.key || '';
 
-    const providers = detail['watch/providers']?.results?.ES?.flatrate || detail['watch/providers']?.results?.US?.flatrate || detail['watch/providers']?.results?.MX?.flatrate || [];
+    const providers =
+      detail['watch/providers']?.results?.ES?.flatrate ||
+      detail['watch/providers']?.results?.US?.flatrate ||
+      detail['watch/providers']?.results?.MX?.flatrate ||
+      [];
     const platformMap: Record<string, string> = {
-      'Netflix': 'Netflix', 'HBO Max': 'Max (HBO)', 'Max': 'Max (HBO)',
-      'Amazon Prime Video': 'Prime Video', 'Disney Plus': 'Disney+', 'Apple TV+': 'Apple TV+',
-      'Crunchyroll': 'Crunchyroll'
+      Netflix: 'Netflix',
+      'HBO Max': 'Max (HBO)',
+      Max: 'Max (HBO)',
+      'Amazon Prime Video': 'Prime Video',
+      'Disney Plus': 'Disney+',
+      'Apple TV+': 'Apple TV+',
+      Crunchyroll: 'Crunchyroll',
     };
-    const defaultPlatform = providers.length > 0
-      ? (platformMap[providers[0].provider_name] || providers[0].provider_name) : 'Otra';
+    const defaultPlatform =
+      providers.length > 0 ? platformMap[providers[0].provider_name] || providers[0].provider_name : 'Otra';
 
     const isAnime = detail.origin_country?.includes('JP') && genres.some((g: string) => g.toLowerCase().includes('anim'));
-    const releaseYear = mediaType === 'movie'
-      ? (detail.release_date ? new Date(detail.release_date).getFullYear() : new Date().getFullYear())
-      : (detail.first_air_date ? new Date(detail.first_air_date).getFullYear() : new Date().getFullYear());
+    const releaseYear =
+      mediaType === 'movie'
+        ? detail.release_date
+          ? new Date(detail.release_date).getFullYear()
+          : new Date().getFullYear()
+        : detail.first_air_date
+          ? new Date(detail.first_air_date).getFullYear()
+          : new Date().getFullYear();
 
     return {
       title: mediaType === 'movie' ? detail.title : detail.name,
       originalTitle: mediaType === 'movie' ? detail.original_title : detail.original_name,
-      type: isAnime ? 'anime' : (mediaType === 'movie' ? 'pelicula' : 'serie'),
+      type: isAnime ? 'anime' : mediaType === 'movie' ? 'pelicula' : 'serie',
       year: releaseYear,
       director,
       cast,
       genres: genres.length > 0 ? genres : ['Drama'],
       synopsis: detail.overview || '',
-      duration: mediaType === 'movie'
-        ? `${Math.floor((detail.runtime || 120) / 60)}h ${(detail.runtime || 120) % 60}m`
-        : `${detail.number_of_seasons || 1} Temporadas (${detail.number_of_episodes || 0} eps)`,
+      duration:
+        mediaType === 'movie'
+          ? `${Math.floor((detail.runtime || 120) / 60)}h ${(detail.runtime || 120) % 60}m`
+          : `${detail.number_of_seasons || 1} Temporadas (${detail.number_of_episodes || 0} eps)`,
       defaultPlatform,
       trailerYoutubeId,
       posterUrl: detail.poster_path ? `https://image.tmdb.org/t/p/w780${detail.poster_path}` : '',
@@ -193,7 +201,7 @@ async function fetchFromTMDB(
       language: detail.original_language || 'es',
       confidence: 0.95,
       source: 'tmdb',
-      createdByUserId: undefined
+      createdByUserId: undefined,
     };
   } catch (e: any) {
     if (e?.name !== 'AbortError') {
@@ -240,7 +248,7 @@ async function fetchFromJikan(title: string) {
       language: 'ja',
       confidence: 0.85,
       source: 'jikan',
-      createdByUserId: undefined
+      createdByUserId: undefined,
     };
   } catch (e) {
     console.warn('Jikan lookup failed:', e);
@@ -251,12 +259,11 @@ async function fetchFromJikan(title: string) {
 }
 
 async function localFallbackLookup(title: string) {
-  const { INITIAL_MEDIA_LIST } = await import('../../src/data/initialMedia');
   const normalized = title.trim().toLowerCase();
   for (const media of INITIAL_MEDIA_LIST) {
     if (media.title.toLowerCase().includes(normalized) || normalized.includes(media.title.toLowerCase())) {
-      return { 
-        ...media, 
+      return {
+        ...media,
         originalTitle: media.originalTitle || media.title,
         duration: media.duration || '2h 00m',
         trailerYoutubeId: media.trailerYoutubeId || '',
@@ -275,25 +282,23 @@ async function localFallbackLookup(title: string) {
         createdByUserId: media.createdByUserId || '',
         watchProviders: media.watchProviders || [],
         streamingPlatforms: media.streamingPlatforms || [media.defaultPlatform],
-        confidence: 0.3, 
-        source: 'local', 
-        partial: true, 
-        message: 'Coincidencia local (revisa los datos)' 
+        confidence: 0.3,
+        source: 'local',
+        partial: true,
+        message: 'Coincidencia local (revisa los datos)',
       };
     }
   }
   return null;
 }
 
-router.use(resolveSession);
-
-router.get('/media', async (req, res) => {
+router.get('/media', asyncRoute(async (_req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const items = [...store.media].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   res.json({ success: true, data: items });
-});
+}));
 
-router.get('/media/similar', async (req, res) => {
+router.get('/media/similar', asyncRoute(async (req: AuthedRequest, res: Response) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const type = typeof req.query.type === 'string' ? req.query.type.trim() : undefined;
   if (!q || q.length < 2) {
@@ -318,9 +323,9 @@ router.get('/media/similar', async (req, res) => {
     bestMatch: localMatches[0] || null,
     similar: localMatches.slice(1),
   });
-});
+}));
 
-router.get('/media/trailer', async (req, res) => {
+router.get('/media/trailer', asyncRoute(async (req: AuthedRequest, res: Response) => {
   const title = typeof req.query.title === 'string' ? sanitizeText(req.query.title, 160) : '';
   const type = typeof req.query.type === 'string' ? req.query.type.trim() : undefined;
   const year = Number(req.query.year) || undefined;
@@ -340,20 +345,20 @@ router.get('/media/trailer', async (req, res) => {
   } catch {
     return res.json({ success: true, trailerYoutubeId: '' });
   }
-});
+}));
 
-router.get('/media/:id', async (req, res) => {
+router.get('/media/:id', asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const id = sanitizeText(req.params.id, 120);
   const item = store.media.find((media) => media.id === id);
-  if (!item) return res.status(404).json({ success: false, error: 'Título no encontrado.', code: 'MEDIA_NOT_FOUND' });
+  if (!item) return safeError(res, 404, 'Título no encontrado.', 'MEDIA_NOT_FOUND');
   res.json({ success: true, data: item });
-});
+}));
 
-router.post('/media/lookup', mediaLookupRateLimiter, async (req, res) => {
-  const { title, type, year, tmdbId, mediaType } = req.body;
+router.post('/media/lookup', mediaLookupRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const { title, type, year, tmdbId, mediaType } = req.body || {};
   if (!title || typeof title !== 'string' || title.trim().length < 2) {
-    return res.status(400).json({ success: false, error: 'El título debe tener al menos 2 caracteres.', code: 'INVALID_TITLE' });
+    return safeError(res, 400, 'El título debe tener al menos 2 caracteres.', 'INVALID_TITLE');
   }
 
   let result = await fetchFromTMDB(
@@ -373,12 +378,12 @@ router.post('/media/lookup', mediaLookupRateLimiter, async (req, res) => {
     return res.json({ success: true, data: null, message: 'No encontramos coincidencias. Completa la ficha manualmente.' });
   }
   res.json({ success: true, data: result });
-});
+}));
 
-router.post('/autofill', mediaLookupRateLimiter, async (req, res) => {
-  const { title } = req.body;
+router.post('/autofill', mediaLookupRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const { title } = req.body || {};
   if (!title || typeof title !== 'string' || title.trim().length < 2) {
-    return res.status(400).json({ success: false, error: 'El título debe tener al menos 2 caracteres para autocompletar.', code: 'INVALID_TITLE' });
+    return safeError(res, 400, 'El título debe tener al menos 2 caracteres para autocompletar.', 'INVALID_TITLE');
   }
   let result = await fetchFromTMDB(title.trim());
   if (!result) result = await fetchFromJikan(title.trim());
@@ -387,6 +392,117 @@ router.post('/autofill', mediaLookupRateLimiter, async (req, res) => {
     return res.json({ success: true, data: null, message: 'No encontramos coincidencias. Completa la ficha manualmente.' });
   }
   res.json({ success: true, data: result });
-});
+}));
+
+router.post('/media', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+
+  const parsedMedia = mediaFormSchema.safeParse({
+    title: req.body?.title,
+    originalTitle: req.body?.originalTitle,
+    type: req.body?.type,
+    year: Number(req.body?.year),
+    director: req.body?.director,
+    genres: Array.isArray(req.body?.genres) ? req.body.genres : [req.body?.genres || 'Drama'],
+    synopsis: req.body?.synopsis || '',
+    duration: req.body?.duration,
+    posterUrl: req.body?.posterUrl || '',
+    backdropUrl: req.body?.backdropUrl || '',
+    defaultPlatform: req.body?.defaultPlatform || req.body?.platform || 'Netflix',
+  });
+  if (!parsedMedia.success) {
+    const firstIssue = parsedMedia.error.issues[0]?.message || 'Datos de obra inválidos.';
+    return safeError(res, 400, firstIssue, 'VALIDATION_ERROR');
+  }
+
+  const item = buildMediaFromBody(req.body);
+  const normalizedNewTitle = normalizeTitle(item.title);
+  const allCatalog = [...store.media, ...INITIAL_MEDIA_LIST];
+  const existing = allCatalog.find((m) => {
+    if (m.id === item.id) return false;
+    const normalizedExisting = normalizeTitle(m.title);
+    return normalizedExisting === normalizedNewTitle && m.type === item.type;
+  });
+  if (existing) {
+    const isRemakeOfOtherEra = Math.abs(item.year - existing.year) >= 2;
+    if (!isRemakeOfOtherEra) {
+      return res.json({ success: true, data: existing, alreadyExisted: true });
+    }
+  }
+
+  item.createdByUserId = user.id;
+  item.isCustomUserCreated = true;
+  item.lastEditedBy = user.id;
+  store.media.unshift(item);
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: 'catalog.create',
+    targetType: 'media',
+    targetId: item.id,
+    targetName: item.title,
+    result: 'success',
+  });
+  await saveStore();
+  res.json({ success: true, data: item });
+}));
+
+router.patch('/media/:id', requireCatalogEditor, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const id = sanitizeText(req.params.id, 120);
+  const index = store.media.findIndex((media) => media.id === id);
+  if (index === -1) return safeError(res, 404, 'Título no encontrado.', 'MEDIA_NOT_FOUND');
+
+  const update = buildMediaFromBody(req.body, store.media[index]);
+  update.lastEditedBy = user.id;
+  store.media[index] = update;
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: 'catalog.update',
+    targetType: 'media',
+    targetId: update.id,
+    targetName: update.title,
+    result: 'success',
+  });
+  await saveStore();
+  res.json({ success: true, data: update });
+}));
+
+router.delete('/media/:id', requireCatalogEditor, asyncRoute(async (req: AuthedRequest, res: Response) => {
+  const store = await getStore();
+  const user = req.authUser;
+  if (!user) return;
+  const id = sanitizeText(req.params.id, 120);
+  const index = store.media.findIndex((media) => media.id === id);
+  if (index === -1) return safeError(res, 404, 'Título no encontrado.', 'MEDIA_NOT_FOUND');
+
+  const removedItem = store.media[index];
+  store.media.splice(index, 1);
+  addAudit(store, {
+    actorId: user.id,
+    actorName: user.name,
+    action: 'catalog.delete',
+    targetType: 'media',
+    targetId: id,
+    targetName: removedItem.title,
+    result: 'success',
+  });
+  addLog(store, {
+    level: 'warning',
+    category: 'admin',
+    message: `Título eliminado del catálogo: "${removedItem.title}" (${removedItem.year}) por ${user.email}`,
+    actorId: user.id,
+    actorName: user.name,
+    target: removedItem.title,
+    ip: getClientIp(req),
+  });
+  await saveStore();
+  res.json({ success: true, message: `"${removedItem.title}" eliminado correctamente del catálogo.` });
+}));
 
 export { router as mediaRoutes };

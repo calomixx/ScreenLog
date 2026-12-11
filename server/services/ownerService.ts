@@ -1,102 +1,112 @@
+import dns from 'node:dns/promises';
 import {
+  decryptSecret,
+  encryptSecret,
   getStore,
-  saveStore,
-  findUserByEmail,
-  findUserByIdentifier,
-  findUserById,
-  isMonitorStoredUser,
-  ownerExists,
-  publicUser,
-  createUserRecord,
-  syncUserToFirestore,
-} from '../store';
-import {
+  maskSecret,
   sanitizeText,
-  getClientIp,
-} from '../security';
-import {
-  type Role,
-  type SessionRecord,
-  type StoreData,
-  type StoredUser,
-  type SystemLogRecord,
-  type AuditRecord,
-  type MediaItem,
-  type RewatchChoice,
-  type SupportTicketPriority,
-  type SupportTicketStatus,
-  type WatchStatus,
-  canEditCatalog,
-  isSystemMonitorUser,
-} from '../src/types';
-import { INITIAL_MEDIA_LIST } from '../src/data/initialMedia';
-import { isRealEmail, getEmailValidationError, mediaFormSchema, userReviewSchema, extractYouTubeId } from '../src/lib/validation';
-import { FIREBASE_PROJECT_ID, verifyGoogleIdToken } from '../firebase-auth';
-import { verifyFirebasePassword } from '../firebase-rest-auth';
-import {
-  createFirebaseCustomToken,
-  getFirebaseAdminStatus,
-  getFirebaseFirestore,
-  isFirebaseIamError,
-  markFirebaseAdminUnavailable,
-} from '../firebase-admin';
-import { listFirestoreUsers, syncUserToFirestore } from '../firestore-users';
-import { deriveFirebasePassword } from '../firebase-auth';
-import { hashPassword } from '../security';
-import { randomUUID } from 'node:crypto';
+  saveStore,
+} from '../routes/shared';
 
-interface AuthedRequest extends Request {
-  authUser?: StoredUser;
-  authSession?: SessionRecord;
-}
+const credentialFields = [
+  'stripeSecretKey',
+  'stripeWebhookSecret',
+  'smtpHost',
+  'smtpPort',
+  'smtpUser',
+  'smtpPassword',
+  'emailFrom',
+] as const;
 
 export interface OwnerService {
   getBilling(): Promise<any>;
-  updateBilling(data: { plan?: string; paymentMethod?: string; autoRenew?: boolean }): Promise<any>;
+  updateBilling(data: { planName?: string; planStatus?: string; stripePublishableKey?: string }): Promise<any>;
   getCredentials(): Promise<any>;
-  updateCredentials(data: any): Promise<any>;
-  testCredentials(type: string): Promise<any>;
+  updateCredentials(data: Record<string, string>): Promise<any>;
+  testCredentials(provider: string): Promise<any>;
 }
 
 export class OwnerServiceImpl implements OwnerService {
   async getBilling(): Promise<any> {
     const store = await getStore();
-    return store.settings.billing || {};
+    const stripeSecret = await decryptSecret(store.secrets.stripeSecretKey || '');
+    return {
+      ...store.billing,
+      stripePublishableKey: maskSecret(store.billing.stripePublishableKey),
+      stripeConfigured: Boolean(stripeSecret),
+      webhookConfigured: Boolean(await decryptSecret(store.secrets.stripeWebhookSecret || '')),
+    };
   }
 
-  async updateBilling(data: { plan?: string; paymentMethod?: string; autoRenew?: boolean }): Promise<any> {
+  async updateBilling(data: {
+    planName?: string;
+    planStatus?: string;
+    stripePublishableKey?: string;
+  }): Promise<any> {
     const store = await getStore();
-    store.settings.billing = { ...store.settings.billing, ...data };
-    store.settings.updatedAt = new Date().toISOString();
-    store.settings.updatedBy = 'owner';
+    if (typeof data.planName === 'string') store.billing.planName = sanitizeText(data.planName, 80);
+    if (typeof data.planStatus === 'string') store.billing.planStatus = sanitizeText(data.planStatus, 80);
+    if (typeof data.stripePublishableKey === 'string') {
+      store.billing.stripePublishableKey = sanitizeText(data.stripePublishableKey, 200);
+    }
+    store.billing.updatedAt = new Date().toISOString();
     await saveStore();
-    return { success: true, data: store.settings.billing };
+    return { success: true, data: store.billing };
   }
 
   async getCredentials(): Promise<any> {
     const store = await getStore();
-    const creds = store.settings.credentials || {};
-    return {
-      firebase: creds.firebase ? { projectId: creds.firebase.projectId } : null,
-      tmdb: creds.tmdb ? { apiKey: creds.tmdb.apiKey ? '****' : null } : null,
-      gemini: creds.gemini ? { apiKey: creds.gemini.apiKey ? '****' : null } : null,
-      resend: creds.resend ? { apiKey: creds.resend.apiKey ? '****' : null } : null,
-      smtp: creds.smtp ? { host: creds.smtp.host, port: creds.smtp.port, user: creds.smtp.user } : null,
-    };
+    const result: Record<string, { configured: boolean; masked: string }> = {};
+    for (const field of credentialFields) {
+      const value = await decryptSecret(store.secrets[field] || '');
+      result[field] = { configured: Boolean(value), masked: value ? maskSecret(value) : '' };
+    }
+    return result;
   }
 
-  async updateCredentials(data: any): Promise<any> {
+  async updateCredentials(data: Record<string, string>): Promise<any> {
     const store = await getStore();
-    store.settings.credentials = { ...store.settings.credentials, ...data };
-    store.settings.updatedAt = new Date().toISOString();
-    store.settings.updatedBy = 'owner';
+    for (const field of credentialFields) {
+      if (!(field in data)) continue;
+      const raw = typeof data[field] === 'string' ? data[field].trim() : '';
+      if (raw === '') {
+        delete store.secrets[field];
+      } else {
+        store.secrets[field] = await encryptSecret(raw);
+      }
+    }
     await saveStore();
-    return { success: true, message: 'Credenciales actualizadas.' };
+    return { success: true, message: 'Credenciales guardadas de forma cifrada.' };
   }
 
-  async testCredentials(type: string): Promise<any> {
-    // TODO: Implement credential testing for each service
-    return { success: true, message: `Test de ${type} no implementado.` };
+  async testCredentials(provider: string): Promise<any> {
+    const store = await getStore();
+    if (provider === 'stripe') {
+      const secret = await decryptSecret(store.secrets.stripeSecretKey || '');
+      if (!secret) return { ok: false, message: 'Stripe no está configurado.' };
+      const valid = /^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(secret);
+      return {
+        ok: valid,
+        message: valid
+          ? 'Clave de Stripe con formato válido.'
+          : 'La clave de Stripe no tiene un formato válido.',
+      };
+    }
+    if (provider === 'smtp') {
+      const host = await decryptSecret(store.secrets.smtpHost || '');
+      const user = await decryptSecret(store.secrets.smtpUser || '');
+      const password = await decryptSecret(store.secrets.smtpPassword || '');
+      if (!host || !user || !password) {
+        return { ok: false, message: 'La configuración SMTP está incompleta.' };
+      }
+      try {
+        await dns.lookup(host);
+        return { ok: true, message: `Host SMTP resuelto correctamente (${host}).` };
+      } catch {
+        return { ok: false, message: 'No se pudo resolver el host SMTP.' };
+      }
+    }
+    return { ok: false, message: `Proveedor no soportado: ${provider}` };
   }
 }
 
