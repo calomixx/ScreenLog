@@ -273,6 +273,18 @@ Devuelve tu análisis estético y 4 a 6 recomendaciones altamente cinematográfi
       } catch (err) {
         console.warn('Gemini recommendation error (falling back to curated engine):', err);
       }
+    } catch (err) {
+      console.warn('Gemini recommendation error (falling back to curated engine):', err);
+      const result = getCuratedRecommendations({
+        image,
+        visualPreset,
+        vibe,
+        mediaType,
+        platform,
+        userFavorites,
+        queryText,
+      });
+      return res.json(result);
     }
 
     const result = getCuratedRecommendations({

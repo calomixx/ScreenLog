@@ -251,7 +251,7 @@ async function fetchFromJikan(title: string) {
 }
 
 async function localFallbackLookup(title: string) {
-  const { INITIAL_MEDIA_LIST } = await import('../src/data/initialMedia');
+  const { INITIAL_MEDIA_LIST } = await import('../../src/data/initialMedia');
   const normalized = title.trim().toLowerCase();
   for (const media of INITIAL_MEDIA_LIST) {
     if (media.title.toLowerCase().includes(normalized) || normalized.includes(media.title.toLowerCase())) {
@@ -285,7 +285,6 @@ async function localFallbackLookup(title: string) {
   return null;
 }
 
-const router = Router();
 router.use(resolveSession);
 
 router.get('/media', async (req, res) => {
