@@ -19,15 +19,16 @@ installFirestoreDiagnosticsGlobal();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Sentry.ErrorBoundary
-      fallback={({ error, resetErrorBoundary }) => (
-        <div style={{ padding: '20px', textAlign: 'center', fontFamily: 'system-ui' }}>
-          <h2>Algo salió mal</h2>
-          <pre style={{ textAlign: 'left', background: '#f5f5f5', padding: '10px', borderRadius: '4px', overflow: 'auto' }}>
-            {error?.message || 'Error desconocido'}
+      fallback={({ error, resetError }) => (
+        <div className="p-6 text-center font-sans">
+          <h2 className="text-lg font-semibold mb-2">Algo salió mal</h2>
+          <pre className="text-left bg-neutral-100 text-neutral-900 p-3 rounded overflow-auto text-sm">
+            {error instanceof Error ? error.message : String(error || 'Error desconocido')}
           </pre>
           <button
-            onClick={() => resetErrorBoundary()}
-            style={{ marginTop: '16px', padding: '8px 16px', cursor: 'pointer' }}
+            type="button"
+            onClick={() => resetError()}
+            className="mt-4 px-4 py-2 rounded bg-neutral-900 text-white cursor-pointer"
           >
             Reintentar
           </button>

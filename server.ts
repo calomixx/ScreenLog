@@ -7,7 +7,7 @@ import * as Sentry from '@sentry/node';
 import { createApiRouter } from './server/routes/index';
 import { syncRateLimitsFromStore } from './server/security';
 import { getStore } from './server/store';
-import { initSentry } from './server/sentry';
+import { initSentry, isSentryInitialized } from './server/sentry';
 import { logger, logRequest } from './server/logger';
 
 // Load environment variables safely
@@ -81,10 +81,6 @@ async function startServer() {
   // Request logging middleware
   app.use(logRequest);
 
-  // Sentry request handler (must be before other middleware)
-  app.use(Sentry.Handlers.requestHandler());
-  app.use(Sentry.Handlers.tracingHandler());
-
   // Cloud Run / Kubernetes / Docker health check endpoint
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
@@ -141,14 +137,21 @@ async function startServer() {
   // Mount the unified API router
   app.use('/api', createApiRouter());
 
-  // Sentry error handler (must be before other error handlers)
-  app.use(Sentry.Handlers.errorHandler({
-    shouldHandleError(error) {
-      // Don't handle 404s in Sentry
-      if (error.status === 404 || error.statusCode === 404) return false;
-      return true;
-    },
-  }));
+  // 404 fallback for unmatched API routes (before Vite/static catch-all)
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ success: false, error: 'Ruta de API no encontrada.', code: 'NOT_FOUND' });
+  });
+
+  // Sentry error handler (v11 API, must be after routes and before custom error handler)
+  if (isSentryInitialized()) {
+    Sentry.setupExpressErrorHandler(app, {
+      shouldHandleError(error) {
+        const status = (error as { status?: number; statusCode?: number })?.status
+          ?? (error as { status?: number; statusCode?: number })?.statusCode;
+        return status !== 404;
+      },
+    });
+  }
 
   // Error handler for API routes
   app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -180,6 +183,11 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
+
+  server.on('error', (err: NodeJS.ErrnoException) => {
+    logger.error({ err, port: PORT, host: HOST }, 'HTTP server error');
+    process.exit(1);
+  });
 
   server.listen(PORT, HOST, () => {
     console.log(`TakeVault Server running on http://${HOST}:${PORT}`);

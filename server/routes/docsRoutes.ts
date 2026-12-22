@@ -1,15 +1,16 @@
 import { Router } from 'express';
 import swaggerUi from 'swagger-ui-express';
-import { generateOpenAPIDocument } from '../shared/openapi';
+import { dump as dumpYaml } from 'js-yaml';
+import { generateOpenAPIDocument } from '../../src/shared/openapi';
 
 const router = Router();
 
-// Generate OpenAPI document
+// Generate OpenAPI document once at startup
 const openApiDocument = generateOpenAPIDocument();
 
 // Serve Swagger UI
 router.use('/', swaggerUi.serve);
-router.get('/', swaggerUi.setup(undefined, {
+router.get('/', swaggerUi.setup(openApiDocument, {
   customCss: `
     .swagger-ui .topbar { display: none; }
     .swagger-ui .info { margin: 20px 0; }
@@ -27,17 +28,15 @@ router.get('/', swaggerUi.setup(undefined, {
 }));
 
 // Raw OpenAPI JSON endpoint
-router.get('/openapi.json', (req, res) => {
+router.get('/openapi.json', (_req, res) => {
   res.setHeader('Content-Type', 'application/json');
-  res.json(generateOpenAPIDocument());
+  res.json(openApiDocument);
 });
 
 // OpenAPI YAML endpoint
-router.get('/openapi.yaml', (req, res) => {
-  const yaml = require('js-yaml');
-  const openApiDoc = generateOpenAPIDocument();
+router.get('/openapi.yaml', (_req, res) => {
   res.setHeader('Content-Type', 'application/x-yaml');
-  res.send(yaml.dump(openApiDoc));
+  res.send(dumpYaml(openApiDocument));
 });
 
 export { router as docsRoutes };

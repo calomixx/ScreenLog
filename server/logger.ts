@@ -33,14 +33,22 @@ export function createChildLogger(bindings: Record<string, unknown>) {
   return logger.child(bindings);
 }
 
+const DEV_ASSET_PREFIXES = ['/src/', '/node_modules/', '/@vite/', '/@id/', '/@fs/', '/@react-refresh'];
+
 export function logRequest(req: any, res: any, next: any) {
   const start = Date.now();
   res.on('finish', () => {
+    const url: string = req.url || '';
+    const isDevAsset = DEV_ASSET_PREFIXES.some((prefix) => url.startsWith(prefix));
+    if (isDevAsset && res.statusCode < 500) {
+      return;
+    }
+
     const duration = Date.now() - start;
     const log = logger.child({
       req: {
         method: req.method,
-        url: req.url,
+        url,
         ip: req.ip,
         userAgent: req.get('user-agent'),
       },

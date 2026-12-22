@@ -35,6 +35,7 @@ export default defineConfig(() => {
         'react-dom/client',
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
+        '@sentry/react',
         'canvas-confetti',
         'firebase/app',
         'firebase/auth',

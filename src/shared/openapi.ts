@@ -60,7 +60,6 @@ registry.register('CineMatchRequestInput', cineMatchRequestSchema);
 registry.register('AdminUserCreateInput', adminUserCreateSchema);
 registry.register('AdminUserUpdateInput', adminUserUpdateSchema);
 registry.register('SettingsUpdateInput', settingsUpdateSchema);
-registry.register('SupportTicketUpdateInput', supportTicketUpdateSchema);
 
 // ============================================================
 // Common response schemas
@@ -599,7 +598,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
-  path: '/admin/tickets',
+  path: '/api/admin/tickets',
   summary: 'Get support tickets',
   tags: ['Admin'],
   security: [{ cookieAuth: [] }],
@@ -609,7 +608,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'patch',
-  path: '/admin/tickets/{id}',
+  path: '/api/admin/tickets/{id}',
   summary: 'Update ticket (admin)',
   tags: ['Admin'],
   security: [{ cookieAuth: [] }],
@@ -619,7 +618,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'delete',
-  path: '/admin/tickets/{id}',
+  path: '/api/admin/tickets/{id}',
   summary: 'Delete ticket (admin)',
   tags: ['Admin'],
   security: [{ cookieAuth: [] }],
@@ -629,7 +628,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
-  path: '/admin/logs',
+  path: '/api/admin/logs',
   summary: 'Get system logs',
   tags: ['Admin'],
   security: [{ cookieAuth: [] }],
@@ -639,7 +638,7 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
-  path: '/admin/audit',
+  path: '/api/admin/audit',
   summary: 'Get audit log',
   tags: ['Admin'],
   security: [{ cookieAuth: [] }],
