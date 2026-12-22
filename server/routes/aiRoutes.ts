@@ -18,6 +18,15 @@ router.post('/assistant', aiRateLimiter, asyncRoute(async (req: AuthedRequest, r
     return safeError(res, 400, 'Mensaje requerido.', 'INVALID_MESSAGE');
   }
 
+  // Basic prompt injection protection: limit length and sanitize obvious injection patterns
+  const MAX_MSG_LEN = 2000;
+  if (message.length > MAX_MSG_LEN) {
+    return safeError(res, 400, 'Mensaje demasiado largo.', 'MESSAGE_TOO_LONG');
+  }
+  const sanitizedMessage = message
+    .replace(/<system>|<\/system>|ignore\s+(previous|prior|above)|disregard/gi, '')
+    .trim();
+
   const geminiApiKey = process.env.GEMINI_API_KEY;
   if (!geminiApiKey) {
     return res.json({
@@ -39,7 +48,7 @@ Responde en español, tono amable y cinéfilo.`;
         role: h.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: String(h.text || h.content || '') }],
       })),
-      { role: 'user', parts: [{ text: message }] },
+      { role: 'user', parts: [{ text: sanitizedMessage }] },
     ];
 
     const geminiResponse = await ai.models.generateContent({
@@ -54,7 +63,7 @@ Responde en español, tono amable y cinéfilo.`;
     console.warn('Gemini assistant error:', e);
   }
 
-  const q = message.toLowerCase();
+  const q = sanitizedMessage.toLowerCase();
   let fallbackReply =
     '👋 ¡Hola! Soy ScreenLog AI. Puedo ayudarte con la app. Pregúntame sobre cómo añadir títulos, usar filtros, ver estadísticas o recomendar películas.';
 

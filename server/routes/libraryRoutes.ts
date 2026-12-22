@@ -14,6 +14,7 @@ import {
   sanitizeText,
   saveStore,
   syncUserToFirestore,
+  userReviewRateLimiter,
 } from './shared';
 import type { RewatchChoice, WatchStatus } from '../../src/types';
 
@@ -96,7 +97,7 @@ router.get('/library', requireAuth, asyncRoute(async (req: AuthedRequest, res: R
   res.json({ success: true, data: reviews });
 }));
 
-router.put('/library/:mediaId', requireAuth, asyncRoute(async (req: AuthedRequest, res: Response) => {
+router.put('/library/:mediaId', requireAuth, userReviewRateLimiter, asyncRoute(async (req: AuthedRequest, res: Response) => {
   const store = await getStore();
   const user = req.authUser;
   if (!user) return;

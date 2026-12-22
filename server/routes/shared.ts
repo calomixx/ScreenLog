@@ -127,6 +127,7 @@ export {
   listFirestoreUsers,
   syncUserToFirestore,
   randomUUID,
+  userReviewRateLimiter,
 };
 
 const SESSION_COOKIE = 'sl_session';
@@ -572,4 +573,13 @@ export const authRateLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, error: 'Demasiados intentos de autenticación. Espera 15 minutos.', code: 'AUTH_RATE_LIMITED' },
   keyGenerator: rateLimitKey,
+});
+
+export const userReviewRateLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, error: 'Demasiadas reseñas o comentarios. Espera un minuto.', code: 'REVIEW_RATE_LIMITED' },
+  keyGenerator: (req) => req.authUser?.id || getClientIp(req),
 });

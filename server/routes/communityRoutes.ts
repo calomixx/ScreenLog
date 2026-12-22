@@ -10,6 +10,7 @@ import {
   sanitizeText,
   saveStore,
   type AuthedRequest,
+  userReviewRateLimiter,
 } from './shared';
 
 const router = Router();
@@ -41,6 +42,7 @@ router.get(
 router.post(
   '/reviews',
   requireAuth,
+  userReviewRateLimiter,
   asyncRoute(async (req: AuthedRequest, res) => {
     const store = await getStore();
     const user = req.authUser;

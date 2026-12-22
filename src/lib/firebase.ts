@@ -1,5 +1,12 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  type User as FirebaseUser,
+} from 'firebase/auth';
 import {
   getFirestore,
   doc,
@@ -17,8 +24,21 @@ import {
   serverTimestamp,
   type Unsubscribe,
 } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
 import type { MediaItem, UserProfile } from '../types';
+
+// Firebase config from Vite env vars (set at build time)
+const firebaseConfig = {
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'screeamlog',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:902900722838:web:aee7c230037efe643466b7',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyAZgINMqvi9CETXyIBznGic1QfTyLB44ec',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'screeamlog.firebaseapp.com',
+  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID || 'ai-studio-screenlogclasifi-9e808bfd-5bc7-44a8-ab49-74fba977ae4a',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'screeamlog.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '902900722838',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || 'G-BNC0EBKEEY',
+  oAuthClientId: import.meta.env.VITE_FIREBASE_OAUTH_CLIENT_ID || '902900722838-0oscbu813j94k9v19vd1qtmll6l5l0m9.apps.googleusercontent.com',
+  recaptchaSiteKey: import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY || '',
+};
 
 const app = initializeApp(firebaseConfig);
 export const db =
@@ -54,7 +74,11 @@ export interface FirestoreErrorInfo {
   };
 }
 
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -64,7 +88,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
       isAnonymous: auth.currentUser?.isAnonymous,
       tenantId: auth.currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        auth.currentUser?.providerData?.map(provider => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -124,13 +148,17 @@ void testConnection();
 
 export function doesFirebaseUserMatchAccount(
   fbUser: FirebaseUser | null | undefined,
-  appUser?: { id?: string; email?: string; firebaseUid?: string | null } | null,
+  appUser?: { id?: string; email?: string; firebaseUid?: string | null } | null
 ): boolean {
   if (!fbUser?.uid || !appUser) return false;
   if (appUser.firebaseUid && appUser.firebaseUid === fbUser.uid) return true;
   if (appUser.id && appUser.id === fbUser.uid) return true;
-  const fbEmail = String(fbUser.email || '').trim().toLowerCase();
-  const appEmail = String(appUser.email || '').trim().toLowerCase();
+  const fbEmail = String(fbUser.email || '')
+    .trim()
+    .toLowerCase();
+  const appEmail = String(appUser.email || '')
+    .trim()
+    .toLowerCase();
   if (fbEmail && appEmail) {
     return fbEmail === appEmail;
   }
@@ -144,7 +172,7 @@ const profileSyncChains = new Map<string, Promise<void>>();
 
 export async function syncFirebaseUserProfile(
   fbUser: FirebaseUser,
-  overrides?: Partial<UserProfile>,
+  overrides?: Partial<UserProfile>
 ): Promise<void> {
   if (!fbUser?.uid) return;
   const uid = sanitizeFirestoreId(fbUser.uid);
@@ -156,17 +184,19 @@ export async function syncFirebaseUserProfile(
   // las reglas la rechazaban ("Missing or insufficient permissions").
   // Se encadenan por usuario para que nunca se pisen.
   const previous = profileSyncChains.get(uid) ?? Promise.resolve();
-  const current = previous.catch(() => undefined).then(() => syncFirebaseUserProfileNow(fbUser, overrides));
+  const current = previous
+    .catch(() => undefined)
+    .then(() => syncFirebaseUserProfileNow(fbUser, overrides));
   profileSyncChains.set(
     uid,
-    current.catch(() => undefined),
+    current.catch(() => undefined)
   );
   return current;
 }
 
 async function syncFirebaseUserProfileNow(
   fbUser: FirebaseUser,
-  overrides?: Partial<UserProfile>,
+  overrides?: Partial<UserProfile>
 ): Promise<void> {
   const uid = sanitizeFirestoreId(fbUser.uid);
 
@@ -176,35 +206,50 @@ async function syncFirebaseUserProfileNow(
   const displayName = clampString(
     overrides?.name || fbUser.displayName || fbUser.email?.split('@')[0] || 'Cinéfilo',
     BLUEPRINT_LIMITS.NAME_MAX_LEN,
-    'Cinéfilo',
+    'Cinéfilo'
   );
   const rawUsername = overrides?.username || displayName.toLowerCase().replace(/[^a-z0-9._-]/g, '');
-  const username = clampString(rawUsername || 'usuario', BLUEPRINT_LIMITS.USERNAME_MAX_LEN, 'usuario');
-  const rawAvatar = overrides?.avatar || fbUser.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80';
+  const username = clampString(
+    rawUsername || 'usuario',
+    BLUEPRINT_LIMITS.USERNAME_MAX_LEN,
+    'usuario'
+  );
+  const rawAvatar =
+    overrides?.avatar ||
+    fbUser.photoURL ||
+    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80';
   const avatar = rawAvatar.startsWith('data:')
     ? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
-    : clampString(rawAvatar, BLUEPRINT_LIMITS.AVATAR_MAX_LEN, 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80');
+    : clampString(
+        rawAvatar,
+        BLUEPRINT_LIMITS.AVATAR_MAX_LEN,
+        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
+      );
   const bio = clampString(overrides?.bio ?? '', BLUEPRINT_LIMITS.BIO_MAX_LEN, '');
   const city = clampString(overrides?.city ?? '', BLUEPRINT_LIMITS.CITY_MAX_LEN, '');
   const favoriteGenres = Array.isArray(overrides?.favoriteGenres)
     ? overrides!.favoriteGenres
         .filter((g): g is string => typeof g === 'string' && g.trim().length > 0)
-        .map((g) => g.trim().slice(0, BLUEPRINT_LIMITS.GENRE_MAX_LEN))
+        .map(g => g.trim().slice(0, BLUEPRINT_LIMITS.GENRE_MAX_LEN))
         .slice(0, BLUEPRINT_LIMITS.MAX_ARRAY_ITEMS)
     : ['Ciencia Ficción', 'Drama'];
 
   try {
     const publicRef = doc(db, 'users_public', uid);
-    await setDoc(publicRef, {
-      userId: uid,
-      name: displayName,
-      username,
-      avatar,
-      bio,
-      city,
-      favoriteGenres,
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
+    await setDoc(
+      publicRef,
+      {
+        userId: uid,
+        name: displayName,
+        username,
+        avatar,
+        bio,
+        city,
+        favoriteGenres,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, publicPath);
   }
@@ -221,7 +266,7 @@ async function syncFirebaseUserProfileNow(
     const email = clampString(
       overrides?.email || fbUser.email || 'user@takevault.app',
       BLUEPRINT_LIMITS.EMAIL_MAX_LEN,
-      'user@takevault.app',
+      'user@takevault.app'
     );
 
     if (existingPrivateSnap && existingPrivateSnap.exists()) {
@@ -234,7 +279,7 @@ async function syncFirebaseUserProfileNow(
           email,
           updatedAt: serverTimestamp(),
         },
-        { merge: true },
+        { merge: true }
       );
     } else {
       await setDoc(privateRef, {
@@ -270,13 +315,28 @@ export async function publishCommunityReviewToFirestore(params: {
   const mediaId = sanitizeFirestoreId(params.mediaId);
   const path = `community_reviews/${reviewId}`;
 
-  const author = clampString(params.author || fbUser.displayName || 'Cinéfilo', BLUEPRINT_LIMITS.NAME_MAX_LEN, 'Cinéfilo');
-  const rawAvatar = params.avatar || fbUser.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80';
+  const author = clampString(
+    params.author || fbUser.displayName || 'Cinéfilo',
+    BLUEPRINT_LIMITS.NAME_MAX_LEN,
+    'Cinéfilo'
+  );
+  const rawAvatar =
+    params.avatar ||
+    fbUser.photoURL ||
+    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80';
   const avatar = rawAvatar.startsWith('data:')
     ? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
-    : clampString(rawAvatar, BLUEPRINT_LIMITS.AVATAR_MAX_LEN, 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80');
+    : clampString(
+        rawAvatar,
+        BLUEPRINT_LIMITS.AVATAR_MAX_LEN,
+        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
+      );
   const rating = Math.max(1, Math.min(5, Math.round(Number(params.rating) || 5)));
-  const comment = clampString(params.comment, BLUEPRINT_LIMITS.COMMENT_MAX_LEN, 'Excelente producción.');
+  const comment = clampString(
+    params.comment,
+    BLUEPRINT_LIMITS.COMMENT_MAX_LEN,
+    'Excelente producción.'
+  );
 
   try {
     // Las reglas exigen perfil público para publicar reseñas.
@@ -318,9 +378,9 @@ export async function loadCommunityReviewsFromFirestore(): Promise<
 > {
   try {
     const snapshot = await getDocs(
-      query(collection(db, 'community_reviews'), where('rating', '>=', 1), where('rating', '<=', 5)),
+      query(collection(db, 'community_reviews'), where('rating', '>=', 1), where('rating', '<=', 5))
     );
-    return snapshot.docs.map((item) => {
+    return snapshot.docs.map(item => {
       const data = item.data();
       const timestamp = data.createdAt as { toDate?: () => Date } | undefined;
       const createdAt = timestamp?.toDate ? timestamp.toDate().toISOString() : '';
@@ -346,7 +406,7 @@ export async function loadCommunityReviewsFromFirestore(): Promise<
  */
 export async function saveCatalogMediaToFirestore(
   item: MediaItem,
-  options?: { onlyIfMissing?: boolean },
+  options?: { onlyIfMissing?: boolean }
 ): Promise<boolean> {
   const fbUser = auth.currentUser;
   if (!fbUser?.uid) {
@@ -358,29 +418,47 @@ export async function saveCatalogMediaToFirestore(
   const path = `catalog_media/${mediaId}`;
 
   const title = clampString(item.title, BLUEPRINT_LIMITS.TITLE_MAX_LEN, 'Sin título');
-  const type = ['pelicula', 'serie', 'anime', 'documental', 'novela'].includes(item.type) ? item.type : 'pelicula';
-  const year = Math.max(1888, Math.min(2100, Math.round(Number(item.year) || new Date().getFullYear())));
+  const type = ['pelicula', 'serie', 'anime', 'documental', 'novela'].includes(item.type)
+    ? item.type
+    : 'pelicula';
+  const year = Math.max(
+    1888,
+    Math.min(2100, Math.round(Number(item.year) || new Date().getFullYear()))
+  );
   const director = clampString(item.director, BLUEPRINT_LIMITS.DIRECTOR_MAX_LEN, 'Desconocido');
-  const synopsis = clampString(item.synopsis, BLUEPRINT_LIMITS.SYNOPSIS_MAX_LEN, 'Sin sinopsis disponible.');
+  const synopsis = clampString(
+    item.synopsis,
+    BLUEPRINT_LIMITS.SYNOPSIS_MAX_LEN,
+    'Sin sinopsis disponible.'
+  );
   const posterUrl = item.posterUrl?.startsWith('data:')
     ? 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80'
-    : clampString(item.posterUrl, BLUEPRINT_LIMITS.AVATAR_MAX_LEN, 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80');
+    : clampString(
+        item.posterUrl,
+        BLUEPRINT_LIMITS.AVATAR_MAX_LEN,
+        'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=500&q=80'
+      );
   const backdropUrl = item.backdropUrl?.startsWith('data:')
     ? posterUrl
     : clampString(item.backdropUrl || posterUrl, BLUEPRINT_LIMITS.AVATAR_MAX_LEN, posterUrl);
   const duration = clampString(item.duration, BLUEPRINT_LIMITS.DURATION_MAX_LEN, '2h 00m');
-  const defaultPlatform = clampString(item.defaultPlatform, BLUEPRINT_LIMITS.PLATFORM_MAX_LEN, 'Cine / Sala');
-  const genres = Array.isArray(item.genres) && item.genres.length > 0
-    ? item.genres
-        .filter((g): g is string => typeof g === 'string' && g.trim().length > 0)
-        .map((g) => g.trim().slice(0, BLUEPRINT_LIMITS.GENRE_MAX_LEN))
-        .slice(0, BLUEPRINT_LIMITS.MAX_ARRAY_ITEMS)
-    : ['Drama'];
+  const defaultPlatform = clampString(
+    item.defaultPlatform,
+    BLUEPRINT_LIMITS.PLATFORM_MAX_LEN,
+    'Cine / Sala'
+  );
+  const genres =
+    Array.isArray(item.genres) && item.genres.length > 0
+      ? item.genres
+          .filter((g): g is string => typeof g === 'string' && g.trim().length > 0)
+          .map(g => g.trim().slice(0, BLUEPRINT_LIMITS.GENRE_MAX_LEN))
+          .slice(0, BLUEPRINT_LIMITS.MAX_ARRAY_ITEMS)
+      : ['Drama'];
 
   const cast = Array.isArray(item.cast)
     ? item.cast
         .filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
-        .map((c) => c.trim().slice(0, 80))
+        .map(c => c.trim().slice(0, 80))
         .slice(0, 15)
     : [];
 
@@ -400,8 +478,14 @@ export async function saveCatalogMediaToFirestore(
     cast,
     trailerYoutubeId,
     communityRating: Math.max(0, Math.min(10, Number(item.communityRating) || 0)),
-    communityVotesCount: Math.max(0, Math.min(1000000, Math.round(Number(item.communityVotesCount) || 0))),
-    addedToListCount: Math.max(0, Math.min(1000000, Math.round(Number(item.addedToListCount) || 0))),
+    communityVotesCount: Math.max(
+      0,
+      Math.min(1000000, Math.round(Number(item.communityVotesCount) || 0))
+    ),
+    addedToListCount: Math.max(
+      0,
+      Math.min(1000000, Math.round(Number(item.addedToListCount) || 0))
+    ),
     isFeatured: Boolean(item.isFeatured),
     isTrending: Boolean(item.isTrending),
     isTopClassified: Boolean(item.isTopClassified),
@@ -438,7 +522,9 @@ export async function saveCatalogMediaToFirestore(
 /**
  * Seeds a list of media items into Firestore catalog_media collection.
  */
-export async function seedCatalogToFirestore(items: MediaItem[]): Promise<{ success: number; failed: number }> {
+export async function seedCatalogToFirestore(
+  items: MediaItem[]
+): Promise<{ success: number; failed: number }> {
   const fbUser = auth.currentUser;
   if (!fbUser?.uid) {
     throw new Error('Inicia sesión para sincronizar el catálogo con Firestore.');
@@ -479,9 +565,7 @@ export async function deleteCatalogMediaFromFirestore(mediaId: string): Promise<
  * Subscribes to the shared cloud catalog in real-time.
  * Anyone can read (valid year between 1888 and 2100).
  */
-export function subscribeToCatalogMedia(
-  onMediaList: (items: MediaItem[]) => void,
-): Unsubscribe {
+export function subscribeToCatalogMedia(onMediaList: (items: MediaItem[]) => void): Unsubscribe {
   const collRef = collection(db, 'catalog_media');
   let fallbackUnsub: Unsubscribe | null = null;
 
@@ -505,14 +589,20 @@ export function subscribeToCatalogMedia(
           backdropUrl: d.backdropUrl || d.posterUrl || '',
           trailerYoutubeId: d.trailerUrl || d.trailerYoutubeId || '',
           defaultPlatform: d.defaultPlatform || 'Cine / Sala',
-          streamingPlatforms: Array.isArray(d.streamingPlatforms) ? d.streamingPlatforms : [d.defaultPlatform || 'Cine'],
+          streamingPlatforms: Array.isArray(d.streamingPlatforms)
+            ? d.streamingPlatforms
+            : [d.defaultPlatform || 'Cine'],
           communityRating: Number(d.communityRating ?? d.rating) || 0,
           communityVotesCount: Number(d.communityVotesCount ?? d.ratingCount) || 0,
           addedToListCount: Number(d.addedToListCount) || 0,
           isFeatured: Boolean(d.isFeatured),
           isTrending: Boolean(d.isTrending),
           isTopClassified: Boolean(d.isTopClassified),
-          createdAt: d.createdAt?.toDate ? d.createdAt.toDate().toISOString().slice(0, 10) : typeof d.createdAt === 'string' ? d.createdAt : new Date().toISOString().slice(0, 10),
+          createdAt: d.createdAt?.toDate
+            ? d.createdAt.toDate().toISOString().slice(0, 10)
+            : typeof d.createdAt === 'string'
+              ? d.createdAt
+              : new Date().toISOString().slice(0, 10),
           comments: [],
           detailedVotes: {
             script: 0,
@@ -530,25 +620,20 @@ export function subscribeToCatalogMedia(
     onMediaList(items);
   };
 
-  const primaryUnsub = onSnapshot(
-    collRef,
-    handleSnap,
-    (err) => {
-      console.warn('Firestore direct query subscription failed, trying filtered query:', err?.message);
-      try {
-        const q = query(
-          collRef,
-          where('year', '>=', 1888),
-          where('year', '<=', 2100),
-        );
-        fallbackUnsub = onSnapshot(q, handleSnap, (fallbackErr) => {
-          console.warn('Firestore fallback subscription error:', fallbackErr?.message);
-        });
-      } catch (e) {
-        console.warn('Could not attach fallback Firestore subscription:', e);
-      }
-    },
-  );
+  const primaryUnsub = onSnapshot(collRef, handleSnap, err => {
+    console.warn(
+      'Firestore direct query subscription failed, trying filtered query:',
+      err?.message
+    );
+    try {
+      const q = query(collRef, where('year', '>=', 1888), where('year', '<=', 2100));
+      fallbackUnsub = onSnapshot(q, handleSnap, fallbackErr => {
+        console.warn('Firestore fallback subscription error:', fallbackErr?.message);
+      });
+    } catch (e) {
+      console.warn('Could not attach fallback Firestore subscription:', e);
+    }
+  });
 
   return () => {
     primaryUnsub();
@@ -559,7 +644,12 @@ export function subscribeToCatalogMedia(
 /**
  * Quick diagnostic ping to verify live connectivity to Firestore.
  */
-export async function pingFirestore(): Promise<{ ok: boolean; latencyMs: number; message: string; docCount: number }> {
+export async function pingFirestore(): Promise<{
+  ok: boolean;
+  latencyMs: number;
+  message: string;
+  docCount: number;
+}> {
   const start = Date.now();
   try {
     // Lectura mínima y compatible con las reglas de `catalog_media`.
@@ -568,8 +658,8 @@ export async function pingFirestore(): Promise<{ ok: boolean; latencyMs: number;
         collection(db, 'catalog_media'),
         where('year', '>=', 1888),
         where('year', '<=', 2100),
-        limit(25),
-      ),
+        limit(25)
+      )
     );
     const latency = Date.now() - start;
     return {

@@ -29,7 +29,7 @@ export class FirebaseSessionMissingError extends Error {
 
   constructor() {
     super(
-      'No se pudo abrir la sesión de Firebase. La app lo reintenta al guardar; si insiste, revisá la conexión o la configuración del servidor.',
+      'No se pudo abrir la sesión de Firebase. La app lo reintenta al guardar; si insiste, revisá la conexión o la configuración del servidor.'
     );
     this.name = 'FirebaseSessionMissingError';
   }
@@ -63,8 +63,8 @@ export async function saveLibraryEntryToFirestore(review: UserReview): Promise<v
       void setDoc(
         doc(db, 'catalog_media', sanitizeFirestoreId(review.mediaId)),
         { addedToListCount: increment(1) },
-        { merge: true },
-      ).catch((err) => {
+        { merge: true }
+      ).catch(err => {
         console.warn('No se pudo actualizar addedToListCount:', err);
       });
     }
@@ -100,22 +100,22 @@ export async function removeLibraryEntryFromFirestore(rawMediaId: string): Promi
 export function subscribeToUserLibrary(
   uid: string,
   onEntries: (reviews: Record<string, UserReview>) => void,
-  mediaLookup?: MediaLookup,
+  mediaLookup?: MediaLookup
 ): () => void {
   return subscribeToClassifications(
     uid,
-    (classifications) => {
+    classifications => {
       const map: Record<string, UserReview> = {};
       for (const classification of classifications) {
         map[classification.movieId] = classificationToUserReview(
           classification,
-          mediaLookup?.get(classification.movieId),
+          mediaLookup?.get(classification.movieId)
         );
       }
       onEntries(map);
     },
-    (error) => {
+    error => {
       console.warn('Suscripción a la biblioteca de Firestore falló:', error.message);
-    },
+    }
   );
 }

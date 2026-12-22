@@ -1,0 +1,43 @@
+# Build outputs
+dist/
+server/dist/
+*.js.map
+*.d.ts.map
+
+# Generated files
+src/data/initialMedia.*
+src/shared/openapi.*
+src/shared/schemas.*
+
+# Server build artifacts
+server/**/*.js
+server/**/*.d.ts
+
+# Test/debug scripts
+*.cjs
+*.mjs
+scripts/
+test-*.cjs
+check-*.cjs
+count-*.cjs
+seed*.cjs
+seed*.ts
+
+# Config files
+vite.config.ts
+vitest.config.ts
+tsconfig*.json
+.eslintrc*
+.prettierrc*
+
+# IDE/OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
