@@ -146,6 +146,7 @@ export const DetailModal: React.FC = () => {
     currentUser,
     openEditMediaModal,
     deleteMediaItem,
+    showToast,
   } = useMedia();
 
   const [activeTab, setActiveTab] = useState<
@@ -271,6 +272,24 @@ export const DetailModal: React.FC = () => {
   });
 
   const [saveSuccessMsg, setSaveSuccessMsg] = useState(false);
+  const [saveErrorMsg, setSaveErrorMsg] = useState('');
+  const [isSavingReview, setIsSavingReview] = useState(false);
+  const saveFeedbackTimerRef = useRef<number | null>(null);
+  const saveFeedbackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveFeedbackTimerRef.current !== null) {
+        window.clearTimeout(saveFeedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (saveSuccessMsg || saveErrorMsg) {
+      saveFeedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [saveSuccessMsg, saveErrorMsg]);
 
   // Synchronize reviewForm when a new media is selected (ONLY on selectedMedia?.id change)
   useEffect(() => {
@@ -402,20 +421,51 @@ export const DetailModal: React.FC = () => {
     }
   };
 
-  const handleSaveReview = (e: React.FormEvent) => {
+  const handleSaveReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingReview) return;
+    if (isMonitor) {
+      showToast('Daemon es Superusuario de Monitoreo y Soporte; no administra lista personal.', 'info');
+      return;
+    }
+
+    setSaveSuccessMsg(false);
+    setSaveErrorMsg('');
+    if (saveFeedbackTimerRef.current !== null) {
+      window.clearTimeout(saveFeedbackTimerRef.current);
+      saveFeedbackTimerRef.current = null;
+    }
+
     const finalPlatform =
       isCustomPlatform && customPlatformValue.trim()
         ? customPlatformValue.trim()
         : reviewForm.platform || 'Otra';
 
-    updateUserReview({
-      ...reviewForm,
-      platform: finalPlatform,
-      mediaId: selectedMedia.id,
-    });
-    setSaveSuccessMsg(true);
-    setTimeout(() => setSaveSuccessMsg(false), 3000);
+    setIsSavingReview(true);
+    try {
+      const result = await updateUserReview({
+        ...reviewForm,
+        platform: finalPlatform,
+        mediaId: selectedMedia.id,
+      });
+      if (!result.success) {
+        setSaveErrorMsg(result.message || 'No se pudo guardar tu reseña. Inténtalo de nuevo.');
+        return;
+      }
+      setSaveSuccessMsg(true);
+      saveFeedbackTimerRef.current = window.setTimeout(() => {
+        setSaveSuccessMsg(false);
+        saveFeedbackTimerRef.current = null;
+      }, 5000);
+    } catch (err) {
+      setSaveErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo guardar tu reseña. Inténtalo de nuevo.',
+      );
+    } finally {
+      setIsSavingReview(false);
+    }
   };
 
   const handleAddComment = (e: React.FormEvent) => {
@@ -1067,13 +1117,6 @@ export const DetailModal: React.FC = () => {
                     </div>
                   </div>
 
-                  {saveSuccessMsg && (
-                    <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      ¡Tu reseña y clasificación se han guardado con éxito en Mi Lista!
-                    </div>
-                  )}
-
                   <form onSubmit={handleSaveReview} className="space-y-5">
                     {/* State selector */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1574,22 +1617,50 @@ export const DetailModal: React.FC = () => {
                       </div>
                     )}
 
+                    {/* Feedback visible junto al botón de guardado */}
+                    {(saveSuccessMsg || saveErrorMsg) && (
+                      <div
+                        ref={saveFeedbackRef}
+                        role={saveErrorMsg ? 'alert' : 'status'}
+                        aria-live="polite"
+                        className={`p-3 rounded-xl border text-xs font-bold flex items-start gap-2 ${
+                          saveErrorMsg
+                            ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        }`}
+                      >
+                        {saveErrorMsg ? (
+                          <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        ) : (
+                          <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        )}
+                        <span>
+                          {saveErrorMsg ||
+                            '¡Tu reseña y clasificación se han guardado con éxito en Mi Lista!'}
+                        </span>
+                      </div>
+                    )}
+
                     {/* Save review button */}
                     <div className="pt-2 flex items-center justify-end gap-3">
                       {currentReview && (
                         <button
                           type="button"
+                          disabled={isSavingReview}
                           onClick={() => removeFromMyList(selectedMedia.id)}
-                          className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-rose-400 text-xs font-bold border border-white/10 transition-colors"
+                          className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 text-rose-400 text-xs font-bold border border-white/10 transition-colors disabled:opacity-50"
                         >
                           Quitar de mi lista
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-900/30 active:scale-95 transition-all"
+                        disabled={isSavingReview}
+                        aria-busy={isSavingReview}
+                        className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-900/30 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100 flex items-center gap-2"
                       >
-                        Guardar Clasificación y Reseña
+                        {isSavingReview && <Loader2 className="w-4 h-4 animate-spin" />}
+                        {isSavingReview ? 'Guardando...' : 'Guardar Clasificación y Reseña'}
                       </button>
                     </div>
                   </form>

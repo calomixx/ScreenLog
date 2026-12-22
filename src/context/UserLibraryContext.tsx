@@ -3,6 +3,7 @@ import { useAuth } from './AuthContext';
 import { useMediaCatalog } from './MediaCatalogContext';
 import { useToast } from './ToastContext';
 import type { UserReview, WatchStatus, MediaItem, MediaLookup } from '../types';
+import { isSystemMonitorUser } from '../types';
 import { apiRequest, ApiError } from '../lib/api';
 import {
   FirebaseSessionMissingError,
@@ -12,7 +13,14 @@ import {
   saveLibraryEntryToFirestore,
   subscribeToUserLibrary,
 } from '../lib/firestore';
-import { auth } from '../lib/firebase';
+import { ensureFirebaseCustomSession } from '../lib/firebaseCustomToken';
+import { auth, doesFirebaseUserMatchAccount } from '../lib/firebase';
+
+export interface ReviewSaveResult {
+  success: boolean;
+  queued?: boolean;
+  message?: string;
+}
 
 interface UserLibraryContextType {
   userReviews: Record<string, UserReview>;
@@ -21,7 +29,7 @@ interface UserLibraryContextType {
   isHydrated: boolean;
   isSyncing: boolean;
   lastSyncTime: string | null;
-  updateUserReview: (review: UserReview) => void;
+  updateUserReview: (review: UserReview) => Promise<ReviewSaveResult>;
   updateMediaStatus: (mediaId: string, status: WatchStatus) => void;
   removeFromMyList: (mediaId: string) => void;
   syncOfflineQueue: () => Promise<{ success: boolean; syncedCount: number }>;
@@ -49,7 +57,7 @@ function generateId() {
 }
 
 export function UserLibraryProvider({ children }: { children: React.ReactNode }) {
-  const { currentUser, requestLogin, firebaseLinkError } = useAuth();
+  const { currentUser, requestLogin, firebaseLinkError, isAuthReady, firebaseUid } = useAuth();
   const { showToast } = useToast();
   const { mediaList } = useMediaCatalog();
   const [userReviews, setUserReviews] = useState<Record<string, UserReview>>({});
@@ -58,9 +66,14 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
   const libraryHydratedRef = useRef(false);
   const mediaLookupRef = useRef<MediaLookup>(new Map());
+  const userReviewsRef = useRef<Record<string, UserReview>>({});
 
   // Check if user is authenticated
   const authUser = currentUser;
+
+  useEffect(() => {
+    userReviewsRef.current = userReviews;
+  }, [userReviews]);
 
   // Build media lookup map
   useEffect(() => {
@@ -87,19 +100,21 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
 
   // Full hydration with server + Firestore
   useEffect(() => {
-    if (!authUser) {
+    libraryHydratedRef.current = false;
+
+    if (!authUser || isSystemMonitorUser(authUser)) {
       setUserReviews({});
-      setIsHydrated(true);
       libraryHydratedRef.current = true;
+      setIsHydrated(true);
       return;
     }
 
-    libraryHydratedRef.current = false;
     let cancelled = false;
     let unsubFirestore: (() => void) | undefined;
+    let migrationOk = true;
 
     const hydrate = async () => {
-      // 1) Optimistic load from server
+      // 1) Optimistic load from server (cache, not source of truth)
       let serverEntries: Record<string, UserReview> = {};
       try {
         const response = await apiRequest<{ success: boolean; data: Record<string, UserReview> }>('/api/me/library');
@@ -110,21 +125,33 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
       }
 
       const fbUser = auth.currentUser;
-      if (!fbUser?.uid) {
+      const matchesFirebaseAccount = doesFirebaseUserMatchAccount(fbUser, authUser);
+      if (!isAuthReady || !fbUser?.uid || !matchesFirebaseAccount) {
         if (!cancelled) {
           libraryHydratedRef.current = true;
           setIsHydrated(true);
-          if (firebaseLinkError) {
+          if (isAuthReady && fbUser?.uid && !matchesFirebaseAccount) {
+            showToast(
+              'Sesión de Firebase aislada por seguridad: inicia sesión de nuevo para vincular tu lista privada.',
+              'warning',
+            );
+          } else if (isAuthReady && firebaseLinkError) {
             showToast(`Firebase no vinculado: ${firebaseLinkError}`, 'warning');
           }
         }
         return;
       }
 
-      // 2) Migration
+      // 2) Idempotent migration to users/{uid}/movie_classifications
       try {
-        await maybeMigrateServerLibrary(fbUser.uid, Object.values(serverEntries), mediaLookupRef.current);
+        const result = await maybeMigrateServerLibrary(
+          fbUser.uid,
+          Object.values(serverEntries),
+          mediaLookupRef.current,
+        );
+        if (result && result.failed > 0) migrationOk = false;
       } catch (err) {
+        migrationOk = false;
         console.warn('Server library migration failed:', err);
       }
       try {
@@ -135,17 +162,24 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
 
       if (cancelled) return;
 
-      // 3) Firestore real-time subscription
+      // 3) Firestore real-time subscription is source of truth only when safe
       try {
         unsubFirestore = subscribeToUserLibrary(
           fbUser.uid,
           (firestoreEntries) => {
             if (cancelled) return;
+            const cloudIsEmpty = Object.keys(firestoreEntries).length === 0;
+            if (!migrationOk && cloudIsEmpty && Object.keys(serverEntries).length > 0) {
+              // Migration failed: never wipe what is still cached locally/server-side.
+              libraryHydratedRef.current = true;
+              setIsHydrated(true);
+              return;
+            }
             setUserReviews(firestoreEntries);
             libraryHydratedRef.current = true;
             setIsHydrated(true);
           },
-          mediaLookupRef.current
+          mediaLookupRef.current,
         );
       } catch (err) {
         console.error('Firestore subscription error:', err);
@@ -162,7 +196,7 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
       cancelled = true;
       unsubFirestore?.();
     };
-  }, [authUser, firebaseLinkError, showToast]);
+  }, [authUser, isAuthReady, firebaseUid, firebaseLinkError, showToast]);
 
   // Persist to localStorage on change
   useEffect(() => {
@@ -199,51 +233,81 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
   }, [userReviews]);
 
   const updateUserReview = useCallback(
-    (review: UserReview) => {
+    async (review: UserReview): Promise<ReviewSaveResult> => {
       if (!authUser) {
         requestLogin();
-        return;
+        return { success: false, message: 'Inicia sesión para guardar tu reseña.' };
+      }
+      if (isSystemMonitorUser(authUser)) {
+        const message = 'Daemon es Superusuario de Monitoreo y Soporte; no administra lista personal.';
+        showToast(message, 'info');
+        return { success: false, message };
       }
 
+      const previousReview = userReviewsRef.current[review.mediaId];
       const normalized: UserReview = { ...review, updatedAt: new Date().toISOString() };
       setUserReviews((prev) => ({ ...prev, [review.mediaId]: normalized }));
 
-      // Offline queue
+      // Offline: keep a local copy and queue it, but do not report a confirmed save.
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        showToast('Sin conexión: el cambio se sincronizará al volver.', 'warning');
+        const message = 'Sin conexión: el cambio se sincronizará al volver.';
+        showToast(message, 'warning');
         try {
           const queue = JSON.parse(localStorage.getItem(STORAGE_SYNC_QUEUE_KEY) || '[]') as OfflineSyncAction[];
           queue.push({ id: generateId(), type: 'save_list_entry', payload: normalized, timestamp: new Date().toISOString() });
           localStorage.setItem(STORAGE_SYNC_QUEUE_KEY, JSON.stringify(queue));
         } catch { }
-        return;
+        return { success: false, queued: true, message };
       }
 
-      // Server
-      apiRequest(`/api/me/library/${encodeURIComponent(review.mediaId)}`, {
-        method: 'PUT',
-        body: JSON.stringify({ review: normalized }),
-      }).catch((error) => {
-        showToast(error instanceof ApiError ? error.message : 'No se pudo guardar en el servidor.', 'warning');
-      });
+      // Server is the source of truth for a confirmed save.
+      try {
+        await apiRequest(`/api/me/library/${encodeURIComponent(review.mediaId)}`, {
+          method: 'PUT',
+          body: JSON.stringify({ review: normalized }),
+        });
+      } catch (error) {
+        const message = error instanceof ApiError ? error.message : 'No se pudo guardar en el servidor.';
+        setUserReviews((prev) => {
+          const next = { ...prev };
+          if (previousReview) next[review.mediaId] = previousReview;
+          else delete next[review.mediaId];
+          return next;
+        });
+        showToast(message, 'warning');
+        return { success: false, message };
+      }
 
-      // Firestore
+      // Cloud mirror (best-effort): re-link the Firebase session if it is missing or mismatched.
       void (async () => {
         try {
           const fb = auth.currentUser;
-          if (!fb?.uid) throw new FirebaseSessionMissingError();
+          if (!doesFirebaseUserMatchAccount(fb, authUser)) {
+            const session = await ensureFirebaseCustomSession();
+            if (!session.ok || !doesFirebaseUserMatchAccount(auth.currentUser, authUser)) {
+              showToast(
+                `Firebase no vinculado: ${
+                  session.message || firebaseLinkError || 'no se pudo abrir tu sesión personal.'
+                }`,
+                'warning',
+              );
+              return;
+            }
+          }
           await saveLibraryEntryToFirestore(normalized);
         } catch (err) {
-          console.error('Firestore save error:', err);
+          console.error('Firestore library save error:', err);
           if (err instanceof FirebaseSessionMissingError) {
             showToast(err.message, 'warning');
           } else {
-            showToast('No se pudo guardar en Firebase.', 'warning');
+            showToast('No se pudo guardar en Firebase. Revisa la consola del navegador.', 'warning');
           }
         }
       })();
+
+      return { success: true };
     },
-    [authUser, requestLogin, showToast]
+    [authUser, requestLogin, showToast, firebaseLinkError]
   );
 
   const updateMediaStatus = useCallback(
@@ -252,14 +316,19 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
         requestLogin();
         return;
       }
+      if (isSystemMonitorUser(authUser)) {
+        showToast('Daemon opera como Superusuario de Monitoreo y Soporte (sin lista personal).', 'info');
+        return;
+      }
       const targetMedia = mediaList.find((m) => m.id === mediaId);
       if (!targetMedia) return;
       const existingReview = userReviews[mediaId];
 
-      updateUserReview({
+      void updateUserReview({
         ...existingReview,
         mediaId,
         status,
+        classificationStatus: undefined,
         stars: existingReview?.stars ?? 0,
         year: existingReview?.year || targetMedia.year,
         genres: existingReview?.genres || targetMedia.genres,
@@ -273,13 +342,17 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
         updatedAt: new Date().toISOString(),
       });
     },
-    [authUser, mediaList, userReviews, updateUserReview, requestLogin]
+    [authUser, mediaList, userReviews, updateUserReview, requestLogin, showToast]
   );
 
   const removeFromMyList = useCallback(
     (mediaId: string) => {
       if (!authUser) {
         requestLogin();
+        return;
+      }
+      if (isSystemMonitorUser(authUser)) {
+        showToast('Daemon no posee una lista personal de títulos.', 'info');
         return;
       }
       setUserReviews((prev) => {
@@ -305,7 +378,12 @@ export function UserLibraryProvider({ children }: { children: React.ReactNode })
       void (async () => {
         try {
           const fb = auth.currentUser;
-          if (!fb?.uid) throw new FirebaseSessionMissingError();
+          if (!doesFirebaseUserMatchAccount(fb, authUser)) {
+            const session = await ensureFirebaseCustomSession();
+            if (!session.ok || !doesFirebaseUserMatchAccount(auth.currentUser, authUser)) {
+              return;
+            }
+          }
           await removeLibraryEntryFromFirestore(mediaId);
         } catch (err) {
           console.error('Firestore delete error:', err);

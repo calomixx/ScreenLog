@@ -1,6 +1,5 @@
-import dotenv from 'dotenv';
+import './server/env';
 import path from 'path';
-import fs from 'fs';
 import http from 'http';
 import express from 'express';
 import * as Sentry from '@sentry/node';
@@ -9,18 +8,6 @@ import { syncRateLimitsFromStore } from './server/security';
 import { getStore } from './server/store';
 import { initSentry, isSentryInitialized } from './server/sentry';
 import { logger, logRequest } from './server/logger';
-
-// Load environment variables safely
-try {
-  const envFile = path.resolve(process.cwd(), '.env');
-  if (fs.existsSync(envFile)) {
-    dotenv.config({ path: envFile });
-  } else {
-    dotenv.config();
-  }
-} catch {
-  // Ignore errors reading .env
-}
 
 function readCliArg(name: string): string | undefined {
   const args = process.argv.slice(2);

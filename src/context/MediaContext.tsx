@@ -6,7 +6,11 @@ import {
   type MediaFilters,
   type NewCustomMediaInput,
 } from './MediaCatalogContext';
-import { UserLibraryProvider, useUserLibrary as useUserLibraryInternal } from './UserLibraryContext';
+import {
+  UserLibraryProvider,
+  useUserLibrary as useUserLibraryInternal,
+  type ReviewSaveResult,
+} from './UserLibraryContext';
 import { UIStateProvider, useUIState as useUIStateInternal } from './UIStateContext';
 import { ToastProvider, useToast as useToastInternal } from './ToastContext';
 import { useAuth } from './AuthContext';
@@ -47,7 +51,7 @@ interface MediaContextType {
   isHydrated: boolean;
   isSyncing: boolean;
   lastSyncTime: string | null;
-  updateUserReview: (review: UserReview) => void;
+  updateUserReview: (review: UserReview) => Promise<ReviewSaveResult>;
   updateMediaStatus: (mediaId: string, status: WatchStatus) => void;
   removeFromMyList: (mediaId: string) => void;
   syncOfflineQueue: () => Promise<{ success: boolean; syncedCount: number }>;
