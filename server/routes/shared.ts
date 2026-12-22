@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
 import {
   getStore,
@@ -535,13 +535,15 @@ export const resolveSession = asyncRoute(async (req: AuthedRequest, res: Respons
   next();
 });
 
+const rateLimitKey = (req: Request): string => ipKeyGenerator(getClientIp(req));
+
 export const globalRateLimiter = rateLimit({
   windowMs: 60_000,
   max: 120,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Demasiadas peticiones. Intenta de nuevo en un minuto.', code: 'RATE_LIMITED' },
-  keyGenerator: (req) => getClientIp(req),
+  keyGenerator: rateLimitKey,
   skip: (req) => req.path === '/healthz' || req.path === '/api/health' || req.path === '/health',
 });
 
@@ -551,7 +553,7 @@ export const aiRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Cuota de IA agotada. Espera un minuto.', code: 'AI_RATE_LIMITED' },
-  keyGenerator: (req) => getClientIp(req),
+  keyGenerator: rateLimitKey,
 });
 
 export const mediaLookupRateLimiter = rateLimit({
@@ -560,7 +562,7 @@ export const mediaLookupRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Demasiadas búsquedas. Intenta más tarde.', code: 'LOOKUP_RATE_LIMITED' },
-  keyGenerator: (req) => getClientIp(req),
+  keyGenerator: rateLimitKey,
 });
 
 export const authRateLimiter = rateLimit({
@@ -569,5 +571,5 @@ export const authRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: 'Demasiados intentos de autenticación. Espera 15 minutos.', code: 'AUTH_RATE_LIMITED' },
-  keyGenerator: (req) => getClientIp(req),
+  keyGenerator: rateLimitKey,
 });

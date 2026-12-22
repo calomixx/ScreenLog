@@ -78,12 +78,6 @@ export default defineConfig(() => {
           '**/dist/**',
         ],
       },
-      proxy: {
-        '/api': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-        },
-      },
     },
   };
 });

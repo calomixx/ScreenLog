@@ -44,9 +44,12 @@ function candidateFiles(): string[] {
 
 function loadServiceAccount(): Record<string, unknown> | null {
   const rawJson = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim();
-  if (rawJson) {
+  if (rawJson.startsWith('{')) {
     try {
-      return JSON.parse(rawJson) as Record<string, unknown>;
+      const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+      if (parsed && typeof parsed.project_id === 'string') {
+        return parsed;
+      }
     } catch {
       console.warn('FIREBASE_SERVICE_ACCOUNT_JSON no es un JSON válido.');
     }
