@@ -32,7 +32,8 @@ async function searchTMDB(query: string, type?: string): Promise<any[]> {
     return results.slice(0, 8).map((r: any) => {
       const isMovie = r.media_type === 'movie';
       const isAnime = r.origin_country?.includes('JP') && (r.genre_ids?.includes(16) || type === 'anime');
-      const inferredType = isAnime ? 'anime' : isMovie ? 'pelicula' : 'serie';
+      const isDocumentary = r.genre_ids?.includes(99);
+      const inferredType = isAnime ? 'anime' : isDocumentary ? 'documental' : isMovie ? 'pelicula' : 'serie';
       const title = isMovie ? r.title || r.name : r.name || r.title;
       const originalTitle = isMovie ? r.original_title : r.original_name;
       const releaseYear = (r.release_date || r.first_air_date || '').slice(0, 4);

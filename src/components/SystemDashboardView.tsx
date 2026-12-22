@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronDown,
   Sparkles,
   Trophy,
   Plus,
@@ -44,11 +45,40 @@ export const SystemDashboardView: React.FC = () => {
 
   const [topTypeFilter, setTopTypeFilter] = useState<'todos' | MediaType>('todos');
   const [addedTypeFilter, setAddedTypeFilter] = useState<'todos' | MediaType>('todos');
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const achievementsTriggerRef = useRef<HTMLButtonElement>(null);
+  const achievementsMenuRef = useRef<HTMLDivElement>(null);
 
   const cinephileStats = useMemo(
     () => computeCinephileStats(myListEntries, mediaList),
     [myListEntries, mediaList]
   );
+
+  useEffect(() => {
+    if (!achievementsOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        achievementsTriggerRef.current?.contains(target) ||
+        achievementsMenuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setAchievementsOpen(false);
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAchievementsOpen(false);
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [achievementsOpen]);
 
   const filteredTopClassified = topClassifiedMedia
     .filter(m => (topTypeFilter === 'todos' ? true : m.type === topTypeFilter))
@@ -111,6 +141,44 @@ export const SystemDashboardView: React.FC = () => {
                 ? `Bienvenido a tu sala, ${currentUser.name}`
                 : 'Explorando el Sistema Cinéfilo'}
             </h2>
+
+            {/* Compact Badge Icons + Dropdown for Achievements */}
+            <div className="mt-1.5 flex items-center">
+              <button
+                ref={achievementsTriggerRef}
+                type="button"
+                onClick={() => setAchievementsOpen((open) => !open)}
+                aria-expanded={achievementsOpen}
+                aria-haspopup="true"
+                aria-controls="dashboard-achievements-menu"
+                title="Ver mis logros e insignias"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 hover:bg-white/[0.08] px-2 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+              >
+                <span className="flex items-center -space-x-1">
+                  {cinephileStats.badges.map((badge) => (
+                    <span
+                      key={badge.id}
+                      title={`${badge.title}${badge.unlocked ? ' · Logrado' : ` · ${badge.progress}/${badge.target}`}`}
+                      className={`inline-flex h-6 w-6 items-center justify-center rounded-lg border text-sm ${
+                        badge.unlocked
+                          ? 'bg-[#18181C] border-amber-400/40'
+                          : 'bg-white/[0.03] border-white/10 opacity-45 grayscale'
+                      }`}
+                    >
+                      {badge.icon}
+                    </span>
+                  ))}
+                </span>
+                <span className="text-[11px] font-semibold text-slate-300 whitespace-nowrap">
+                  {cinephileStats.unlockedCount}/{cinephileStats.badges.length}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    achievementsOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -151,11 +219,22 @@ export const SystemDashboardView: React.FC = () => {
             <span>Salir Afuera</span>
           </button>
         </div>
+
+        {/* Dropdown with full rank & badges details */}
+        {achievementsOpen && (
+          <div
+            ref={achievementsMenuRef}
+            id="dashboard-achievements-menu"
+            role="region"
+            aria-label="Logros e insignias cinematográficas"
+            className="absolute left-0 top-full mt-3 z-50 w-full max-w-5xl max-h-[75vh] overflow-y-auto rounded-3xl shadow-2xl"
+          >
+            <CinephileBadgesSection />
+          </div>
+        )}
       </div>
 
       {/* USER GENRE STATISTICS PANEL (RECHARTS) */}
-      <CinephileBadgesSection />
-
       <DeferredMount fallback={<Skeleton className="h-64 w-full" label="Cargando estadísticas" />}>
         <Suspense fallback={<Skeleton className="h-64 w-full" />}>
           <UserStatsPanel />

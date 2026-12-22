@@ -41,7 +41,8 @@ async function searchTMDB(query: string, type?: string): Promise<any[]> {
     return results.slice(0, 8).map((r: any) => {
       const isMovie = r.media_type === 'movie';
       const isAnime = r.origin_country?.includes('JP') && (r.genre_ids?.includes(16) || type === 'anime');
-      const inferredType = isAnime ? 'anime' : isMovie ? 'pelicula' : 'serie';
+      const isDocumentary = r.genre_ids?.includes(99);
+      const inferredType = isAnime ? 'anime' : isDocumentary ? 'documental' : isMovie ? 'pelicula' : 'serie';
       const title = isMovie ? r.title || r.name : r.name || r.title;
       const originalTitle = isMovie ? r.original_title : r.original_name;
       const releaseYear = (r.release_date || r.first_air_date || '').slice(0, 4);
@@ -168,6 +169,7 @@ export async function fetchFromTMDB(
       providers.length > 0 ? platformMap[providers[0].provider_name] || providers[0].provider_name : 'Otra';
 
     const isAnime = detail.origin_country?.includes('JP') && genres.some((g: string) => g.toLowerCase().includes('anim'));
+    const isDocumentary = genres.some((g: string) => g.toLowerCase().includes('document'));
     const releaseYear =
       mediaType === 'movie'
         ? detail.release_date
@@ -177,10 +179,21 @@ export async function fetchFromTMDB(
           ? new Date(detail.first_air_date).getFullYear()
           : new Date().getFullYear();
 
+    let mappedType: 'pelicula' | 'serie' | 'anime' | 'documental' | 'novela';
+    if (isAnime) {
+      mappedType = 'anime';
+    } else if (isDocumentary) {
+      mappedType = 'documental';
+    } else if (mediaType === 'movie') {
+      mappedType = 'pelicula';
+    } else {
+      mappedType = 'serie';
+    }
+
     return {
       title: mediaType === 'movie' ? detail.title : detail.name,
       originalTitle: mediaType === 'movie' ? detail.original_title : detail.original_name,
-      type: isAnime ? 'anime' : mediaType === 'movie' ? 'pelicula' : 'serie',
+      type: mappedType,
       year: releaseYear,
       director,
       cast,

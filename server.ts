@@ -3,9 +3,12 @@ import path from 'path';
 import fs from 'fs';
 import http from 'http';
 import express from 'express';
+import * as Sentry from '@sentry/node';
 import { createApiRouter } from './server/routes/index';
 import { syncRateLimitsFromStore } from './server/security';
 import { getStore } from './server/store';
+import { initSentry } from './server/sentry';
+import { logger, logRequest } from './server/logger';
 
 // Load environment variables safely
 try {
@@ -63,6 +66,9 @@ async function startServer() {
     console.warn('[CONFIG_WARN] SESSION_SECRET no está configurado en entorno de producción.');
   }
 
+  // Initialize Sentry (must be before other middleware)
+  initSentry();
+
   // SECURITY FIX: restore persisted IP-level rate limits from store
   try {
     const store = await getStore();
@@ -71,6 +77,13 @@ async function startServer() {
 
   const app = express();
   const server = http.createServer(app);
+
+  // Request logging middleware
+  app.use(logRequest);
+
+  // Sentry request handler (must be before other middleware)
+  app.use(Sentry.Handlers.requestHandler());
+  app.use(Sentry.Handlers.tracingHandler());
 
   // Cloud Run / Kubernetes / Docker health check endpoint
   app.get('/healthz', (_req, res) => {
@@ -81,14 +94,65 @@ async function startServer() {
     res.status(200).json({ status: 'ok', uptime: process.uptime() });
   });
 
+  // Prometheus-style metrics endpoint
+  app.get('/metrics', async (_req, res) => {
+    try {
+      const store = await getStore();
+      const memUsage = process.memoryUsage();
+      const cpuUsage = process.cpuUsage();
+
+      const metrics = [
+        `# HELP screenlog_uptime_seconds Server uptime in seconds`,
+        `# TYPE screenlog_uptime_seconds gauge`,
+        `screenlog_uptime_seconds ${process.uptime()}`,
+        ``,
+        `# HELP screenlog_memory_bytes Memory usage in bytes`,
+        `# TYPE screenlog_memory_bytes gauge`,
+        `screenlog_memory_bytes{type="rss"} ${memUsage.rss}`,
+        `screenlog_memory_bytes{type="heap_used"} ${memUsage.heapUsed}`,
+        `screenlog_memory_bytes{type="heap_total"} ${memUsage.heapTotal}`,
+        `screenlog_memory_bytes{type="external"} ${memUsage.external}`,
+        ``,
+        `# HELP screenlog_cpu_seconds CPU usage in seconds`,
+        `# TYPE screenlog_cpu_seconds counter`,
+        `screenlog_cpu_seconds{type="user"} ${cpuUsage.user / 1e6}`,
+        `screenlog_cpu_seconds{type="system"} ${cpuUsage.system / 1e6}`,
+        ``,
+        `# HELP screenlog_store_counts Store record counts`,
+        `# TYPE screenlog_store_counts gauge`,
+        `screenlog_store_counts{type="users"} ${store.users.length}`,
+        `screenlog_store_counts{type="media"} ${store.media.length}`,
+        `screenlog_store_counts{type="library"} ${store.library.length}`,
+        `screenlog_store_counts{type="reviews"} ${store.reviews.filter((r) => !r.deleted).length}`,
+        `screenlog_store_counts{type="testimonials"} ${store.testimonials.length}`,
+        `screenlog_store_counts{type="tickets"} ${store.tickets.length}`,
+      ].join('\n');
+
+      res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+      res.send(metrics);
+    } catch (err) {
+      logger.error({ err }, 'Metrics collection failed');
+      res.status(500).send('Error collecting metrics');
+    }
+  });
+
   app.use(express.json({ limit: '2mb' }));
 
   // Mount the unified API router
   app.use('/api', createApiRouter());
 
+  // Sentry error handler (must be before other error handlers)
+  app.use(Sentry.Handlers.errorHandler({
+    shouldHandleError(error) {
+      // Don't handle 404s in Sentry
+      if (error.status === 404 || error.statusCode === 404) return false;
+      return true;
+    },
+  }));
+
   // Error handler for API routes
   app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    console.error('API Error:', err);
+    logger.error({ err }, 'API Error');
     const status = err?.status || err?.statusCode || 500;
     const message = err?.message || 'Error interno del servidor';
     const code = err?.code || 'INTERNAL_ERROR';

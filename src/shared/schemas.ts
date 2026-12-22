@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
+
+// Extend Zod with OpenAPI metadata BEFORE creating schemas
+extendZodWithOpenApi(z);
 
 /**
  * Shared Zod schemas for validation - Single source of truth

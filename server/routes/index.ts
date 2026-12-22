@@ -21,6 +21,7 @@ import { settingsRoutes } from './settingsRoutes';
 import { adminRoutes } from './adminRoutes';
 import { ownerRoutes } from './ownerRoutes';
 import { aiRoutes } from './aiRoutes';
+import { docsRoutes } from './docsRoutes';
 
 export function createApiRouter(): Router {
   const router = Router();
@@ -102,6 +103,7 @@ export function createApiRouter(): Router {
   router.use('/testimonials', testimonialRoutes);
   router.use('/contact', contactRoutes);
   router.use('/settings', settingsRoutes);
+  router.use('/docs', docsRoutes);
 
   router.use(enforcePasswordChanged);
 
