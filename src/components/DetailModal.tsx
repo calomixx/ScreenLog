@@ -425,7 +425,10 @@ export const DetailModal: React.FC = () => {
     e.preventDefault();
     if (isSavingReview) return;
     if (isMonitor) {
-      showToast('Daemon es Superusuario de Monitoreo y Soporte; no administra lista personal.', 'info');
+      showToast(
+        'Daemon es Superusuario de Monitoreo y Soporte; no administra lista personal.',
+        'info'
+      );
       return;
     }
 
@@ -452,16 +455,11 @@ export const DetailModal: React.FC = () => {
         setSaveErrorMsg(result.message || 'No se pudo guardar tu reseña. Inténtalo de nuevo.');
         return;
       }
-      setSaveSuccessMsg(true);
-      saveFeedbackTimerRef.current = window.setTimeout(() => {
-        setSaveSuccessMsg(false);
-        saveFeedbackTimerRef.current = null;
-      }, 5000);
+      showToast('¡Tu reseña y clasificación se guardaron con éxito!', 'success');
+      setSelectedMediaId(null);
     } catch (err) {
       setSaveErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo guardar tu reseña. Inténtalo de nuevo.',
+        err instanceof Error ? err.message : 'No se pudo guardar tu reseña. Inténtalo de nuevo.'
       );
     } finally {
       setIsSavingReview(false);
