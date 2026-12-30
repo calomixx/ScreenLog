@@ -598,6 +598,7 @@ export function subscribeToCatalogMedia(onMediaList: (items: MediaItem[]) => voi
           isFeatured: Boolean(d.isFeatured),
           isTrending: Boolean(d.isTrending),
           isTopClassified: Boolean(d.isTopClassified),
+          createdByUserId: typeof d.authorId === 'string' ? d.authorId : undefined,
           createdAt: d.createdAt?.toDate
             ? d.createdAt.toDate().toISOString().slice(0, 10)
             : typeof d.createdAt === 'string'

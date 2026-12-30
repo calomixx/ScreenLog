@@ -154,6 +154,15 @@ function attachCommunityReviews(items: MediaItem[], reviews: ServerReview[]): Me
   });
 }
 
+function normalizeCatalogTitle(title: string): string {
+  return String(title || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 function mergeCatalogSources(
   serverItems: MediaItem[],
   firestoreItems: MediaItem[],
@@ -161,24 +170,54 @@ function mergeCatalogSources(
 ): MediaItem[] {
   const prevById = new Map(previousItems.map((m) => [m.id, m]));
   const mergedMap = new Map<string, MediaItem>();
+  const titleIndex = new Map<string, { title: string; year: number }>();
 
-  for (const item of INITIAL_MEDIA_LIST) {
-    mergedMap.set(item.id, mapServerMedia(item));
+  const isDuplicateTitle = (item: MediaItem): boolean => {
+    const normalized = normalizeCatalogTitle(item.title);
+    if (!normalized) return false;
+    for (const entry of titleIndex.values()) {
+      if (entry.title === normalized && Math.abs((entry.year || 0) - (item.year || 0)) < 2) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const upsertCatalogItem = (item: MediaItem, skipDuplicateTitle = false): void => {
+    if (!item?.id) return;
+    const existing = mergedMap.get(item.id);
+    if (!existing && skipDuplicateTitle && isDuplicateTitle(item)) return;
+    mergedMap.set(item.id, item);
+    titleIndex.set(item.id, {
+      title: normalizeCatalogTitle(item.title),
+      year: item.year || 0,
+    });
+  };
+
+  // Solo usar el catálogo incrustado como respaldo sin conexión. Si ya hay
+  // datos del servidor o Firestore, un título eliminado no debe reaparecer.
+  if (serverItems.length === 0 && firestoreItems.length === 0) {
+    for (const item of INITIAL_MEDIA_LIST) {
+      upsertCatalogItem(mapServerMedia(item));
+    }
   }
   for (const item of serverItems) {
-    if (item?.id) mergedMap.set(item.id, mapServerMedia(item));
+    upsertCatalogItem(mapServerMedia(item), true);
   }
   for (const item of firestoreItems) {
     if (!item?.id) continue;
     const existing = mergedMap.get(item.id) || prevById.get(item.id);
-    mergedMap.set(item.id, {
-      ...mapServerMedia(item),
-      comments: existing?.comments?.length ? existing.comments : item.comments || [],
-      detailedVotes:
-        existing?.detailedVotes && existing.detailedVotes.totalVotes > (item.detailedVotes?.totalVotes || 0)
-          ? existing.detailedVotes
-          : item.detailedVotes || { ...DEFAULT_DETAILED_VOTES, ratingDistribution: {} },
-    });
+    upsertCatalogItem(
+      {
+        ...mapServerMedia(item),
+        comments: existing?.comments?.length ? existing.comments : item.comments || [],
+        detailedVotes:
+          existing?.detailedVotes && existing.detailedVotes.totalVotes > (item.detailedVotes?.totalVotes || 0)
+            ? existing.detailedVotes
+            : item.detailedVotes || { ...DEFAULT_DETAILED_VOTES, ratingDistribution: {} },
+      },
+      true,
+    );
   }
 
   // Merge local custom media & overrides so local edits persist seamlessly
@@ -188,8 +227,8 @@ function mergeCatalogSources(
       const parsed = JSON.parse(savedCustom) as MediaItem[];
       if (Array.isArray(parsed)) {
         for (const c of parsed) {
-          if (c?.id && !mergedMap.has(c.id)) {
-            mergedMap.set(c.id, mapServerMedia(c));
+          if (c?.id && !mergedMap.has(c.id) && !isDuplicateTitle(mapServerMedia(c))) {
+            upsertCatalogItem(mapServerMedia(c));
           }
         }
       }
@@ -436,11 +475,10 @@ export function MediaCatalogProvider({ children }: { children: React.ReactNode }
         return null;
       }
 
-      const normalizedTitle = data.title.trim().toLowerCase();
+      const normalizedTitle = normalizeCatalogTitle(data.title);
       const existing = mediaListRef.current.find(
         (m) =>
-          m.title.trim().toLowerCase() === normalizedTitle &&
-          m.type === data.type &&
+          normalizeCatalogTitle(m.title) === normalizedTitle &&
           Math.abs((m.year || 0) - (data.year || 0)) < 2,
       );
       if (existing) {

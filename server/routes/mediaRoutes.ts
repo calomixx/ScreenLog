@@ -436,7 +436,7 @@ router.post('/media', requireAuth, asyncRoute(async (req: AuthedRequest, res: Re
   const existing = allCatalog.find((m) => {
     if (m.id === item.id) return false;
     const normalizedExisting = normalizeTitle(m.title);
-    return normalizedExisting === normalizedNewTitle && m.type === item.type;
+    return normalizedExisting === normalizedNewTitle;
   });
   if (existing) {
     const isRemakeOfOtherEra = Math.abs(item.year - existing.year) >= 2;
