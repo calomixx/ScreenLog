@@ -58,13 +58,24 @@ export default defineConfig(() => {
             if (id.includes('framer-motion') || id.includes('/motion/')) return 'vendor-motion';
             if (id.includes('lucide-react')) return 'vendor-icons';
             if (id.includes('/zod/')) return 'vendor-validation';
-            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('scheduler')) return 'vendor-react';
-            return 'vendor-core';
+            if (id.includes('@sentry/')) return 'vendor-sentry';
+            if (
+              id.includes('/react/') ||
+              id.includes('/react-dom/') ||
+              id.includes('/react-is/') ||
+              id.includes('/scheduler/') ||
+              id.includes('use-sync-external-store')
+            ) {
+              return 'vendor-react';
+            }
+            return undefined;
           },
         },
       },
     },
     server: {
+      // Allow AI Studio / Cloud Run preview domains (Vite 6 blocks unknown Host headers by default).
+      allowedHosts: ['.run.app', '.ai.studio', 'localhost', '127.0.0.1'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

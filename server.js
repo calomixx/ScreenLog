@@ -4,12 +4,13 @@ import path4 from "path";
 import fs3 from "fs";
 import http from "http";
 import express from "express";
+import * as Sentry2 from "@sentry/node";
 
 // server/routes/index.ts
-import { Router as Router11 } from "express";
+import { Router as Router12 } from "express";
 
 // server/routes/shared.ts
-import rateLimit from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 
 // server/store.ts
@@ -1029,9 +1030,12 @@ function candidateFiles() {
 }
 function loadServiceAccount() {
   const rawJson = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || "").trim();
-  if (rawJson) {
+  if (rawJson.startsWith("{")) {
     try {
-      return JSON.parse(rawJson);
+      const parsed = JSON.parse(rawJson);
+      if (parsed && typeof parsed.project_id === "string") {
+        return parsed;
+      }
     } catch {
       console.warn("FIREBASE_SERVICE_ACCOUNT_JSON no es un JSON v\xE1lido.");
     }
@@ -3208,13 +3212,14 @@ var resolveSession = asyncRoute(async (req, res, next) => {
   }
   next();
 });
+var rateLimitKey = (req) => ipKeyGenerator(getClientIp(req));
 var globalRateLimiter = rateLimit({
   windowMs: 6e4,
   max: 120,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: "Demasiadas peticiones. Intenta de nuevo en un minuto.", code: "RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req),
+  keyGenerator: rateLimitKey,
   skip: (req) => req.path === "/healthz" || req.path === "/api/health" || req.path === "/health"
 });
 var aiRateLimiter = rateLimit({
@@ -3223,7 +3228,7 @@ var aiRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: "Cuota de IA agotada. Espera un minuto.", code: "AI_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
+  keyGenerator: rateLimitKey
 });
 var mediaLookupRateLimiter = rateLimit({
   windowMs: 6e4,
@@ -3231,7 +3236,7 @@ var mediaLookupRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: "Demasiadas b\xFAsquedas. Intenta m\xE1s tarde.", code: "LOOKUP_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
+  keyGenerator: rateLimitKey
 });
 var authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1e3,
@@ -3239,7 +3244,7 @@ var authRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, error: "Demasiados intentos de autenticaci\xF3n. Espera 15 minutos.", code: "AUTH_RATE_LIMITED" },
-  keyGenerator: (req) => getClientIp(req)
+  keyGenerator: rateLimitKey
 });
 
 // server/routes/authRoutes.ts
@@ -3792,7 +3797,8 @@ async function searchTMDB(query, type) {
     return results.slice(0, 8).map((r) => {
       const isMovie = r.media_type === "movie";
       const isAnime = r.origin_country?.includes("JP") && (r.genre_ids?.includes(16) || type === "anime");
-      const inferredType = isAnime ? "anime" : isMovie ? "pelicula" : "serie";
+      const isDocumentary = r.genre_ids?.includes(99);
+      const inferredType = isAnime ? "anime" : isDocumentary ? "documental" : isMovie ? "pelicula" : "serie";
       const title = isMovie ? r.title || r.name : r.name || r.title;
       const originalTitle = isMovie ? r.original_title : r.original_name;
       const releaseYear = (r.release_date || r.first_air_date || "").slice(0, 4);
@@ -3892,11 +3898,22 @@ async function fetchFromTMDB(title, type, year, tmdbId, mediaTypeParam) {
     };
     const defaultPlatform = providers.length > 0 ? platformMap[providers[0].provider_name] || providers[0].provider_name : "Otra";
     const isAnime = detail.origin_country?.includes("JP") && genres.some((g) => g.toLowerCase().includes("anim"));
+    const isDocumentary = genres.some((g) => g.toLowerCase().includes("document"));
     const releaseYear = mediaType === "movie" ? detail.release_date ? new Date(detail.release_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear() : detail.first_air_date ? new Date(detail.first_air_date).getFullYear() : (/* @__PURE__ */ new Date()).getFullYear();
+    let mappedType;
+    if (isAnime) {
+      mappedType = "anime";
+    } else if (isDocumentary) {
+      mappedType = "documental";
+    } else if (mediaType === "movie") {
+      mappedType = "pelicula";
+    } else {
+      mappedType = "serie";
+    }
     return {
       title: mediaType === "movie" ? detail.title : detail.name,
       originalTitle: mediaType === "movie" ? detail.original_title : detail.original_name,
-      type: isAnime ? "anime" : mediaType === "movie" ? "pelicula" : "serie",
+      type: mappedType,
       year: releaseYear,
       director,
       cast,
@@ -6057,22 +6074,893 @@ Devuelve tu an\xE1lisis est\xE9tico y 4 a 6 recomendaciones altamente cinematogr
   res.json(result);
 }));
 
+// server/routes/docsRoutes.ts
+import { Router as Router11 } from "express";
+import swaggerUi from "swagger-ui-express";
+import { dump as dumpYaml } from "js-yaml";
+
+// src/shared/openapi.ts
+import { OpenAPIRegistry, OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
+import { z as z3 } from "zod";
+
+// src/shared/schemas.ts
+import { z as z2 } from "zod";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+extendZodWithOpenApi(z2);
+var loginSchema = z2.object({
+  identifier: z2.string().trim().min(1, "Usuario o correo es requerido"),
+  password: z2.string().min(1, "Contrase\xF1a es requerida"),
+  remember: z2.boolean().optional()
+});
+var registerSchema = z2.object({
+  name: z2.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(80, "El nombre no puede exceder 80 caracteres"),
+  username: z2.string().trim().toLowerCase().min(3, "El usuario debe tener al menos 3 caracteres").max(30, "El usuario no puede exceder 30 caracteres").regex(/^[a-z0-9._-]+$/, "Solo letras, n\xFAmeros, puntos, guiones y guiones bajos").optional(),
+  email: z2.string().trim().toLowerCase().email("Correo electr\xF3nico inv\xE1lido").max(160),
+  password: z2.string().min(8, "La contrase\xF1a debe tener al menos 8 caracteres").max(128, "La contrase\xF1a es demasiado larga").regex(/[A-Z]/, "Debe incluir al menos una letra may\xFAscula").regex(/[a-z]/, "Debe incluir al menos una letra min\xFAscula").regex(/[0-9]/, "Debe incluir al menos un n\xFAmero"),
+  avatar: z2.string().url("URL de avatar inv\xE1lida").optional(),
+  favoriteGenres: z2.array(z2.string().trim().max(40)).max(20).optional(),
+  bio: z2.string().trim().max(500).optional()
+});
+var forgotPasswordSchema = z2.object({
+  email: z2.string().trim().toLowerCase().email("Correo electr\xF3nico inv\xE1lido")
+});
+var changePasswordSchema = z2.object({
+  currentPassword: z2.string().min(1, "Contrase\xF1a actual requerida"),
+  newPassword: z2.string().min(8, "La contrase\xF1a debe tener al menos 8 caracteres").max(128, "La contrase\xF1a es demasiado larga").regex(/[A-Z]/, "Debe incluir al menos una letra may\xFAscula").regex(/[a-z]/, "Debe incluir al menos una letra min\xFAscula").regex(/[0-9]/, "Debe incluir al menos un n\xFAmero")
+}).refine((data) => data.currentPassword !== data.newPassword, {
+  message: "La nueva contrase\xF1a debe ser diferente a la actual",
+  path: ["newPassword"]
+});
+var linkFirebaseSchema = z2.object({
+  idToken: z2.string().min(1, "idToken de Firebase requerido")
+});
+var updateProfileSchema = z2.object({
+  name: z2.string().trim().min(2, "El nombre debe tener al menos 2 caracteres").max(80).optional(),
+  username: z2.string().trim().toLowerCase().min(3, "El usuario debe tener al menos 3 caracteres").max(30).regex(/^[a-z0-9._-]+$/).optional(),
+  email: z2.string().trim().toLowerCase().email().optional(),
+  avatar: z2.string().url().optional(),
+  bio: z2.string().trim().max(500).optional(),
+  city: z2.string().trim().max(120).optional(),
+  favoriteGenres: z2.array(z2.string().trim().max(40)).max(20).optional(),
+  platforms: z2.array(z2.string().trim().max(40)).max(20).optional(),
+  socialLinks: z2.object({
+    letterboxd: z2.string().url().optional().nullable(),
+    instagram: z2.string().url().optional().nullable(),
+    twitter: z2.string().url().optional().nullable()
+  }).optional()
+});
+var mediaTypeSchema = z2.enum(["pelicula", "serie", "anime", "documental", "novela"]);
+var watchProviderTypeSchema = z2.enum(["suscripcion", "alquiler", "compra", "gratis", "cines"]);
+var watchProviderQualitySchema = z2.enum(["SD", "HD", "4K"]);
+var watchProviderSchema = z2.object({
+  name: z2.string().trim().min(1).max(80),
+  logoUrl: z2.string().url().optional().nullable(),
+  type: watchProviderTypeSchema,
+  quality: watchProviderQualitySchema.optional().nullable(),
+  price: z2.string().max(50).optional().nullable(),
+  url: z2.string().url(),
+  region: z2.string().length(2).optional().nullable(),
+  seasons: z2.string().max(80).optional().nullable()
+});
+var watchProvidersSchema = z2.array(watchProviderSchema).max(100).optional();
+var watchProviderStringSchema = z2.string().trim().min(1).max(80);
+var mediaFormSchema2 = z2.object({
+  title: z2.string().trim().min(2, "El t\xEDtulo debe tener al menos 2 caracteres").max(200, "El t\xEDtulo no puede exceder 200 caracteres"),
+  originalTitle: z2.string().trim().max(200).optional(),
+  type: mediaTypeSchema,
+  year: z2.number().int("El a\xF1o debe ser un n\xFAmero entero").min(1888, "El a\xF1o debe ser 1888 o posterior (nacimiento del cine)").max((/* @__PURE__ */ new Date()).getFullYear() + 2, `El a\xF1o no puede ser superior a ${(/* @__PURE__ */ new Date()).getFullYear() + 2}.`),
+  director: z2.string().trim().min(2, "El nombre del director debe tener al menos 2 caracteres").max(160, "El director no puede exceder 160 caracteres"),
+  genres: z2.array(z2.string().trim().min(1).max(40)).min(1, "Debes seleccionar al menos un g\xE9nero cinematogr\xE1fico").max(12, "M\xE1ximo 12 g\xE9neros permitidos"),
+  synopsis: z2.string().trim().max(4e3, "La sinopsis no puede exceder 4000 caracteres").optional(),
+  duration: z2.string().trim().max(60).optional(),
+  posterUrl: z2.string().url("La URL del p\xF3ster debe ser una direcci\xF3n web v\xE1lida (ej. https://...)").max(1e3, "La URL del p\xF3ster es demasiado larga").or(z2.literal("")),
+  backdropUrl: z2.string().url("La URL del fondo debe ser una direcci\xF3n web v\xE1lida.").max(1e3).optional().or(z2.literal("")),
+  trailerUrl: z2.string().trim().max(300).optional(),
+  trailerYoutubeId: z2.string().trim().max(120).optional(),
+  defaultPlatform: z2.string().trim().min(1, "Selecciona una plataforma principal.").max(80),
+  watchProviders: watchProvidersSchema,
+  seasonsCount: z2.number().int().min(0).max(200).optional(),
+  episodesCount: z2.number().int().min(0).max(1e4).optional(),
+  releaseDate: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formato de fecha inv\xE1lido (YYYY-MM-DD)").optional(),
+  country: z2.string().trim().max(80).optional(),
+  language: z2.string().trim().max(80).optional(),
+  ageRating: z2.string().trim().max(20).optional(),
+  status: z2.enum(["En emisi\xF3n", "Finalizada", "Pel\xEDcula"]).optional(),
+  tags: z2.array(z2.string().trim().max(50)).max(12).optional()
+});
+var mediaLookupSchema = z2.object({
+  title: z2.string().trim().min(2, "El t\xEDtulo debe tener al menos 2 caracteres para buscar.").max(200),
+  type: z2.enum(["pelicula", "serie", "anime", "documental", "novela"]).optional(),
+  year: z2.number().int().min(1888).max((/* @__PURE__ */ new Date()).getFullYear() + 2).optional(),
+  tmdbId: z2.number().int().positive().optional(),
+  mediaType: z2.enum(["movie", "tv"]).optional()
+});
+var autofillSchema = z2.object({
+  title: z2.string().trim().min(2, "El t\xEDtulo debe tener al menos 2 caracteres para autocompletar.").max(200)
+});
+var watchStatusSchema = z2.enum(["pendiente", "en_proceso", "terminada"]);
+var rewatchChoiceSchema = z2.enum(["si_totalmente", "quizas", "no_suficiente", "jamas"]);
+var evaluationTagSchema = z2.enum([
+  "Obra Maestra (10/10)",
+  "Excelente (9/10)",
+  "Muy Buena (8/10)",
+  "Buena (7/10)",
+  "Entretenida (6/10)",
+  "Pasable / Regular (5/10)",
+  "Mediocre (4/10)",
+  "Mala (2-3/10)",
+  "P\xE9rdida de tiempo (1/10)"
+]);
+var recommendationSchema = z2.enum(["si", "quizas", "no"]);
+var userReviewSchema2 = z2.object({
+  mediaId: z2.string().trim().min(1, "ID de t\xEDtulo requerido."),
+  status: watchStatusSchema,
+  stars: z2.number().min(0).max(5).default(0),
+  watchedDate: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formato de fecha inv\xE1lido (YYYY-MM-DD)").optional(),
+  platform: watchProviderStringSchema.optional(),
+  evaluation: z2.string().trim().max(80).optional(),
+  critique: z2.string().trim().max(4e3).optional(),
+  director: z2.string().trim().max(120).optional(),
+  wouldRewatch: rewatchChoiceSchema.optional(),
+  favoriteMoment: z2.string().trim().max(500).optional(),
+  scriptRating: z2.number().min(1).max(10).optional(),
+  actingRating: z2.number().min(1).max(10).optional(),
+  directionRating: z2.number().min(1).max(10).optional(),
+  soundtrackRating: z2.number().min(1).max(10).optional(),
+  cinematographyRating: z2.number().min(1).max(10).optional(),
+  pacingRating: z2.number().min(1).max(10).optional(),
+  emotionalImpact: z2.number().min(1).max(10).optional(),
+  shortVerdict: z2.string().trim().max(300).optional(),
+  favoriteCharacter: z2.string().trim().max(120).optional(),
+  quote: z2.string().trim().max(500).optional(),
+  recommendation: recommendationSchema.optional(),
+  moodRecommendation: z2.string().trim().max(200).optional(),
+  tags: z2.array(z2.string().trim().max(50)).max(15).optional()
+});
+var updateStatusSchema = z2.object({
+  status: watchStatusSchema
+});
+var communityReviewSchema = z2.object({
+  mediaId: z2.string().trim().min(1),
+  rating: z2.number().int().min(1).max(5),
+  comment: z2.string().trim().min(1, "El comentario no puede estar vac\xEDo.").max(2e3)
+});
+var toggleLikeSchema = z2.object({
+  reviewId: z2.string().trim().min(1)
+});
+var detailedVoteSchema = z2.object({
+  mediaId: z2.string().trim().min(1),
+  script: z2.number().int().min(1).max(10).optional(),
+  acting: z2.number().int().min(1).max(10).optional(),
+  soundtrack: z2.number().int().min(1).max(10).optional(),
+  visuals: z2.number().int().min(1).max(10).optional(),
+  direction: z2.number().int().min(1).max(10).optional(),
+  pacing: z2.number().int().min(1).max(10).optional(),
+  emotionalImpact: z2.number().int().min(1).max(10).optional()
+});
+var testimonialSchema = z2.object({
+  name: z2.string().trim().min(1).max(80),
+  role: z2.string().trim().max(80).optional(),
+  avatar: z2.string().url().optional(),
+  text: z2.string().trim().min(1).max(2e3),
+  rating: z2.number().int().min(1).max(5)
+});
+var supportTicketSchema = z2.object({
+  name: z2.string().trim().min(1).max(80),
+  email: z2.string().email(),
+  category: z2.string().trim().min(1).max(60),
+  subject: z2.string().trim().min(1).max(160),
+  message: z2.string().trim().min(1).max(4e3),
+  priority: z2.enum(["baja", "media", "alta"]).optional()
+});
+var aiAssistantSchema = z2.object({
+  message: z2.string().trim().min(1).max(2e3),
+  history: z2.array(z2.object({
+    role: z2.enum(["user", "assistant"]),
+    text: z2.string().trim()
+  })).max(12).optional(),
+  context: z2.object({
+    userName: z2.string().optional(),
+    activeTab: z2.string().optional(),
+    listCount: z2.number().int().nonnegative().optional()
+  }).optional()
+});
+var cineMatchRequestSchema = z2.object({
+  image: z2.string().optional(),
+  // base64 data URL
+  visualPreset: z2.string().optional(),
+  vibe: z2.string().optional(),
+  mediaType: z2.enum(["all", "pelicula", "serie", "anime", "documental", "novela"]).default("all"),
+  platform: z2.string().default("all"),
+  userFavorites: z2.array(z2.string()).max(20).default([]),
+  queryText: z2.string().max(500).optional()
+});
+var adminUserCreateSchema = z2.object({
+  name: z2.string().trim().min(2).max(80),
+  email: z2.string().email(),
+  username: z2.string().trim().toLowerCase().min(3).max(30).regex(/^[a-z0-9._-]+$/).optional(),
+  password: z2.string().min(8).max(128),
+  role: z2.enum(["user", "admin"]).default("user"),
+  avatar: z2.string().url().optional()
+});
+var adminUserUpdateSchema = z2.object({
+  name: z2.string().trim().min(2).max(80).optional(),
+  email: z2.string().email().optional(),
+  username: z2.string().trim().toLowerCase().min(3).max(30).regex(/^[a-z0-9._-]+$/).optional(),
+  role: z2.enum(["user", "admin"]).optional(),
+  blocked: z2.boolean().optional(),
+  mustChangePassword: z2.boolean().optional()
+});
+var settingsUpdateSchema = z2.object({
+  portalName: z2.string().trim().min(1).max(80).optional(),
+  tagline: z2.string().trim().max(160).optional(),
+  logoUrl: z2.string().url().optional().nullable(),
+  allowPublicRegistration: z2.boolean().optional(),
+  communityCommentsEnabled: z2.boolean().optional(),
+  catalogPerPage: z2.number().int().min(6).max(100).optional(),
+  modules: z2.record(z2.string(), z2.boolean()).optional(),
+  ratingBoxes: z2.record(z2.string(), z2.boolean()).optional(),
+  monitorModeEnforced: z2.boolean().optional()
+});
+var supportTicketUpdateSchema = z2.object({
+  status: z2.enum(["abierto", "en_revision", "resuelto", "cerrado"]).optional(),
+  priority: z2.enum(["baja", "media", "alta"]).optional(),
+  adminNote: z2.string().trim().max(2e3).optional().nullable(),
+  resolvedBy: z2.string().max(128).optional().nullable()
+});
+
+// src/shared/openapi.ts
+var registry = new OpenAPIRegistry();
+registry.register("LoginInput", loginSchema);
+registry.register("RegisterInput", registerSchema);
+registry.register("ForgotPasswordInput", forgotPasswordSchema);
+registry.register("ChangePasswordInput", changePasswordSchema);
+registry.register("LinkFirebaseInput", linkFirebaseSchema);
+registry.register("UpdateProfileInput", updateProfileSchema);
+registry.register("MediaFormInput", mediaFormSchema2);
+registry.register("MediaLookupInput", mediaLookupSchema);
+registry.register("AutofillInput", autofillSchema);
+registry.register("UserReviewInput", userReviewSchema2);
+registry.register("UpdateStatusInput", updateStatusSchema);
+registry.register("CommunityReviewInput", communityReviewSchema);
+registry.register("ToggleLikeInput", toggleLikeSchema);
+registry.register("DetailedVoteInput", detailedVoteSchema);
+registry.register("TestimonialInput", testimonialSchema);
+registry.register("SupportTicketInput", supportTicketSchema);
+registry.register("SupportTicketUpdateInput", supportTicketUpdateSchema);
+registry.register("AIAssistantInput", aiAssistantSchema);
+registry.register("CineMatchRequestInput", cineMatchRequestSchema);
+registry.register("AdminUserCreateInput", adminUserCreateSchema);
+registry.register("AdminUserUpdateInput", adminUserUpdateSchema);
+registry.register("SettingsUpdateInput", settingsUpdateSchema);
+var SuccessResponseSchema = z3.object({
+  success: z3.literal(true),
+  data: z3.unknown().optional(),
+  message: z3.string().optional()
+});
+var ErrorResponseSchema = z3.object({
+  success: z3.literal(false),
+  error: z3.string(),
+  code: z3.string().optional()
+});
+var PaginatedResponseSchema = z3.object({
+  success: z3.literal(true),
+  data: z3.array(z3.unknown()),
+  pagination: z3.object({
+    page: z3.number().int().positive(),
+    limit: z3.number().int().positive(),
+    total: z3.number().int().nonnegative(),
+    totalPages: z3.number().int().nonnegative()
+  }).optional()
+});
+registry.register("SuccessResponse", SuccessResponseSchema);
+registry.register("ErrorResponse", ErrorResponseSchema);
+registry.register("PaginatedResponse", PaginatedResponseSchema);
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/status",
+  summary: "Get authentication status",
+  tags: ["Auth"],
+  responses: {
+    200: {
+      description: "Auth status retrieved successfully",
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/SuccessResponse"
+          }
+        }
+      }
+    }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/setup",
+  summary: "Initial owner setup",
+  tags: ["Auth"],
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/RegisterInput"
+          }
+        }
+      }
+    }
+  },
+  responses: {
+    200: {
+      description: "Owner created successfully",
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/SuccessResponse"
+          }
+        }
+      }
+    },
+    409: {
+      description: "Owner already exists",
+      content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/register",
+  summary: "Register new user",
+  tags: ["Auth"],
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/RegisterInput"
+          }
+        }
+      }
+    }
+  },
+  responses: {
+    200: { description: "User registered successfully", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } },
+    400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+    403: { description: "Registration disabled", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+    409: { description: "Email already in use", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/login",
+  summary: "User login",
+  tags: ["Auth"],
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: {
+            $ref: "#/components/schemas/LoginInput"
+          }
+        }
+      }
+    }
+  },
+  responses: {
+    200: { description: "Login successful", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } },
+    401: { description: "Invalid credentials", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+    429: { description: "Rate limited", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/google",
+  summary: "Google OAuth login",
+  tags: ["Auth"],
+  request: {
+    body: {
+      content: {
+        "application/json": {
+          schema: z3.object({ idToken: z3.string().min(1) })
+        }
+      }
+    }
+  },
+  responses: {
+    200: { description: "Google login successful", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } },
+    401: { description: "Invalid Google token", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/logout",
+  summary: "Logout current session",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Logged out successfully", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/logout-all",
+  summary: "Logout all sessions",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "All sessions logged out", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/me",
+  summary: "Get current user",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Current user", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/auth/session",
+  summary: "Get current session",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Current session", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/firebase-token",
+  summary: "Get Firebase custom token",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Firebase custom token", content: { "application/json": { schema: z3.object({ success: z3.literal(true), data: z3.object({ token: z3.string().nullable(), available: z3.boolean(), code: z3.string().optional(), message: z3.string().optional() }), message: z3.string().optional() }) } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/link-firebase",
+  summary: "Link Firebase account",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: z3.object({ idToken: z3.string().min(1) }) } } } },
+  responses: {
+    200: { description: "Firebase linked successfully", content: { "application/json": { schema: z3.object({ success: z3.literal(true), data: z3.object({ user: z3.unknown() }), message: z3.string().optional() }) } } },
+    400: { description: "Missing idToken", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+    401: { description: "Invalid Firebase token", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } },
+    403: { description: "Email mismatch", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }
+  }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/change-password",
+  summary: "Change password",
+  tags: ["Auth"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/ChangePasswordInput" } } } } },
+  responses: { 200: { description: "Password changed", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 401: { description: "Invalid current password", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/auth/forgot-password",
+  summary: "Request password reset",
+  tags: ["Auth"],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/ForgotPasswordInput" } } } } },
+  responses: { 200: { description: "Reset email sent (if account exists)", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/media",
+  summary: "Get all media",
+  tags: ["Media"],
+  responses: { 200: { description: "List of media items", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/media/similar",
+  summary: "Search similar media",
+  tags: ["Media"],
+  request: { query: z3.object({ q: z3.string().min(2).optional(), type: z3.string().optional() }) },
+  responses: { 200: { description: "Similar media", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/media/trailer",
+  summary: "Get trailer for media",
+  tags: ["Media"],
+  request: { query: z3.object({ title: z3.string().min(1).max(160), type: z3.string().optional(), year: z3.number().int().optional() }) },
+  responses: { 200: { description: "Trailer YouTube ID", content: { "application/json": { schema: z3.object({ success: z3.literal(true), data: z3.object({ trailerYoutubeId: z3.string() }) }) } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/media/{id}",
+  summary: "Get media by ID",
+  tags: ["Media"],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Media item", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/media/lookup",
+  summary: "Lookup media by title",
+  tags: ["Media"],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/MediaLookupInput" } } } } },
+  responses: { 200: { description: "Media lookup result", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Invalid title", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/autofill",
+  summary: "Autofill media from title",
+  tags: ["Media"],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/AutofillInput" } } } } },
+  responses: { 200: { description: "Autofill result", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/media",
+  summary: "Create media item",
+  tags: ["Media"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/MediaFormInput" } } } } },
+  responses: { 200: { description: "Media created", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "patch",
+  path: "/api/media/{id}",
+  summary: "Update media item",
+  tags: ["Media"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }), body: { content: { "application/json": { schema: { $ref: "#/components/schemas/MediaFormInput" } } } } },
+  responses: { 200: { description: "Media updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "delete",
+  path: "/api/media/{id}",
+  summary: "Delete media item",
+  tags: ["Media"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Media deleted", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/me/library",
+  summary: "Get user library",
+  tags: ["Library"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "User library", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "put",
+  path: "/api/me/library/{mediaId}",
+  summary: "Update library entry",
+  tags: ["Library"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ mediaId: z3.string() }), body: { content: { "application/json": { schema: { $ref: "#/components/schemas/UserReviewInput" } } } } },
+  responses: { 200: { description: "Library entry updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Invalid input", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "delete",
+  path: "/api/me/library/{mediaId}",
+  summary: "Remove from library",
+  tags: ["Library"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ mediaId: z3.string() }) },
+  responses: { 200: { description: "Removed from library", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 404: { description: "Not in library", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/community/reviews",
+  summary: "Get community reviews",
+  tags: ["Community"],
+  request: { query: z3.object({ mediaId: z3.string().optional() }) },
+  responses: { 200: { description: "Community reviews", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/community/reviews",
+  summary: "Create community review",
+  tags: ["Community"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/CommunityReviewInput" } } } } },
+  responses: { 200: { description: "Review created", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 403: { description: "Comments disabled", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/community/reviews/{id}/like",
+  summary: "Toggle like on review",
+  tags: ["Community"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Like toggled", content: { "application/json": { schema: z3.object({ success: z3.literal(true), data: z3.object({ liked: z3.boolean(), likes: z3.number() }) }) } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/community/stats",
+  summary: "Get community stats",
+  tags: ["Community"],
+  responses: { 200: { description: "Community stats", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/testimonials",
+  summary: "Get testimonials",
+  tags: ["Testimonials"],
+  responses: { 200: { description: "Testimonials list", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/testimonials",
+  summary: "Create testimonial",
+  tags: ["Testimonials"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/TestimonialInput" } } } } },
+  responses: { 200: { description: "Testimonial created", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/testimonials/{id}/like",
+  summary: "Toggle like on testimonial",
+  tags: ["Testimonials"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Like toggled", content: { "application/json": { schema: z3.object({ success: z3.literal(true), data: z3.object({ liked: z3.boolean(), likes: z3.number() }) }) } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/contact",
+  summary: "Create support ticket",
+  tags: ["Contact"],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/SupportTicketInput" } } } } },
+  responses: { 200: { description: "Ticket created", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/contact",
+  summary: "Get user tickets",
+  tags: ["Contact"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "User tickets", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/contact/{id}",
+  summary: "Get ticket by ID",
+  tags: ["Contact"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Ticket details", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "patch",
+  path: "/api/contact/{id}",
+  summary: "Update ticket (admin)",
+  tags: ["Contact"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }), body: { content: { "application/json": { schema: { $ref: "#/components/schemas/SupportTicketUpdateInput" } } } } },
+  responses: { 200: { description: "Ticket updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/settings/public",
+  summary: "Get public settings",
+  tags: ["Settings"],
+  responses: { 200: { description: "Public settings", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/users",
+  summary: "List users (admin)",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { query: z3.object({ search: z3.string().optional(), role: z3.enum(["user", "admin", "owner"]).optional(), status: z3.enum(["blocked", "active"]).optional() }) },
+  responses: { 200: { description: "Users list", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/admin/users",
+  summary: "Create user (admin)",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/AdminUserCreateInput" } } } } },
+  responses: { 200: { description: "User created", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Validation error", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } }, 409: { description: "Conflict", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/admin/sync-users",
+  summary: "Sync users from Firestore",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: z3.object({ users: z3.array(z3.unknown()) }) } } } },
+  responses: { 200: { description: "Users synced", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 400: { description: "Empty sync", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/settings",
+  summary: "Get admin settings",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Admin settings", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "put",
+  path: "/api/admin/settings",
+  summary: "Update admin settings",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/SettingsUpdateInput" } } } } },
+  responses: { 200: { description: "Settings updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 403: { description: "Forbidden", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/tickets",
+  summary: "Get support tickets",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { query: z3.object({ search: z3.string().optional(), status: z3.enum(["abierto", "en_revision", "resuelto", "cerrado"]).optional() }) },
+  responses: { 200: { description: "Tickets list", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "patch",
+  path: "/api/admin/tickets/{id}",
+  summary: "Update ticket (admin)",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }), body: { content: { "application/json": { schema: { $ref: "#/components/schemas/SupportTicketUpdateInput" } } } } },
+  responses: { 200: { description: "Ticket updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "delete",
+  path: "/api/admin/tickets/{id}",
+  summary: "Delete ticket (admin)",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { params: z3.object({ id: z3.string() }) },
+  responses: { 200: { description: "Ticket deleted", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } }, 404: { description: "Not found", content: { "application/json": { schema: { $ref: "#/components/schemas/ErrorResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/logs",
+  summary: "Get system logs",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { query: z3.object({ search: z3.string().optional(), level: z3.enum(["info", "warning", "error", "security"]).optional(), category: z3.string().optional() }) },
+  responses: { 200: { description: "Logs", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/audit",
+  summary: "Get audit log",
+  tags: ["Admin"],
+  security: [{ cookieAuth: [] }],
+  request: { query: z3.object({ search: z3.string().optional(), action: z3.string().optional() }) },
+  responses: { 200: { description: "Audit log", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/owner/billing",
+  summary: "Get billing info",
+  tags: ["Owner"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Billing info", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "put",
+  path: "/api/owner/billing",
+  summary: "Update billing",
+  tags: ["Owner"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: z3.object({ plan: z3.string().optional(), paymentMethod: z3.string().optional(), autoRenew: z3.boolean().optional() }) } } } },
+  responses: { 200: { description: "Billing updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "get",
+  path: "/api/owner/credentials",
+  summary: "Get credentials",
+  tags: ["Owner"],
+  security: [{ cookieAuth: [] }],
+  responses: { 200: { description: "Credentials (masked)", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "put",
+  path: "/api/owner/credentials",
+  summary: "Update credentials",
+  tags: ["Owner"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: z3.record(z3.string(), z3.unknown()) } } } },
+  responses: { 200: { description: "Credentials updated", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/owner/credentials/test",
+  summary: "Test credentials",
+  tags: ["Owner"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: z3.object({ type: z3.string() }) } } } },
+  responses: { 200: { description: "Test result", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/ai/assistant",
+  summary: "Ask AI assistant",
+  tags: ["AI"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/AIAssistantInput" } } } } },
+  responses: { 200: { description: "AI response", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerPath({
+  method: "post",
+  path: "/api/ai/recommendations",
+  summary: "Get CineMatch recommendations",
+  tags: ["AI"],
+  security: [{ cookieAuth: [] }],
+  request: { body: { content: { "application/json": { schema: { $ref: "#/components/schemas/CineMatchRequestInput" } } } } },
+  responses: { 200: { description: "CineMatch recommendations", content: { "application/json": { schema: { $ref: "#/components/schemas/SuccessResponse" } } } } }
+});
+registry.registerComponent("securitySchemes", "cookieAuth", {
+  type: "apiKey",
+  in: "cookie",
+  name: "sl_session",
+  description: "Session cookie for authentication"
+});
+function generateOpenAPIDocument() {
+  const generator = new OpenApiGeneratorV3(registry.definitions);
+  return generator.generateDocument({
+    openapi: "3.0.3",
+    info: {
+      title: "ScreenLog / TakeVault Pro API",
+      version: "1.0.0",
+      description: "API para ScreenLog Pro - Clasificador de Pel\xEDculas, Series y Bit\xE1cora Cin\xE9fila",
+      contact: { name: "ScreenLog Team", email: "soporte@takevault.app" },
+      license: { name: "Proprietary" }
+    },
+    servers: [
+      { url: "https://screenlogproc.ai.studio", description: "Production" },
+      { url: "http://localhost:3000", description: "Development" }
+    ],
+    security: [{ cookieAuth: [] }]
+  });
+}
+
+// server/routes/docsRoutes.ts
+var router11 = Router11();
+var openApiDocument = generateOpenAPIDocument();
+router11.use("/", swaggerUi.serve);
+router11.get("/", swaggerUi.setup(openApiDocument, {
+  customCss: `
+    .swagger-ui .topbar { display: none; }
+    .swagger-ui .info { margin: 20px 0; }
+    .swagger-ui .scheme-container { background: #f8f9fa; padding: 15px; border-radius: 5px; }
+  `,
+  customSiteTitle: "ScreenLog API Documentation",
+  customfavIcon: "/favicon.svg",
+  swaggerOptions: {
+    persistAuthorization: true,
+    displayRequestDuration: true,
+    filter: true,
+    showExtensions: true,
+    showCommonExtensions: true
+  }
+}));
+router11.get("/openapi.json", (_req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.json(openApiDocument);
+});
+router11.get("/openapi.yaml", (_req, res) => {
+  res.setHeader("Content-Type", "application/x-yaml");
+  res.send(dumpYaml(openApiDocument));
+});
+
 // server/routes/index.ts
 function createApiRouter() {
-  const router11 = Router11();
-  router11.use(resolveSession);
-  router11.use(globalRateLimiter);
-  router11.use((req, res, next) => {
+  const router12 = Router12();
+  router12.use(resolveSession);
+  router12.use(globalRateLimiter);
+  router12.use((req, res, next) => {
     if (!isOriginAllowed(req)) {
       safeError(res, 403, "Origen de la petici\xF3n no permitido.", "INVALID_ORIGIN");
       return;
     }
     next();
   });
-  router11.get("/health", (_req, res) => {
+  router12.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok", uptime: process.uptime(), timestamp: (/* @__PURE__ */ new Date()).toISOString() });
   });
-  router11.get(
+  router12.get(
     "/db-status",
     asyncRoute(async (_req, res) => {
       const store = await getStore();
@@ -6123,19 +7011,118 @@ function createApiRouter() {
       });
     })
   );
-  router11.use("/auth", router);
-  router11.use(router2);
-  router11.use(router10);
-  router11.use("/ai", router10);
-  router11.use("/testimonials", router5);
-  router11.use("/contact", router6);
-  router11.use("/settings", router7);
-  router11.use(enforcePasswordChanged);
-  router11.use("/me", router3);
-  router11.use("/community", router4);
-  router11.use("/admin", router8);
-  router11.use("/owner", router9);
-  return router11;
+  router12.use("/auth", router);
+  router12.use(router2);
+  router12.use(router10);
+  router12.use("/ai", router10);
+  router12.use("/testimonials", router5);
+  router12.use("/contact", router6);
+  router12.use("/settings", router7);
+  router12.use("/docs", router11);
+  router12.use(enforcePasswordChanged);
+  router12.use("/me", router3);
+  router12.use("/community", router4);
+  router12.use("/admin", router8);
+  router12.use("/owner", router9);
+  return router12;
+}
+
+// server/sentry.ts
+import * as Sentry from "@sentry/node";
+var SENTRY_DSN = process.env.SENTRY_DSN;
+var ENVIRONMENT = process.env.NODE_ENV || "development";
+var sentryInitialized = false;
+function initSentry() {
+  if (!SENTRY_DSN || SENTRY_DSN === "your-sentry-dsn-here") {
+    console.warn("[Sentry] DSN not configured, skipping initialization");
+    return;
+  }
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    environment: ENVIRONMENT,
+    integrations: [
+      Sentry.httpIntegration(),
+      Sentry.expressIntegration(),
+      Sentry.consoleIntegration()
+    ],
+    tracesSampleRate: ENVIRONMENT === "production" ? 0.1 : 1,
+    beforeSend(event) {
+      if (event.request?.url?.includes("/health") || event.request?.url?.includes("/healthz")) {
+        return null;
+      }
+      if (event.request?.cookies) {
+        delete event.request.cookies;
+      }
+      if (event.request?.headers?.authorization) {
+        delete event.request.headers.authorization;
+      }
+      return event;
+    }
+  });
+  sentryInitialized = true;
+  console.log("[Sentry] Server initialized for", ENVIRONMENT);
+}
+function isSentryInitialized() {
+  return sentryInitialized;
+}
+
+// server/logger.ts
+import pino from "pino";
+var ENVIRONMENT2 = process.env.NODE_ENV || "development";
+var LOG_LEVEL = process.env.LOG_LEVEL || (ENVIRONMENT2 === "production" ? "info" : "debug");
+var transport = ENVIRONMENT2 === "production" ? void 0 : {
+  target: "pino-pretty",
+  options: {
+    colorize: true,
+    translateTime: "HH:MM:ss Z",
+    ignore: "pid,hostname"
+  }
+};
+var logger = pino({
+  level: LOG_LEVEL,
+  transport,
+  base: {
+    env: ENVIRONMENT2,
+    service: "screenlog-api"
+  },
+  formatters: {
+    level(label) {
+      return { level: label };
+    }
+  },
+  timestamp: pino.stdTimeFunctions.isoTime
+});
+var DEV_ASSET_PREFIXES = ["/src/", "/node_modules/", "/@vite/", "/@id/", "/@fs/", "/@react-refresh"];
+function logRequest(req, res, next) {
+  const start = Date.now();
+  res.on("finish", () => {
+    const url = req.url || "";
+    const isDevAsset = DEV_ASSET_PREFIXES.some((prefix) => url.startsWith(prefix));
+    if (isDevAsset && res.statusCode < 500) {
+      return;
+    }
+    const duration = Date.now() - start;
+    const log = logger.child({
+      req: {
+        method: req.method,
+        url,
+        ip: req.ip,
+        userAgent: req.get("user-agent")
+      },
+      res: {
+        statusCode: res.statusCode
+      },
+      duration
+    });
+    if (res.statusCode >= 500) {
+      log.error({ err: new Error(`HTTP ${res.statusCode}`) }, "Server error");
+    } else if (res.statusCode >= 400) {
+      log.warn("Client error");
+    } else {
+      log.info("Request completed");
+    }
+  });
+  next();
 }
 
 // server.ts
@@ -6181,6 +7168,7 @@ async function startServer() {
   if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production") {
     console.warn("[CONFIG_WARN] SESSION_SECRET no est\xE1 configurado en entorno de producci\xF3n.");
   }
+  initSentry();
   try {
     const store = await getStore();
     if (store.loginAttempts) syncRateLimitsFromStore(store.loginAttempts);
@@ -6188,16 +7176,66 @@ async function startServer() {
   }
   const app = express();
   const server = http.createServer(app);
+  app.use(logRequest);
   app.get("/healthz", (_req, res) => {
     res.status(200).json({ status: "ok", uptime: process.uptime(), timestamp: (/* @__PURE__ */ new Date()).toISOString() });
   });
   app.get("/api/health", (_req, res) => {
     res.status(200).json({ status: "ok", uptime: process.uptime() });
   });
+  app.get("/metrics", async (_req, res) => {
+    try {
+      const store = await getStore();
+      const memUsage = process.memoryUsage();
+      const cpuUsage = process.cpuUsage();
+      const metrics = [
+        `# HELP screenlog_uptime_seconds Server uptime in seconds`,
+        `# TYPE screenlog_uptime_seconds gauge`,
+        `screenlog_uptime_seconds ${process.uptime()}`,
+        ``,
+        `# HELP screenlog_memory_bytes Memory usage in bytes`,
+        `# TYPE screenlog_memory_bytes gauge`,
+        `screenlog_memory_bytes{type="rss"} ${memUsage.rss}`,
+        `screenlog_memory_bytes{type="heap_used"} ${memUsage.heapUsed}`,
+        `screenlog_memory_bytes{type="heap_total"} ${memUsage.heapTotal}`,
+        `screenlog_memory_bytes{type="external"} ${memUsage.external}`,
+        ``,
+        `# HELP screenlog_cpu_seconds CPU usage in seconds`,
+        `# TYPE screenlog_cpu_seconds counter`,
+        `screenlog_cpu_seconds{type="user"} ${cpuUsage.user / 1e6}`,
+        `screenlog_cpu_seconds{type="system"} ${cpuUsage.system / 1e6}`,
+        ``,
+        `# HELP screenlog_store_counts Store record counts`,
+        `# TYPE screenlog_store_counts gauge`,
+        `screenlog_store_counts{type="users"} ${store.users.length}`,
+        `screenlog_store_counts{type="media"} ${store.media.length}`,
+        `screenlog_store_counts{type="library"} ${store.library.length}`,
+        `screenlog_store_counts{type="reviews"} ${store.reviews.filter((r) => !r.deleted).length}`,
+        `screenlog_store_counts{type="testimonials"} ${store.testimonials.length}`,
+        `screenlog_store_counts{type="tickets"} ${store.tickets.length}`
+      ].join("\n");
+      res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+      res.send(metrics);
+    } catch (err) {
+      logger.error({ err }, "Metrics collection failed");
+      res.status(500).send("Error collecting metrics");
+    }
+  });
   app.use(express.json({ limit: "2mb" }));
   app.use("/api", createApiRouter());
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ success: false, error: "Ruta de API no encontrada.", code: "NOT_FOUND" });
+  });
+  if (isSentryInitialized()) {
+    Sentry2.setupExpressErrorHandler(app, {
+      shouldHandleError(error) {
+        const status = error?.status ?? error?.statusCode;
+        return status !== 404;
+      }
+    });
+  }
   app.use("/api", (err, _req, res, _next) => {
-    console.error("API Error:", err);
+    logger.error({ err }, "API Error");
     const status = err?.status || err?.statusCode || 500;
     const message = err?.message || "Error interno del servidor";
     const code = err?.code || "INTERNAL_ERROR";
@@ -6222,6 +7260,10 @@ async function startServer() {
       res.sendFile(path4.join(distPath, "index.html"));
     });
   }
+  server.on("error", (err) => {
+    logger.error({ err, port: PORT, host: HOST }, "HTTP server error");
+    process.exit(1);
+  });
   server.listen(PORT, HOST, () => {
     console.log(`TakeVault Server running on http://${HOST}:${PORT}`);
   });

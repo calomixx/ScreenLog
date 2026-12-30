@@ -159,6 +159,7 @@ async function startServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
+        allowedHosts: ['.run.app', '.ai.studio', 'localhost', '127.0.0.1'],
         hmr: hmrDisabled ? false : { server },
       },
       appType: 'spa',
